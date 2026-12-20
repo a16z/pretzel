@@ -63,11 +63,11 @@ run on Apple silicon with the default build; below 1, Pretzel took less time.
 
 | Operation | Pretzel-(3,3) / ML-DSA-44 | Pretzel-(4,4) / ML-DSA-65 | Pretzel-(5,5) / ML-DSA-87 |
 |---|---|---|---|
-| Sign (prepared secret key) | 0.9097 | 0.9329 | 0.9397 |
-| Prepared verify | 0.8519 | 0.9107 | 0.8324 |
-| Verify with preparation | 0.7413 | 0.5821 | 0.4955 |
-| Prepare public key | 0.6705 | 0.5046 | 0.4314 |
-| Key generation | 1.4845 | 1.3342 | 0.9852 |
+| Sign (prepared secret key) | 0.9164 | 0.8920 | 0.9353 |
+| Prepared verify | 0.8444 | 0.8967 | 0.8460 |
+| Verify with preparation | 0.7101 | 0.5817 | 0.5003 |
+| Prepare public key | 0.6296 | 0.5089 | 0.4347 |
+| Key generation | 0.7925 | 0.6491 | 0.5700 |
 
 To reproduce: `python3 -B bench/mldsa-comparison/compare.py`. The method, the
 95% intervals, the figures with `stack-wipe` and what the ML-DSA rows call

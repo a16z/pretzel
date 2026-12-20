@@ -15,7 +15,7 @@ The code in this repository is licensed separately; see the
 [repository README](../README.md#license).
 
 SHA-256 of the file:
-`b181671020d60fb891f52c6e90fd424b87f77a828e936a3418e707d3025a98d1`.
+`e915dc273a6ac40c5ae32d9da3263ffd23c7607693ebdad82dade6936cb387cd`.
 
 ## How the code refers to it
 
@@ -30,8 +30,8 @@ SHA-256 of the file:
 - Appendix H gives the parameters of Pretzel-(3,3), and Appendix I those of
   Pretzel-(5,5).
 
-The signature and public-key sizes in the paper's tables (1160 and 1326 bytes
-for Pretzel-(3,3), 1361 and 1742 for Pretzel-(4,4), 1908 and 2158 for
+The signature and public-key sizes in the paper's tables (1135 and 1326 bytes
+for Pretzel-(3,3), 1326 and 1742 for Pretzel-(4,4), 1870 and 2158 for
 Pretzel-(5,5)) are the constants `SIGNATURE_BYTES` and `PUBLIC_KEY_BYTES` of
 the three crates.
 
