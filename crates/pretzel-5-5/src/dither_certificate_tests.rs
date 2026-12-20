@@ -12,10 +12,10 @@ fn certificate_geometry_and_constants() {
     assert_eq!((CAP_INF_HEAD, CAP_INF_RES), (288, 451));
     assert_eq!(
         (CAP_EUC2_HEAD, CAP_EUC2_RES, CAP_Q20),
-        (2150 * 2150, 3170 * 3170, 40_741_973)
+        (1870 * 1870, 2840 * 2840, 33_000_000)
     );
-    assert_eq!(signature_codec::HEAD_EXCEPTIONS, 40);
-    assert_eq!(signature_codec::LABEL_EXCEPTIONS, 16);
+    assert_eq!(signature_codec::HEAD_EXCEPTIONS, 22);
+    assert_eq!(signature_codec::LABEL_EXCEPTIONS, 8);
     assert_eq!((W_HEAD.len(), W_RES.len()), (289, 452));
     assert_eq!(crate::dither_frame::EXPANSION_CANDIDATES, 1664);
     assert_eq!(crate::dither_frame::MAX_CANDIDATES, 2048);
@@ -57,12 +57,12 @@ fn certificate_predicate_matches_signer_and_verifier() {
         let values = [
             -289, -288, -129, -128, -96, -95, -33, -32, 31, 32, 95, 96, 127, 128, 288, 289,
         ];
-        let count = [1, 16, 17, 40, 41, 256, 1280, 1536][trial % 8];
+        let count = [1, 8, 9, 22, 23, 256, 1280, 1536][trial % 8];
         for (i, value) in head.iter_mut().enumerate().take(count) {
             *value = values[(trial / 8 + i / 256) % values.len()];
         }
         if trial % 3 == 0 {
-            for i in 0..[1, 16, 17, 1280][trial % 4] {
+            for i in 0..[1, 8, 9, 1280][trial % 4] {
                 residual[i] = [60, -450, 450, 451, -451, 300, 301, 0][trial / 4 % 8];
                 labels[i] = (trial / 32 % 64) as i32;
             }

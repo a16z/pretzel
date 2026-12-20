@@ -126,9 +126,9 @@ fn public_random_public_packets_match_reference_error_variants() {
         // Mostly well-formed low fields, plus unrestricted malformed controls.
         if trial % 2 == 0 {
             sig[32 + 1472] = 0;
-            sig[32 + 1473..32 + 1533].fill(0);
-            sig[32 + 1853] = 0;
-            sig[32 + 1854..].fill(0);
+            sig[32 + 1473..32 + 1506].fill(0);
+            sig[32 + 1826] = 0;
+            sig[32 + 1827..].fill(0);
         }
         compare(&pk, b"", b"public random packet", &sig);
     }
@@ -157,10 +157,10 @@ fn public_malformed_fixtures_pin_reject_order() {
     let mut caps = signature.clone();
     caps[32..32 + 192].fill(0x55);
     caps[32 + 192..32 + 1472].fill(127);
-    caps[32 + 1472..32 + 1533].fill(0);
+    caps[32 + 1472..32 + 1506].fill(0);
     // 1280 * 127^2 already exceeds CAP_EUC2_HEAD, before any hash check.
     early(&caps, Error::CapExceeded);
-    for (offset, value) in [(1472, 41), (1853, 17), (1473, 1)] {
+    for (offset, value) in [(1472, 23), (1826, 9), (1473, 1)] {
         let mut decode = caps.clone();
         decode[32 + offset] = value;
         early(&decode, Error::Decode);

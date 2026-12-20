@@ -454,8 +454,8 @@ jobs:
           for name in first second; do
             ../../target/release/conformance_replay > "$RUNNER_TEMP/level5-replay/$name.jsonl" 2> "$RUNNER_TEMP/level5-replay/$name.stderr"
             test ! -s "$RUNNER_TEMP/level5-replay/$name.stderr"
-            test "$(wc -c < "$RUNNER_TEMP/level5-replay/$name.jsonl")" -eq 927340
-            printf '%s  %s\n' 94d211afde9ce23531d22611e9e4b70cb32915b35b97dd04ed00f91637b497cb "$RUNNER_TEMP/level5-replay/$name.jsonl" | shasum -a 256 -c -
+            test "$(wc -c < "$RUNNER_TEMP/level5-replay/$name.jsonl")" -eq 916388
+            printf '%s  %s\n' fb440663a353b81ca3c63b86fb86948f6d046b1159988beb4890292021be0382 "$RUNNER_TEMP/level5-replay/$name.jsonl" | shasum -a 256 -c -
           done
           cmp "$RUNNER_TEMP/level5-replay/first.jsonl" "$RUNNER_TEMP/level5-replay/second.jsonl"
 

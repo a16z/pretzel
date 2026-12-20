@@ -157,7 +157,7 @@ mod tests {
         let sig = crate::sign(&ctx, &pair.sk, message).unwrap();
         assert_eq!(sig.len(), 1870);
         assert_eq!(crate::params::SIG_BYTES, sig.len());
-        assert_eq!(crate::params::RESP_FIELD_BYTES, 1876);
+        assert_eq!(crate::params::RESP_FIELD_BYTES, 1838);
         assert_eq!(crate::params::HINT_FIELD_BYTES, 0);
         crate::verify(&ctx, &pair.pk, message, &sig).unwrap();
         assert!(crate::verify(&ctx, &pair.pk, b"changed", &sig).is_err());

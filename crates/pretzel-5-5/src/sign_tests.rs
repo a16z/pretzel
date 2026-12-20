@@ -111,7 +111,7 @@ fn lambda_endpoints_match_recorded_limbs() {
     assert_eq!(
         ctx.theta.lambda.lo.0,
         [
-            16826121694653793682,
+            11191513567487735292,
             9969555856992479592,
             15793333535006537101,
             15477759375114149748,
@@ -123,7 +123,7 @@ fn lambda_endpoints_match_recorded_limbs() {
     assert_eq!(
         ctx.theta.lambda.hi.0,
         [
-            16826121694654906824,
+            11191513567488572794,
             9969555856992479592,
             15793333535006537101,
             15477759375114149748,
@@ -295,9 +295,9 @@ fn cached_message_release_matches_public_verification() {
             224,
             1504,
             1505,
-            1565,
-            1885,
-            1886,
+            1538,
+            1858,
+            1859,
             signature.len() - 1,
         ] {
             let mut corrupt = signature.clone();

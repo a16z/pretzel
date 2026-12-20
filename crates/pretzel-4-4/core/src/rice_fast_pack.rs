@@ -182,7 +182,7 @@ mod admitted_boundaries {
             .enumerate()
             .all(|(i, &v)| v.unsigned_abs() <= if i < 256 { 288 } else { 255 }));
         assert!(local.iter().all(|&k| (0..4).contains(&k)));
-        assert!(local.iter().filter(|&&k| k >= 2).count() <= 50);
+        assert!(local.iter().filter(|&&k| k >= 2).count() <= super::super::EXCEPTIONS);
         let (mut a, mut b) = (
             [0xa5; super::super::HEAD_BYTES],
             [0x5a; super::super::HEAD_BYTES],
@@ -221,7 +221,7 @@ mod admitted_boundaries {
                 for (i, k) in local.iter_mut().enumerate() {
                     *k = (i & 1) as i32;
                 }
-                for j in 0..sum % 51 {
+                for j in 0..sum % (super::super::EXCEPTIONS + 1) {
                     local[(j * 19 + sum) % 1024] += 2;
                 }
                 compare(&head, &local);

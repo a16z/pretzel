@@ -140,11 +140,11 @@
   },
   "input_sha256": {
     "admission_neon.rs": "602a0d9b0671795707358dfa7f29f1ae30760eb0b076132b1598b4eabf458043",
-    "api.rs": "27b714454be87af41a48d73f788dbee03bb61ecb9b19087214d9d82f03ccd45b",
+    "api.rs": "9f8f9f3e3f27556c8ca06a54487c392dfaf18a568e5b176fe5bd9cdc145faec0",
     "cap_piecewise_tables.rs": "7a39149c7bcfefddbea53253f1ce690df19813755d124dac67240cb58b4f84fd",
     "ct_caps_piecewise.rs": "432ffcb0084cabcd2492bc1be02fdfcb5e13f8a12506b07d68adbb748f9c102a",
     "ct_lookup.rs": "0875a5fae76875d146701a3478a441a7bd655bae71d257ac8c48b9306e71a29f",
-    "dither_certificate_tests.rs": "797a55ebdd3e415f1d7aa96f905c28538254c88edf8c0808dbf7da46e42b16bb",
+    "dither_certificate_tests.rs": "e59a45f4f4f53623f4734df871454c3963d4ee90693ce95244346699ff4f1108",
     "dither_frame.rs": "868b644213636813ab3b96ef9febe0142870eefc83d1d9153a8040509df2ad64",
     "dither_setup.rs": "359f1ca03c3923bdeac229ea848c0aac0e33c2849696f4f3e280b0c02f2b39d9",
     "keygen_dither_check.rs": "cb08f2bcba16a92a115f11f1bbf2769c525feecab0d04148e1e3c4afaab73e1e",
