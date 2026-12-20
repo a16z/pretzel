@@ -22,12 +22,12 @@ fn exceptions(field: &[u8], capacity: usize, out: &mut [usize]) -> Result<usize,
     Ok(count)
 }
 pub(super) fn decode_head(bytes: &[u8], head: &mut [i32; 1024]) -> Result<(), ()> {
-    if bytes.len() != 981 {
+    if bytes.len() != 971 {
         return Err(());
     }
     // SAFETY: NEON is in the baseline of every target this crate builds for (`build.rs` asserts
     // little-endian AArch64 on macOS). `shuffle` and `shifts` are 16-byte locals, each
-    // read by one load. `bytes.len() == 981` is checked above; the 32 loads of 16 bytes start at `6
+    // read by one load. `bytes.len() == 971` is checked above; the 32 loads of 16 bytes start at `6
     // * block <= 186` and end at byte 201 at most. The stores write four `i32` at `block * 8` and
     // at `block * 8 + 4`, which ends at entry 256 of the 1024 entries of `head`. All loads and
     // stores are unaligned forms.
@@ -39,7 +39,7 @@ pub(super) fn decode_head(bytes: &[u8], head: &mut [i32; 1024]) -> Result<(), ()
         let shift = vld1q_s16(shifts.as_ptr());
         let mut bad = vdupq_n_u16(0);
         for block in 0..32 {
-            // Last load ends at byte 201, inside the checked 981-byte response.
+            // Last load ends at byte 201, inside the checked 971-byte response.
             let packed = vld1q_u8(bytes.as_ptr().add(6 * block));
             let values = vshlq_u16(vreinterpretq_u16_u8(vqtbl1q_u8(packed, indices)), shift);
             let signed = vshrq_n_s16::<10>(vreinterpretq_s16_u16(vshlq_n_u16::<10>(values)));
@@ -57,8 +57,8 @@ pub(super) fn decode_head(bytes: &[u8], head: &mut [i32; 1024]) -> Result<(), ()
     for i in 0..768 {
         head[256 + i] = i32::from(bytes[192 + i] as i8);
     }
-    let mut indices = [0usize; 16];
-    let n = exceptions(&bytes[960..], 16, &mut indices)?;
+    let mut indices = [0usize; 8];
+    let n = exceptions(&bytes[960..], 8, &mut indices)?;
     for &i in &indices[..n] {
         let v = &mut head[256 + i];
         if *v == 0 {
@@ -69,14 +69,14 @@ pub(super) fn decode_head(bytes: &[u8], head: &mut [i32; 1024]) -> Result<(), ()
     Ok(())
 }
 pub(super) fn decode_local(bytes: &[u8], local: &mut [u8; 768]) -> Result<(), ()> {
-    if bytes.len() != 147 {
+    if bytes.len() != 132 {
         return Err(());
     }
     for i in 0..768 {
         local[i] = (bytes[i / 8] >> (i % 8)) & 1;
     }
-    let mut indices = [0usize; 40];
-    let n = exceptions(&bytes[96..], 40, &mut indices)?;
+    let mut indices = [0usize; 28];
+    let n = exceptions(&bytes[96..], 28, &mut indices)?;
     for &i in &indices[..n] {
         local[i] += 2;
     }
@@ -85,8 +85,8 @@ pub(super) fn decode_local(bytes: &[u8], local: &mut [u8; 768]) -> Result<(), ()
 #[cfg(test)]
 pub(super) fn encode(head: &[i32], local: &[i32; 768], response: &mut [u8], hint: &mut [u8]) {
     assert_eq!(head.len(), 1024);
-    assert_eq!(response.len(), 981);
-    assert_eq!(hint.len(), 147);
+    assert_eq!(response.len(), 971);
+    assert_eq!(hint.len(), 132);
     response.fill(0);
     hint.fill(0);
     for i in 0..256 {
@@ -128,11 +128,11 @@ mod tests {
                 for i in 0..768 {
                     local[i] = (i % 2) as i32;
                 }
-                for i in 0..40 {
-                    local[18 * i] += 2;
+                for i in 0..28 {
+                    local[27 * i] += 2;
                 }
-                let mut response = [0; 981];
-                let mut hint = [0; 147];
+                let mut response = [0; 971];
+                let mut hint = [0; 132];
                 encode(&head, &local, &mut response, &mut hint);
                 let mut recovered = [0; 1024];
                 let mut indices = [0; 768];
@@ -143,22 +143,22 @@ mod tests {
             }
         }
         let mut head = [0; 1024];
-        let mut bytes = [0; 981];
+        let mut bytes = [0; 971];
         bytes[0] = 32;
         assert!(decode_head(&bytes, &mut head).is_err());
         bytes[0] = 0;
-        bytes[960] = 17;
+        bytes[960] = 9;
         assert!(decode_head(&bytes, &mut head).is_err());
         bytes[960] = 1;
         assert!(decode_head(&bytes, &mut head).is_err());
-        let mut hint = [0; 147];
+        let mut hint = [0; 132];
         let mut local = [0; 768];
-        hint[96] = 41;
+        hint[96] = 29;
         assert!(decode_local(&hint, &mut local).is_err());
         hint[96] = 0;
-        hint[146] = 96;
+        hint[131] = 96;
         assert!(decode_local(&hint, &mut local).is_err());
-        hint[146] = 0;
+        hint[131] = 0;
         hint[96] = 2;
         assert!(decode_local(&hint, &mut local).is_err());
     }
@@ -166,11 +166,11 @@ mod tests {
     fn rejects_out_of_range_sparse_indices() {
         for at in 768..1024 {
             let mut head = [0; 1024];
-            let mut bytes = [0; 981];
+            let mut bytes = [0; 971];
             bytes[960] = 1;
             write(&mut bytes[961..], 0, 10, at);
             assert!(decode_head(&bytes, &mut head).is_err());
-            let mut hint = [0; 147];
+            let mut hint = [0; 132];
             hint[96] = 1;
             write(&mut hint[97..], 0, 10, at);
             let mut local = [0; 768];

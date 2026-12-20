@@ -389,7 +389,7 @@ mod conditional_leading_alias32_tests {
 
     // SHA-256 of the records built below; `generators/gen_proposal_fixtures.py` pins the same
     // value for the records its model of this function produces.
-    const PIN: &str = "2df04288385c029cfee00112fd1bcd86aef7cce5de44b013daef46504a127a40";
+    const PIN: &str = "83eb39405287a155227dd2440e1eaed7a68ffae43ac14071d3fa7c421f222d8d";
 
     #[test]
     fn independent_retained_alias_and_queue_fixtures() {

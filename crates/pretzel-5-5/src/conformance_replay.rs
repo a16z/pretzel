@@ -109,7 +109,7 @@ fn verify_case(
     message: &[u8],
     signature: &[u8],
 ) {
-    assert_eq!(signature.len(), 1908);
+    assert_eq!(signature.len(), 1870);
     verifier
         .verify(&key.ppk, context, message, signature)
         .unwrap();
@@ -220,7 +220,7 @@ pub fn run() {
         !cfg!(test),
         "this gate must use the release signer without test outcome hooks"
     );
-    println!("{{\"operation\":\"metadata\",\"schema\":1,\"profile\":\"PZSP5-R5-N0001\",\"keys\":4,\"cases_per_key\":32,\"signature_bytes\":1908,\"public_test_fixtures\":true,\"timings\":false,\"forced_outcomes\":false}}");
+    println!("{{\"operation\":\"metadata\",\"schema\":1,\"profile\":\"PZSP5-R5-N0001\",\"keys\":4,\"cases_per_key\":32,\"signature_bytes\":1870,\"public_test_fixtures\":true,\"timings\":false,\"forced_outcomes\":false}}");
     let ctx = Ctx::new();
     let verifier = PreparedVerifier::new(&ctx).unwrap();
     let mut scratch = SigningScratch::new();

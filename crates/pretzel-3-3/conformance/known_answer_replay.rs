@@ -20,13 +20,13 @@ pub fn write_known_answer_replay(out:&mut impl std::io::Write) {
             let context=if sample%2==0{&b""[..]}else{&b"speed33-audit"[..]};
             let mut tape=Tape::new(&[key.to_le_bytes(),sample.to_le_bytes()].concat());
             let(sig,attempts)=sign_prepared_using_scratch(&ctx,&sk,context,&message,&mut tape,&mut scratch).unwrap();
-            assert_eq!(sig.len(),1160);assert_eq!(tape.calls,attempts as usize);assert!(scratch.is_erased());
+            assert_eq!(sig.len(),1135);assert_eq!(tape.calls,attempts as usize);assert!(scratch.is_erased());
             v.verify(&pk,context,&message,&sig).unwrap();v.verify_reference(&pk,context,&message,&sig).unwrap();
             assert!(v.verify(&pk,b"wrong-context",&message,&sig).is_err());
             let mut wrong=message.clone();wrong.push(17);assert!(v.verify(&pk,context,&wrong,&sig).is_err());
             assert!(v.verify(&pk,context,&message,&sig[..1159]).is_err());
             let mut long=sig.clone();long.push(0);assert!(v.verify(&pk,context,&message,&long).is_err());
-            for at in 0..1160 {
+            for at in 0..1135 {
                 let mut mutant=sig.clone();mutant[at]^=1<<(at%8);
                 assert!(v.verify(&pk,context,&message,&mutant).is_err());
                 assert!(v.verify_reference(&pk,context,&message,&mutant).is_err());

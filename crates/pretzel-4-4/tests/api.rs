@@ -35,7 +35,7 @@ fn ordinary_and_prepared_apis_use_the_selected_format() {
         sign_with_stats(ctx, &pair.sk, message).unwrap().0,
         sign_prepared_with_stats(ctx, sk, message).unwrap().0,
     ] {
-        assert_eq!(signature.len(), 1361);
+        assert_eq!(signature.len(), 1326);
         verify(ctx, &pair.pk, message, &signature).unwrap();
         verify_prepared(ctx, pk, message, &signature).unwrap();
         assert!(verify(ctx, &pair.pk, b"wrong", &signature).is_err());

@@ -1,4 +1,4 @@
-//! Signer of Pretzel-(5,5), with 1908-byte signatures.
+//! Signer of Pretzel-(5,5), with 1870-byte signatures.
 //! The signer does not verify its output before returning it.
 use super::*;
 pub const RESPONSE_BYTES: usize = crate::signature_codec::HEAD_BYTES;

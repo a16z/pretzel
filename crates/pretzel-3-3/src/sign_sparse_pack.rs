@@ -14,8 +14,8 @@ fn index(bytes: &mut [u8], count: usize, value: usize) {
 
 pub(super) fn encode(head: &[i32], local: &[i32; 768], response: &mut [u8], hint: &mut [u8]) {
     assert_eq!(head.len(), 1024);
-    assert_eq!(response.len(), 981);
-    assert_eq!(hint.len(), 147);
+    assert_eq!(response.len(), 971);
+    assert_eq!(hint.len(), 132);
     response.fill(0);
     hint.fill(0);
     for (block, values) in head[..256].chunks_exact(8).enumerate() {
@@ -58,8 +58,8 @@ pub(super) fn encode(head: &[i32], local: &[i32; 768], response: &mut [u8], hint
 mod tests {
     use super::*;
     fn compare(head: &[i32; 1024], local: &[i32; 768]) {
-        let (mut a, mut b) = ([0xa5; 981], [0x5a; 981]);
-        let (mut x, mut y) = ([0xa5; 147], [0x5a; 147]);
+        let (mut a, mut b) = ([0xa5; 971], [0x5a; 971]);
+        let (mut x, mut y) = ([0xa5; 132], [0x5a; 132]);
         encode(head, local, &mut a, &mut x);
         crate::signature_codec::encode_admitted(head, local, &mut b, &mut y);
         assert_eq!(a, b);
@@ -88,11 +88,11 @@ mod tests {
             for v in &mut head[256..] {
                 *v = (next() % 256) as i32 - 128;
             }
-            for j in 0..case % 17 {
+            for j in 0..case % 9 {
                 head[256 + (j * 47 + case) % 768] = if j % 2 == 0 { -255 } else { 255 };
             }
             let mut local = core::array::from_fn(|_| (next() & 1) as i32);
-            for j in 0..case % 41 {
+            for j in 0..case % 29 {
                 local[(j * 19 + case) % 768] += 2;
             }
             compare(&head, &local);
@@ -113,10 +113,10 @@ mod tests {
         for end in [false, true] {
             let mut head = [0; 1024];
             let mut local = [0; 768];
-            for i in 0..16 {
+            for i in 0..8 {
                 head[256 + if end { 767 - i } else { i }] = if i % 2 == 0 { -255 } else { 255 };
             }
-            for i in 0..40 {
+            for i in 0..28 {
                 local[if end { 767 - i } else { i }] = 2 + (i % 2) as i32;
             }
             compare(&head, &local);

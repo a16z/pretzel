@@ -14,17 +14,11 @@ const _: () = assert!(
         && crate::params::PROPOSAL_W0 == 9216
         && crate::params::WS == 196
         && crate::params::WE == 121
-        && crate::params::SHELL_HI <= 196045
+        && crate::params::SHELL_HI <= 151827
 );
-// The bound below starts from 1355 = (2711 - 1) / 2, where 2711 is the number of bounds
-// of the error table (`ct_rarequeue.rs`). 154 and 1064 are the same quantity for the
-// leading table (155 bounds, one parity) and the secret table (2129 bounds). The signer
-// samples through alias and tree tables built from the 192-bit prefixes of the table
-// bounds: a value is produced only by a 192-bit draw strictly inside the cell between two
-// consecutive prefixes, and a draw on a cell boundary aborts the attempt. The values it
-// produces are therefore smaller; the assertions below do not use that and start from 1355.
-// The last assertion compares P with twice 233505795 = 1355 * (196045 - 23716), that is
-// 1355 times SHELL_HI - W0 of `params.rs`.
+// The bound below starts from 1355 (above 1194 = (2389 - 1) / 2, the largest value
+// of the error table). The last assertion compares P with twice
+// 173590405 = 1355 * (151827 - 23716), that is 1355 times SHELL_HI - W0 of `params.rs`.
 // Counts outside constructor rows decode to zero, even on aborted attempts.
 // Initial-tail bound only; no post-transport support assumption.
 const _: () = {
@@ -37,8 +31,8 @@ const _: () = {
     }
     assert!(b == 2098750490);
     assert!(4 * (P - 1) < (1i64 << 31));
-    assert!(1355 * (crate::params::SHELL_HI - crate::params::W0) == 233505795);
-    assert!(P > 2 * 233505795);
+    assert!(1355 * (crate::params::SHELL_HI - crate::params::W0) == 173590405);
+    assert!(P > 2 * 173590405);
 };
 #[inline(always)]
 fn cent(x: i64) -> i32 {

@@ -1,9 +1,9 @@
 // Canonical rank-3 compact head and residual indices.
 // Variable-work encoding is only for already irrevocably admitted responses.
-pub const HEAD_BYTES: usize = 981;
-pub const HINT_BYTES: usize = 147;
+pub const HEAD_BYTES: usize = 971;
+pub const HINT_BYTES: usize = 132;
 pub const SIGNATURE_BYTES: usize = 32 + HEAD_BYTES + HINT_BYTES;
-pub const EXCEPTIONS: usize = 40;
+pub const EXCEPTIONS: usize = 28;
 #[path = "sparse_codec.rs"]
 mod sparse;
 fn read(bytes: &[u8], at: usize, width: usize) -> u32 {
@@ -96,7 +96,7 @@ pub(crate) fn capacity_mask(
         exceptions += count;
     }
     failed |= 0u64.wrapping_sub(u64::from(
-        (quotient > 16) | (exceptions > EXCEPTIONS as u64),
+        (quotient > 8) | (exceptions > EXCEPTIONS as u64),
     ));
     !failed
 }

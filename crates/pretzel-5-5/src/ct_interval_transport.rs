@@ -1,6 +1,6 @@
 const _: () = {
     assert!(
-        crate::params::PROPOSAL_SHELL_LO >= 131557 && crate::params::PROPOSAL_SHELL_HI <= 292635
+        crate::params::PROPOSAL_SHELL_LO >= 199735 && crate::params::PROPOSAL_SHELL_HI <= 220337
     );
     assert!(crate::params::ENV_NUM == 65586 && crate::params::ENV_DEN == 65536);
     assert!(
@@ -10,10 +10,10 @@ const _: () = {
             && crate::params::WE == 121
     );
     let expected = [
-        0x56cfb663778c15fbu64,
-        0xb98cacf9f483e3c1,
-        0x3b3b1e5aa8bcd882,
-        0xfffff0ed5689f620,
+        0xac30602c2d39a7b3u64,
+        0x5a9b4f0490d47951,
+        0x238dffa843119301,
+        0xffffebfb3790ef12,
     ];
     let mut i = 0;
     while i < 4 {
@@ -49,7 +49,7 @@ impl Prepared {
 
     pub(crate) fn new(b: u64) -> Self {
         assert!(
-            (131557..=292635).contains(&b),
+            (199735..=220337).contains(&b),
             "Pretzel-(5,5) interval shell"
         );
         let mut value = Self {

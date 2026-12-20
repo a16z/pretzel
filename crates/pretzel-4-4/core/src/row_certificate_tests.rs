@@ -43,7 +43,7 @@ fn row_certificate_signer_and_verifier_predicates() {
     assert_eq!((Q, N, ELL, M, LQ), (7681, 256, 4, 4, 34));
     assert_eq!(
         (CAP_EUC2_HEAD, CAP_EUC2_RES, CAP_Q20),
-        (1593 * 1593, 3068 * 3068, 30850912)
+        (1420 * 1420, 2900 * 2900, 27262976)
     );
     // The generic cap is 451; the Rice capacity/recovery predicate tightens it to 450.
     assert_eq!((CAP_INF_HEAD, CAP_INF_RES), (288, 451));
@@ -53,7 +53,7 @@ fn row_certificate_signer_and_verifier_predicates() {
     );
     assert_eq!(
         (codec::HEAD_BYTES, codec::HINT_BYTES, codec::EXCEPTIONS),
-        (1160, 169, 50)
+        (1137, 157, 32)
     );
     assert_eq!((W_HEAD.len(), W_RES.len()), (289, 452));
     let matrix = MatrixAh {

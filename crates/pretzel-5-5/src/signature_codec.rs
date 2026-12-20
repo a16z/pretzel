@@ -1,4 +1,4 @@
-//! 1908-byte absolute-label field codec.
+//! 1870-byte absolute-label field codec.
 //!
 //! Private admission has fixed loop bounds and addresses. Encoding is called
 //! only after that admission, under the accepted-packet premise.
@@ -6,20 +6,20 @@
 //! its output before release.
 //! Nothing here establishes constant-time behaviour or erasure of the compiled code.
 
-pub const HEAD_BYTES: usize = 1876;
+pub const HEAD_BYTES: usize = 1838;
 pub const HINT_BYTES: usize = 0;
 pub const SIGNATURE_BYTES: usize = 32 + HEAD_BYTES;
 pub const HEAD_COEFFICIENTS: usize = 1536;
 pub const LABELS: usize = 1280;
-pub const HEAD_EXCEPTIONS: usize = 40;
-pub const LABEL_EXCEPTIONS: usize = 16;
+pub const HEAD_EXCEPTIONS: usize = 22;
+pub const LABEL_EXCEPTIONS: usize = 8;
 const Q: i32 = 7681;
 const MIDDLE: usize = 192;
 const HEAD_COUNT: usize = 1472;
 const HEAD_RECORDS: usize = 1473;
-const LOCAL_LOW: usize = 1533;
-const LOCAL_COUNT: usize = 1853;
-const LOCAL_RECORDS: usize = 1854;
+const LOCAL_LOW: usize = 1506;
+const LOCAL_COUNT: usize = 1826;
+const LOCAL_RECORDS: usize = 1827;
 
 // Identity value barrier.
 // SAFETY: comment-only assembly leaves its initialized register unchanged;

@@ -1,4 +1,4 @@
-//! Pretzel-(4,4) signatures of 1361 bytes.
+//! Pretzel-(4,4) signatures of 1326 bytes.
 //!
 //! The tests are finite checks of the build, the interface and the signer.
 //! Builds for Apple silicon macOS only.

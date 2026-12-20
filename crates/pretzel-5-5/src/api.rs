@@ -1,4 +1,4 @@
-//! Public entry points of Pretzel-(5,5) with 1908-byte signatures.
+//! Public entry points of Pretzel-(5,5) with 1870-byte signatures.
 //!
 //! Every function of this module forwards to the signer of `scheme::prepared_signer` or to the
 //! verifier `scheme::verifier::PreparedVerifier`. The names, the order of arguments and the
@@ -20,7 +20,7 @@ pub const PUBLIC_KEY_BYTES: usize = crate::params::PUBLIC_KEY_WIRE_BYTES;
 /// Length in bytes of a serialized secret key, the 14-byte format tag included.
 pub const SECRET_KEY_BYTES: usize = crate::params::SECRET_KEY_WIRE_BYTES;
 const _: () = {
-    assert!(SIGNATURE_BYTES == 1908);
+    assert!(SIGNATURE_BYTES == 1870);
     assert!(SIGNATURE_BYTES == crate::params::SIG_BYTES);
     assert!(PUBLIC_KEY_BYTES == 2158);
     assert!(SECRET_KEY_BYTES == 782);
@@ -155,7 +155,7 @@ mod tests {
         let pair = crate::keygen(&ctx).unwrap();
         let message = b"root API round trip";
         let sig = crate::sign(&ctx, &pair.sk, message).unwrap();
-        assert_eq!(sig.len(), 1908);
+        assert_eq!(sig.len(), 1870);
         assert_eq!(crate::params::SIG_BYTES, sig.len());
         assert_eq!(crate::params::RESP_FIELD_BYTES, 1876);
         assert_eq!(crate::params::HINT_FIELD_BYTES, 0);
@@ -184,7 +184,7 @@ mod tests {
         const SIGNATURE_VECTORS: &[u8] = include_bytes!("signature_vectors.bin");
         let pk = &SIGNATURE_VECTORS[..2158];
         let offset = 4 * 2158 + 4;
-        let sig = &SIGNATURE_VECTORS[offset..offset + 1908];
+        let sig = &SIGNATURE_VECTORS[offset..offset + 1870];
         crate::verify(&crate::Ctx::new(), pk, b"", sig).unwrap();
     }
 }

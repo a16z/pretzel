@@ -826,7 +826,7 @@ fn centered6_signed_preparer_matches_exact_integer_vectors() {
 }
 #[test]
 fn centered6_boundary_decisions_match_eager_projection() {
-    for b in [80343u64, 160000, 181545] {
+    for b in [121369u64, 130000, 137327] {
         let p = Prepared::new(b);
         let edge = b as i64;
         for a in [
@@ -922,7 +922,7 @@ fn centered6_queue_overflow_inactive_and_saved_rejection() {
 }
 #[test]
 fn centered6_causal_128_slot_projection_matches_eager() {
-    for b in [80343u64, 181545] {
+    for b in [121369u64, 137327] {
         let p = Prepared::new(b);
         for trial in 0..8u64 {
             for initial_abort in [0u64, u64::MAX] {

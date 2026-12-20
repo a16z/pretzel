@@ -342,7 +342,7 @@ mod conditional_coretail_major_tests {
 
     // SHA-256 of the records built below; `generators/gen_proposal_fixtures.py` pins the same
     // value for the records its model of this function produces.
-    const PIN: &str = "854abe1af9fe8f170935b81a6c0d93fc8894b0b56ba0f637b0b4a1a72bdeec92";
+    const PIN: &str = "aa159585943bb3479f318485e831c100ec936b58ce074cb8d522793f49c6d73a";
 
     #[test]
     fn independent_complete_major_fixtures() {

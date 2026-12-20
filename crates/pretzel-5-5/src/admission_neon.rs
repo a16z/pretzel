@@ -1,5 +1,5 @@
 //! Admission with four independent lanes and the scalar predicates.
-//! Native private admission for the 1908-byte signature codec on AArch64.
+//! Native private admission for the 1870-byte signature codec on AArch64.
 use super::{HEAD_COEFFICIENTS, HEAD_EXCEPTIONS, LABELS, LABEL_EXCEPTIONS};
 use core::arch::aarch64::*;
 

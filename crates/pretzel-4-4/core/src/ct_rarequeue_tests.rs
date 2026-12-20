@@ -89,7 +89,7 @@ mod tests {
   for(id,c,r,k,p,b)in[(257,320,640,6,32,93),(258,6224,10336,10,708,2031),(259,6736,13024,10,900,2585)]{
    assert!(Parts::new(id,&vec![0;c],&vec![0;r],k,p,b).is_none());
   }
- for(id,c,r,k,p,b)in[(257,400,992,6,54,155),(258,6272,10816,10,743,2129),(259,6864,13648,10,944,2711)]{
+ for(id,c,r,k,p,b)in[(257,384,864,6,48,137),(258,6032,9584,10,656,1877),(259,6512,12048,10,832,2389)]{
   let cp=vec![0;c];let rp=vec![0;r];assert!(Parts::new(id,&cp,&rp,k,p,b).is_some());assert!(Parts::new(id,&cp[..c-1],&rp,k,p,b).is_none());assert!(Parts::new(id,&cp,&rp[..r-1],k,p,b).is_none());assert!(Parts::new(id,&cp,&rp,k,p,b+1).is_none());
  }}
 }

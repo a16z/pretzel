@@ -3,16 +3,16 @@ use super::super::PacketOwner;
 #[test]
 fn packet_owner_success_rejection_and_unwind() {
     for keep in [false, true] {
-        let mut value = [0x51u8; 1908];
+        let mut value = [0x51u8; 1870];
         {
             let _guard = PacketOwner {
                 value: &mut value,
                 keep,
             };
         }
-        assert_eq!(value, if keep { [0x51; 1908] } else { [0; 1908] });
+        assert_eq!(value, if keep { [0x51; 1870] } else { [0; 1870] });
     }
-    let mut value = [0x71u8; 1908];
+    let mut value = [0x71u8; 1870];
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let guard = PacketOwner {
             value: &mut value,
@@ -22,7 +22,7 @@ fn packet_owner_success_rejection_and_unwind() {
         panic!("packet public unwind fixture");
     }));
     assert!(result.is_err());
-    assert_eq!(value, [0; 1908]);
+    assert_eq!(value, [0; 1870]);
 }
 
 #[test]
@@ -33,7 +33,7 @@ fn packet_owner_partial_error() {
         Err(())?;
         Ok(())
     }
-    let mut value = [0x51; 1908];
+    let mut value = [0x51; 1870];
     assert_eq!(fail(&mut value), Err(()));
-    assert_eq!(value, [0; 1908]);
+    assert_eq!(value, [0; 1870]);
 }

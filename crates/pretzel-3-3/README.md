@@ -1,6 +1,6 @@
 # Pretzel-(3,3)
 
-This crate implements the rank-three parameter set: 1160-byte signatures,
+This crate implements the rank-three parameter set: 1135-byte signatures,
 1326-byte public keys and 526-byte secret keys. It is research code, not
 audited. The Cargo package is named `pretzel-3-3`.
 
@@ -9,7 +9,7 @@ audited. The Cargo package is named `pretzel-3-3`.
 The crate root exports the interface for the self-identifying formats;
 `src/api.rs` holds it with the contract of each item.
 
-- Sizes: `SIGNATURE_BYTES` (1160), `PUBLIC_KEY_BYTES` (1326) and
+- Sizes: `SIGNATURE_BYTES` (1135), `PUBLIC_KEY_BYTES` (1326) and
   `SECRET_KEY_BYTES` (526). Serialized keys include a 14-byte format tag.
 - Types: `Ctx` (public tables, built once), `Keypair`, `PreparedPk`,
   `PreparedSk`, `SigningScratch`, `SecretKey`, `Error`, and the entropy

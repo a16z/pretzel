@@ -3,7 +3,7 @@
 
 mod params {
     // The upper key-shell bound of Pretzel-(4,4); no secret key is used by these controls.
-    pub const SHELL_HI: u64 = 244_553;
+    pub const SHELL_HI: u64 = 193_391;
 }
 #[path = "../../core/src/ct_gram_registers.rs"]
 mod packed;

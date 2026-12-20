@@ -563,14 +563,14 @@ mod tests {
         let current_hi = Fx::from_int(ENV_NUM).div_u64_floor(ENV_DEN);
         assert!(current_lo.lt(&current.lo) && current.hi.lt(&current_hi));
         // Shell checkpoints used as arithmetic regression values.
-        let m = ctx.envelope(244_553);
-        let lo = Fx::from_int(65662).div_u64_floor(65_536);
-        let hi = Fx::from_int(65663).div_u64_floor(65_536);
+        let m = ctx.envelope(193_391);
+        let lo = Fx::from_int(65681).div_u64_floor(65_536);
+        let hi = Fx::from_int(65682).div_u64_floor(65_536);
         assert!(lo.lt(&m.lo) && m.hi.lt(&hi), "eq 20 bracketing");
-        // The same kind of bracket at 262103.
-        let mpm = ctx.envelope(262_103);
-        let lo2 = Fx::from_int(65755).div_u64_floor(65_536);
-        let hi2 = Fx::from_int(65756).div_u64_floor(65_536);
+        // The same kind of bracket at 210000.
+        let mpm = ctx.envelope(210_000);
+        let lo2 = Fx::from_int(65810).div_u64_floor(65_536);
+        let hi2 = Fx::from_int(65811).div_u64_floor(65_536);
         assert!(lo2.lt(&mpm.lo) && mpm.hi.lt(&hi2));
     }
 

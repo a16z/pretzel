@@ -401,7 +401,7 @@ mod conditional_coretail_final_tests {
 
     // SHA-256 of the records built below; `generators/gen_proposal_fixtures.py` pins the same
     // value for the records its model of this function produces.
-    const PIN: &str = "9a1dc9cf2ca1040109f777893fe1dffb614b3f269eb8653af13d37097f04d98c";
+    const PIN: &str = "dc8f3fbbcd79b3791cacf8fdb5ff917d0730a587f14069c93f5886998891678a";
 
     #[test]
     fn every_bit_cursor_window() {

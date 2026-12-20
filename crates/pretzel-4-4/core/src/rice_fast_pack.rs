@@ -176,7 +176,7 @@ mod admitted_boundaries {
             .enumerate()
             .map(|(i, &v)| (super::super::zigzag(v) >> if i < 256 { 3 } else { 6 }) as usize)
             .sum();
-        assert!(sum <= 1088);
+        assert!(sum <= 904);
         assert!(head
             .iter()
             .enumerate()
@@ -205,7 +205,7 @@ mod admitted_boundaries {
     #[test]
     fn whole_packets_all_unary_sums_and_field_boundaries() {
         // Every possible final position, including full words and the last physical word.
-        for sum in 0usize..=1088 {
+        for sum in 0usize..=904 {
             for reverse in [false, true] {
                 let mut head = [0; 1280];
                 let mut remaining = sum;

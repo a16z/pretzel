@@ -1,6 +1,6 @@
 # Pretzel-(5,5)
 
-The `pretzel-5-5` crate implements the rank-five parameter set: 1908-byte
+The `pretzel-5-5` crate implements the rank-five parameter set: 1870-byte
 signatures and 2158-byte public keys. It is research code, not audited.
 
 ## Entry points
@@ -8,7 +8,7 @@ signatures and 2158-byte public keys. It is research code, not audited.
 The crate root exports the whole interface; `src/api.rs` holds it with the
 contract of each item.
 
-- Sizes: `SIGNATURE_BYTES` (1908), `PUBLIC_KEY_BYTES` (2158) and
+- Sizes: `SIGNATURE_BYTES` (1870), `PUBLIC_KEY_BYTES` (2158) and
   `SECRET_KEY_BYTES` (782). Serialized keys include a 14-byte format tag.
 - Types: `Ctx` (public tables, built once), `Keypair`, `PreparedPk`,
   `PreparedSk`, `SigningScratch`, `SecretKey`, `Error`, and the entropy

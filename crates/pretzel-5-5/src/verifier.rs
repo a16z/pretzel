@@ -1,5 +1,5 @@
 //! Rank-5 compact public verifier with native matrix/dither framing.
-//! 1908-byte codec with absolute-label hashing.
+//! 1870-byte codec with absolute-label hashing.
 use super::*;
 #[path = "public_challenge.rs"]
 mod public_challenge;

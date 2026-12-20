@@ -36,11 +36,11 @@ fn rejects(pk: &PreparedPk, context: &[u8], message: &[u8], signature: &[u8]) {
 // Public bytes already authenticated by the fixture test.
 fn fixture(key: usize, case: usize) -> (Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>) {
     const FIXTURE: &[u8] = include_bytes!("signature_vectors.bin");
-    const ROW: usize = 4 + 1908 + 64;
+    const ROW: usize = 4 + 1870 + 64;
     assert_eq!(FIXTURE.len(), 4 * 2158 + 128 * ROW);
     let raw = FIXTURE[key * 2158..(key + 1) * 2158].to_vec();
     let offset = 4 * 2158 + (key * 32 + case) * ROW + 4;
-    let signature = FIXTURE[offset..offset + 1908].to_vec();
+    let signature = FIXTURE[offset..offset + 1870].to_vec();
     let context = match case % 3 {
         0 => vec![],
         1 => b"speed-conformance".to_vec(),

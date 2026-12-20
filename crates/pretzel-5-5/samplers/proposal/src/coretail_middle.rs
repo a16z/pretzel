@@ -117,7 +117,7 @@ mod conditional_coretail_middle_tests {
 
     // SHA-256 of the records built below; `generators/gen_proposal_fixtures.py` pins the same
     // value for the records its model of this function produces.
-    const PIN: &str = "f1818ab0abbe22c2450957caf39eea8d86805437b085de05401d40d0495ecec5";
+    const PIN: &str = "6742dd854dce62e925a8675bc5c9de5b68bd82e08a9a754630cf95e45b2d3d6d";
 
     /// Boundary values of the cut held in `count` planes from `first`, whose alias is in the
     /// next plane. A column that is its own alias uses the largest value as its cut.

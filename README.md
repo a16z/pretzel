@@ -12,9 +12,9 @@ its three parameter sets. The scheme is specified in the paper
 
 | Parameter set | Crate | Signature | Public key | ML-DSA counterpart (signature, public key) |
 |---|---|---|---|---|
-| Pretzel-(3,3) | [`crates/pretzel-3-3`](crates/pretzel-3-3) | 1160 bytes | 1326 bytes | ML-DSA-44: 2420, 1312 bytes |
-| Pretzel-(4,4) | [`crates/pretzel-4-4`](crates/pretzel-4-4) | 1361 bytes | 1742 bytes | ML-DSA-65: 3309, 1952 bytes |
-| Pretzel-(5,5) | [`crates/pretzel-5-5`](crates/pretzel-5-5) | 1908 bytes | 2158 bytes | ML-DSA-87: 4627, 2592 bytes |
+| Pretzel-(3,3) | [`crates/pretzel-3-3`](crates/pretzel-3-3) | 1135 bytes | 1326 bytes | ML-DSA-44: 2420, 1312 bytes |
+| Pretzel-(4,4) | [`crates/pretzel-4-4`](crates/pretzel-4-4) | 1326 bytes | 1742 bytes | ML-DSA-65: 3309, 1952 bytes |
+| Pretzel-(5,5) | [`crates/pretzel-5-5`](crates/pretzel-5-5) | 1870 bytes | 2158 bytes | ML-DSA-87: 4627, 2592 bytes |
 
 Each crate provides key generation, signing and verification for one
 parameter set; its README describes the entry points.

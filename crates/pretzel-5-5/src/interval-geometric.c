@@ -1,4 +1,4 @@
-/* Candidate nonzero-coin position domain: -849 < position < 2^29.
+/* Candidate nonzero-coin position domain: -640 < position < 2^29.
  * No runtime clamp is introduced. */
 #include <stdint.h>
 #include <stddef.h>
@@ -38,8 +38,8 @@ static inline result finish_log(Norm v,int64_t x,int64_t logc,int32_t p){
  I base=((I)(385-bitlen)*ln2_q62)-h-lnm_q62;
  W low=((W)base)&(((W)1<<62)-1);
  I quotient=(base-(I)low)/((I)1<<62);
- I l=base*1113071+quotient*(I)UINT64_C(768614733845840594)
-       +(I)((low*(W)UINT64_C(768614733845840594))>>62);
+ I l=base*838077+quotient*(I)UINT64_C(1815626723287166875)
+       +(I)((low*(W)UINT64_C(1815626723287166875))>>62);
  int64_t nearest=(int64_t)((l+((I)1<<61))>>62);
  I dist=l-(I)nearest*((I)1<<62);I neg=pretzel_ct_mask_i128(dist>>127);dist=(dist^neg)-neg;
  uint64_t nz=pretzel_ct_mask_u64(-(uint64_t)(bitlen!=0));

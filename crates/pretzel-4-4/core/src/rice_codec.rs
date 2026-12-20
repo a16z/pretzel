@@ -1,9 +1,9 @@
 // Canonical rank-4 compact head and residual indices.
 // Variable-work encoding is only for already irrevocably admitted responses.
-pub const HEAD_BYTES: usize = 1160;
-pub const HINT_BYTES: usize = 169;
+pub const HEAD_BYTES: usize = 1137;
+pub const HINT_BYTES: usize = 157;
 pub const SIGNATURE_BYTES: usize = 32 + HEAD_BYTES + HINT_BYTES;
-pub const EXCEPTIONS: usize = 50;
+pub const EXCEPTIONS: usize = 32;
 const SPLIT: usize = 4;
 const LOW_BYTES: usize = (EXCEPTIONS * SPLIT + 7) / 8;
 const HIGH_BITS: usize = (1023 >> SPLIT) + EXCEPTIONS;
@@ -145,7 +145,7 @@ pub(crate) fn capacity_mask(
         exceptions += count;
     }
     failed |= 0u64.wrapping_sub(u64::from(
-        (quotient > 1088) | (exceptions > EXCEPTIONS as u64),
+        (quotient > 904) | (exceptions > EXCEPTIONS as u64),
     ));
     !failed
 }
@@ -217,7 +217,7 @@ pub(crate) fn decode_head_scalar(response: &[u8], head: &mut [i32; 1280]) -> Res
             return Err(());
         }
     }
-    if sum > 1088 || ones.next().is_some() {
+    if sum > 904 || ones.next().is_some() {
         return Err(());
     }
     Ok(())

@@ -69,7 +69,7 @@ fn main() {
             let (signature, attempts) =
                 sign_prepared_with_context_and_stats(&ctx, &sk, &context, &message).unwrap();
             let tape = finish();
-            assert_eq!(signature.len(), 1361);
+            assert_eq!(signature.len(), 1326);
             assert_eq!(tape.0, u64::from(attempts));
             assert_eq!(tape.1, 32 * u64::from(attempts));
             max_attempts = max_attempts.max(attempts);

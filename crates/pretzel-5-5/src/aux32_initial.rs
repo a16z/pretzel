@@ -14,7 +14,7 @@ const _: () = assert!(
         && crate::params::PROPOSAL_W0 == 9216
         && crate::params::WS == 196
         && crate::params::WE == 121
-        && crate::params::SHELL_HI <= 307135
+        && crate::params::SHELL_HI <= 234837
 );
 // Q384 constructor / Q192 decoder raw supports:168/1149/1462.
 // Counts outside constructor rows decode to zero, even on aborted attempts.

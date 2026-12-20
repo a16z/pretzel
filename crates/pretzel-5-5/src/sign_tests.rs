@@ -92,7 +92,7 @@ fn wide_profile_rejects_old_prepared_keys_and_uses_keyseed64() {
     assert!(tape.sizes[2..tape.sizes.len() - 1].iter().all(|&n| n == 64));
     assert_eq!(tape.sizes[tape.sizes.len() - 1], 32);
     assert_eq!(PUBLIC_KEY_WIRE_BYTES, 2158);
-    assert_eq!(SIGNATURE_BYTES, 1908);
+    assert_eq!(SIGNATURE_BYTES, 1870);
     assert_eq!(kp.pk.len(), 2158);
     assert_eq!(&kp.pk[..14], b"PZSP5-R5-N0001");
     let mut old_pk = kp.pk.clone();
