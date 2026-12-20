@@ -3,6 +3,7 @@ use crate::{dither_frame as frame, scheme::Error};
 
 /// Validate the public core, then visit the fixed candidate list in order.
 /// Expansion exhaustion advances the list; every other error is terminal.
+#[allow(dead_code)]
 pub(crate) fn prepare(
     core: &[u8],
     start: &[u8; 32],

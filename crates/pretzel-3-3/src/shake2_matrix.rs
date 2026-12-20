@@ -1,8 +1,12 @@
 //! Same-wire public matrix expansion using two independent SHAKE lanes.
-use super::{permute, Sponge, RATE};
+#[cfg(test)]
+use super::RATE;
+use super::{permute, Sponge};
 use crate::params::{ELL, M};
+#[cfg(test)]
 use zeroize::Zeroizing;
 
+#[cfg(test)]
 fn rate_pair(pair: &[u64; 50]) -> [[u8; RATE]; 2] {
     core::array::from_fn(|lane| {
         core::array::from_fn(|i| (pair[2 * (i / 8) + lane] >> (8 * (i % 8))) as u8)
@@ -22,14 +26,8 @@ pub(crate) fn expand_public_ntt_into(
         s.pad();
         s
     });
-    let mut pair = Zeroizing::new(core::array::from_fn(|i| states[i % 2].state[i / 2]));
-    crate::direct_ntt_profile::matrix13::fill(
-        || {
-            permute(&mut pair);
-            rate_pair(&pair)
-        },
-        out,
-    );
+    let mut pair = core::array::from_fn(|i| states[i % 2].state[i / 2]);
+    crate::direct_ntt_profile::matrix13::fill_pair(&mut pair, permute, out);
 }
 
 #[cfg(test)]

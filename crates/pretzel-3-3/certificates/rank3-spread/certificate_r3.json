@@ -2,9 +2,9 @@
   "G_check_projection_updates": 6796541952,
   "acceptance_source_sha256": {
     "dither_frame.rs": "3edab9eea037bc515743da67316be4bf1e685b2b9137b71a7ff6457c58f8c748",
-    "dither_setup.rs": "742b75318fd5dd7fe60f90f292a6ab333c1de64321fb49c5329d9b69eac2b5ce",
+    "dither_setup.rs": "f8c229d313c6ddc1167f72377d1a27b4231d704a4d514b3fcde6f9241151465e",
     "keygen_dither_check.rs": "c9301095e7cabe1d154af707275c5f7d45fa4621bbc9c31490b0793a7b358e0a",
-    "public_common_prefix.rs": "b16a6d279205baee0facef34b44f36f3873ab1c7e56c8d5092d32042eed08857"
+    "public_common_prefix.rs": "3822f707d9dda102fecc8b205a3d0f020e9067a9bf3e802fad4d9737aa0f8721"
   },
   "any_production_core_checked": false,
   "arithmetic": "exact rational; 512-bit positive outward intervals; 192-bit signed Fourier intervals",
@@ -930,7 +930,7 @@
       "dit_lifetime_tests.rs": 4,
       "dit_test_support.rs": 1,
       "prepared_signer.rs": 5,
-      "scheme.rs": 3
+      "scheme.rs": 4
     },
     "files_read_without_feature_gates": [
       "capacity_neon.rs",
@@ -1183,7 +1183,7 @@
     "W_HEAD": "8077a45e6e2e4ac1ff43d83757faf28d3239c07c05c5ca5da32f2b4b4914f1f6",
     "W_RES": "c628cf9bfd29746acca6df03050ddc9f7a60bcadc14cea80f2fc177dea2575b4",
     "challenge": "96f25fc2715696d0a70ae8dd71ffe96e08c5329d5a39fdc295603bef5a71f011",
-    "fixed_configuration": "a27ff5d2ab2bf31cb72c4fedaf1fe89c908002a1713f74902def2fffac78c2d3",
+    "fixed_configuration": "759e668382ef339727fc8d80d9ea1dcbaaf47e49658d02b126a82aa5b290d238",
     "parameters_and_cap_bindings": "6b734eb7008b1bf148b77244e87c02036f26a5bebe0319897c43086ae8bf647c",
     "reference_CDFs": "c7844b2913b10f0c0af4ee9276dba3ee3919a57e54a4421b02f3377bb7bcbf2f"
   },

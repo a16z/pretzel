@@ -21,6 +21,7 @@ fn body(tagged: &[u8], size: usize) -> Result<&[u8], Error> {
     }
     Ok(&tagged[14..])
 }
+#[allow(dead_code)]
 pub(crate) fn tag_public(body: &[u8]) -> Vec<u8> {
     assert_eq!(body.len(), PK_BYTES);
     let mut out = Vec::with_capacity(14 + body.len());
@@ -28,6 +29,7 @@ pub(crate) fn tag_public(body: &[u8]) -> Vec<u8> {
     out.extend_from_slice(body);
     out
 }
+#[allow(dead_code)]
 pub(crate) fn tag_secret(body: &[u8]) -> Zeroizing<Vec<u8>> {
     assert_eq!(body.len(), SK_BYTES);
     let mut out = Zeroizing::new(Vec::with_capacity(14 + body.len()));
@@ -113,6 +115,7 @@ impl PublicMatrixNtt {
         matrix13::public_lockstep(seed, &mut rows);
         Self { rows }
     }
+    #[allow(dead_code)]
     pub(crate) fn spectral_poly(&self, r: usize, c: usize) -> Poly {
         Poly(core::array::from_fn(|i| self.rows[r][c + 1].0[i] as i32))
     }
@@ -394,6 +397,7 @@ impl SpectralPublicB {
         out
     }
 
+    #[allow(dead_code)]
     pub(crate) fn from_coefficients(coefficients: &[Poly; M]) -> Self {
         let mut spectra = *coefficients;
         for p in &mut spectra {
@@ -402,11 +406,12 @@ impl SpectralPublicB {
         }
         Self { spectra }
     }
+    #[allow(dead_code)]
     pub(crate) fn spectra(&self) -> &[Poly; M] {
         &self.spectra
     }
     // Keep the explicit lane order and index schedule of the kernel and its oracle.
-    #[allow(clippy::needless_range_loop)]
+    #[allow(dead_code, clippy::needless_range_loop)]
     pub(crate) fn install_negated(&self, rows: &mut [[CompactPoly; ELL + 1]; M]) {
         for r in 0..M {
             for i in 0..N {

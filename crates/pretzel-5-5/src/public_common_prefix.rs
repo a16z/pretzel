@@ -765,3 +765,166 @@ fn decode_public_reference(
 #[cfg(test)]
 #[path = "../../pretzel-4-4/core/src/public_preparation_reference_tests.rs"]
 mod preparation_reference_tests;
+
+/// Count accepted 13-bit values (`< Q`) across the first `n_u16` little-endian
+/// `u16` lanes of a 17-word Keccak rate block (`n_u16 <= 68`).
+#[inline(always)]
+fn count_rate_words(words: &[u64; 17], n_u16: usize) -> usize {
+    debug_assert!(n_u16 <= RATE / 2);
+    #[cfg(all(target_arch = "aarch64", target_endian = "little"))]
+    if n_u16 == RATE / 2 {
+        use core::arch::aarch64::*;
+        // SAFETY: words has 17 u64s = 68 u16s; the first 64 u16s are eight 128-bit loads.
+        unsafe {
+            let ptr = words.as_ptr().cast::<u16>();
+            let mask = vdupq_n_u16(8191);
+            let limit = vdupq_n_u16(Q as u16);
+            let mut acc = vdupq_n_u16(0);
+            for i in 0..8 {
+                let v = vandq_u16(vld1q_u16(ptr.add(i * 8)), mask);
+                acc = vsubq_u16(acc, vcltq_u16(v, limit));
+            }
+            let mut total = vaddvq_u16(acc) as usize;
+            let last = words[16];
+            for shift in [0, 16, 32, 48] {
+                total += usize::from(((last >> shift) & 8191) < Q as u64);
+            }
+            return total;
+        }
+    }
+    let mut total = 0usize;
+    let mut rem = n_u16;
+    for &w in words {
+        let take = rem.min(4);
+        for s in 0..take {
+            total += usize::from(((w >> (16 * s)) & 8191) < Q as u64);
+        }
+        rem -= take;
+        if rem == 0 {
+            break;
+        }
+    }
+    total
+}
+
+/// Paired 2-way dither expansion check + public-key digest for key generation.
+/// Lane 0 runs the bounded dither expansion count on `(core, start)`.
+/// Lane 1 runs raw `SHAKE256_32(core || start)` in parallel during absorb.
+pub(crate) fn keygen_dither_and_pk_hash(
+    core: &[u8],
+    start: &[u8; 32],
+) -> Result<([u8; 32], [u8; 32]), FrameError> {
+    if core.len() != crate::params::CORE_PK_BYTES {
+        return Err(FrameError::KeyLength);
+    }
+    let pl = 14u64.to_le_bytes();
+    let cl = (crate::params::CORE_PK_BYTES as u64).to_le_bytes();
+    let sl = 32u64.to_le_bytes();
+    let mut dither_in = Bytes::new([
+        &pl[..],
+        crate::direct_ntt_profile::PROFILE.as_slice(),
+        &cl[..],
+        core,
+        DD,
+        &sl[..],
+        start.as_slice(),
+    ]);
+    let mut pk_in = Bytes::new([core, start.as_slice()]);
+    let pk_full = crate::params::PK_BYTES / RATE;
+    let pk_rem = crate::params::PK_BYTES % RATE;
+    let dither_len = 8 + 14 + 8 + crate::params::CORE_PK_BYTES + 16 + 8 + 32;
+    let dither_rem = dither_len % RATE;
+    debug_assert_eq!(dither_len / RATE, pk_full + 1);
+
+    let mut pair = [0u64; 50];
+    for _ in 0..pk_full {
+        dither_in.xor(&mut pair, 0, 0, RATE);
+        pk_in.xor(&mut pair, 1, 0, RATE);
+        super::permute(&mut pair);
+    }
+    dither_in.xor(&mut pair, 0, 0, RATE);
+    pk_in.xor(&mut pair, 1, 0, pk_rem);
+    pair[2 * (pk_rem / 8) + 1] ^= 0x1fu64 << (8 * (pk_rem % 8));
+    pair[2 * 16 + 1] ^= 0x80u64 << 56;
+    super::permute(&mut pair);
+
+    let mut pk_hash = [0u8; 32];
+    for j in 0..4 {
+        pk_hash[8 * j..8 * j + 8].copy_from_slice(&pair[2 * j + 1].to_le_bytes());
+    }
+
+    let mut state: [u64; 25] = core::array::from_fn(|i| pair[2 * i]);
+    let mut pos = 0usize;
+    while pos + 8 <= dither_rem {
+        state[pos / 8] ^= dither_in.word();
+        pos += 8;
+    }
+    while pos < dither_rem {
+        state[pos / 8] ^= (dither_in.byte() as u64) << (8 * (pos % 8));
+        pos += 1;
+    }
+    state[dither_rem / 8] ^= 0x1fu64 << (8 * (dither_rem % 8));
+    state[16] ^= 0x80u64 << 56;
+
+    let mut used = 0usize;
+    let mut remaining = EXPANSION_CANDIDATES;
+    while remaining != 0 {
+        super::sponge_permute(&mut state);
+        let words = remaining.min(RATE / 2);
+        let rate_words: &[u64; 17] = state[..17].try_into().unwrap();
+        used += count_rate_words(rate_words, words);
+        if used >= DITHER_COEFFICIENTS {
+            return Ok((*start, pk_hash));
+        }
+        remaining -= words;
+    }
+
+    let common = PublicState::common(core);
+    for candidate in 1..crate::dither_frame::MAX_CANDIDATES {
+        let seed = crate::dither_frame::candidate_seed(start, candidate)?;
+        let mut s = common.clone().branch(DD, &seed);
+        s.pad();
+        let mut used = 0usize;
+        let mut remaining = EXPANSION_CANDIDATES;
+        while remaining != 0 {
+            super::sponge_permute(&mut s.words);
+            let words = remaining.min(RATE / 2);
+            let rate_words: &[u64; 17] = s.words[..17].try_into().unwrap();
+            used += count_rate_words(rate_words, words);
+            if used >= DITHER_COEFFICIENTS {
+                let mut pk = [0u8; crate::params::PK_BYTES];
+                pk[..crate::params::CORE_PK_BYTES].copy_from_slice(core);
+                pk[crate::params::CORE_PK_BYTES..].copy_from_slice(&seed);
+                let hash = crate::hashes::shake256_32(&pk);
+                return Ok((seed, hash));
+            }
+            remaining -= words;
+        }
+    }
+    Err(FrameError::DitherExhausted)
+}
+
+#[cfg(test)]
+mod keygen_paired_tests {
+    use super::*;
+
+    #[test]
+    fn keygen_dither_and_pk_hash_matches_reference() {
+        for case in 0..8u8 {
+            let mut core = [0u8; crate::params::CORE_PK_BYTES];
+            for (i, b) in core[..32].iter_mut().enumerate() {
+                *b = case.wrapping_mul(29).wrapping_add(i as u8);
+            }
+            let digits: Vec<i32> = (0..M * N)
+                .map(|i| ((case as usize * 97 + i * 31) % Q as usize) as i32)
+                .collect();
+            core[32..].copy_from_slice(&crate::encode::encode_b(&digits));
+            let start: [u8; 32] =
+                core::array::from_fn(|i| case.wrapping_mul(17).wrapping_add((i * 3) as u8));
+            let (seed, pk_hash) = keygen_dither_and_pk_hash(&core, &start).unwrap();
+            let encoded = crate::dither_setup::prepare(&core, &start).unwrap();
+            assert_eq!(seed.as_slice(), &encoded[crate::params::CORE_PK_BYTES..]);
+            assert_eq!(pk_hash, crate::hashes::shake256_32(&encoded));
+        }
+    }
+}

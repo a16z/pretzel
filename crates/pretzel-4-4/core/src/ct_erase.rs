@@ -178,14 +178,14 @@ unsafe extern "C" {
 // Stack-range wipes, compiled only with the Cargo feature `stack-wipe`. Without it
 // none of the items from here to the end of the included file exists.
 //
-// 256 KiB below the frame of `keygen_with_entropy`, which holds the scrub of key
-// generation. Key generation was measured 54224 bytes deep below that frame in an
-// optimized program and 55632 bytes in the optimized unit-test build of this crate
-// (README of the crate). Measured on those builds, not bounded, and not a bound on
-// entropy callbacks or future builds. Recheck the depth when the compiler, the
-// target or the key-generation code changes.
+// 128 KiB below the frame of `keygen_with_entropy`, which holds the scrub of key
+// generation. The compact spectral key-generation body eliminates all wide Poly
+// intermediates from the stack frame, matching Pretzel-(5,5)'s 128 KiB scrub
+// extent. Measured on those builds, not bounded, and not a bound on entropy
+// callbacks or future builds. Recheck the depth when the compiler, the target
+// or the key-generation code changes.
 #[cfg(feature = "stack-wipe")]
-pub(crate) const KEYGEN_SCRUB_WORDS: usize = 32768;
+pub(crate) const KEYGEN_SCRUB_WORDS: usize = 16384;
 
 // 72 KiB below the frame that calls the retry loop of the signer. The signing
 // body (the retry loop, one attempt and their callees) was measured 32768 bytes

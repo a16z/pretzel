@@ -248,6 +248,7 @@ pub fn pointwise(a: &Poly, b: &Poly) -> Poly {
 /// `acc += a * b` coefficient-wise for canonical NTT-form inputs, in place.
 /// For a secret product: no polynomial-sized value leaves `acc`, so nothing
 /// secret passes through a by-value temporary or a return slot.
+#[allow(dead_code)]
 pub(crate) fn add_pointwise_assign(acc: &mut Poly, a: &Poly, b: &Poly) {
     for i in 0..N {
         acc.0[i] = (acc.0[i] + mul_mod(a.0[i], b.0[i])).rem_euclid(Q);

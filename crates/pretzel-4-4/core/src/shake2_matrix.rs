@@ -199,7 +199,7 @@ pub(crate) fn expand_public_ntt_into(
         s.pad();
         s
     });
-    let mut pair = Zeroizing::new(core::array::from_fn(|i| states[i % 2].state[i / 2]));
+    let mut pair = core::array::from_fn(|i| states[i % 2].state[i / 2]);
     crate::direct_ntt_profile::matrix13::fill_pair(&mut pair, permute, out);
 }
 

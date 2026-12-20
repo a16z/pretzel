@@ -23,7 +23,7 @@ GOLD_LEN = 169093
 GOLD_HEADER = b'PRETZEL33 known-answer transcript v1\n'
 
 
-EXPECTED_COUNTS = (282, 0, 0)  # passing, ignored, excluded
+EXPECTED_COUNTS = (284, 0, 0)  # passing, ignored, excluded
 
 
 def policy():

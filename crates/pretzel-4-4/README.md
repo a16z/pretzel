@@ -153,7 +153,7 @@ the wipe.
 
 | Operation | Function that holds the wipe | Bytes zeroed below it |
 |---|---|---|
-| Key generation | `keygen_with_entropy` of both key-generation entry families | 262144 |
+| Key generation | `keygen_with_entropy` of both key-generation entry families | 131072 |
 | Import of a stored secret key | `PreparedSk::new`, also inside `sign`, `sign_with_context` and `sign_with_stats` | 393216 |
 | Signing with a prepared key | the function that calls the retry loop | 73728 |
 

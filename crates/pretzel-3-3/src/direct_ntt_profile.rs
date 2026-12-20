@@ -21,6 +21,7 @@ fn body(tagged: &[u8], size: usize) -> Result<&[u8], Error> {
     }
     Ok(&tagged[14..])
 }
+#[allow(dead_code)]
 pub(crate) fn tag_public(body: &[u8]) -> Vec<u8> {
     assert_eq!(body.len(), PK_BYTES);
     let mut out = Vec::with_capacity(14 + body.len());
@@ -28,6 +29,7 @@ pub(crate) fn tag_public(body: &[u8]) -> Vec<u8> {
     out.extend_from_slice(body);
     out
 }
+#[allow(dead_code)]
 pub(crate) fn tag_secret(body: &[u8]) -> Zeroizing<Vec<u8>> {
     assert_eq!(body.len(), SK_BYTES);
     let mut out = Zeroizing::new(Vec::with_capacity(14 + body.len()));
@@ -83,7 +85,6 @@ impl<'a> PublicMatrixNttDestination<'a> {
     }
     /// Fill only sampled spectral columns1..=ELL, preserving validated public b.
     /// No ownership or secret cleanup policy changes: this is a borrowed destination.
-    #[cfg(test)]
     pub(crate) fn fill_spectra_preserving_public_b(self, seed: &[u8; 32]) {
         #[cfg(test)]
         FORBID_EXPANSION.with(|v| assert!(!v.get(), "malformed input reached matrix expansion"));
@@ -113,6 +114,7 @@ impl PublicMatrixNtt {
         matrix13::scalar(seed, &mut rows);
         Self { rows }
     }
+    #[allow(dead_code)]
     pub(crate) fn spectral_poly(&self, r: usize, c: usize) -> Poly {
         Poly(core::array::from_fn(|i| self.rows[r][c + 1].0[i] as i32))
     }
@@ -378,6 +380,7 @@ pub(crate) struct SpectralPublicB {
     spectra: [Poly; M],
 }
 impl SpectralPublicB {
+    #[allow(dead_code)]
     pub(crate) fn from_coefficients(coefficients: &[Poly; M]) -> Self {
         let mut spectra = *coefficients;
         for p in &mut spectra {
@@ -386,9 +389,11 @@ impl SpectralPublicB {
         }
         Self { spectra }
     }
+    #[allow(dead_code)]
     pub(crate) fn spectra(&self) -> &[Poly; M] {
         &self.spectra
     }
+    #[allow(dead_code)]
     pub(crate) fn install_negated(&self, rows: &mut [[CompactPoly; ELL + 1]; M]) {
         for r in 0..M {
             for i in 0..N {

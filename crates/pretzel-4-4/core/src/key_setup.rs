@@ -8,6 +8,7 @@ use crate::{
 use frame::expand;
 #[cfg(test)]
 use tests::expand;
+#[allow(dead_code)]
 pub(crate) fn prepare(
     core: &[u8],
     start: &[u8; 32],

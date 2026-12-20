@@ -11,9 +11,11 @@ emitted machine code.
 
 | Data | Owner and erasure |
 | --- | --- |
-| Secret and error coefficients | `s0: Zeroizing<[Poly; ELL]>` and `e: Zeroizing<[Poly; M]>` in `scheme.rs`; erased when they leave scope, on return, error and unwinding. |
-| Packed coefficients | `packed: Zeroizing<[u8; TRIT_BYTES]>` (640 bytes) in the caller, initialized with zeros before `encode::keygen_pack_trits` borrows it. The packer writes each byte into this owner and returns nothing. |
-| Serialized secret key | `sk: Zeroizing<Vec<u8>>`, allocated with its exact public length, so appending never reallocates. The tagged key is a second `Zeroizing` vector; the first is erased when it is dropped. |
+| Raw secret XOF words | `raw: KeygenSecretWords<{(ELL + M) * 8}>` in `scheme.rs`; erased through `ct_erase::erase_struct_words` when it leaves scope, on return, error and unwinding. |
+| Secret and error spectra | `s0_ntt: Zeroizing<[CompactPoly; ELL]>` and `e_ntt: Zeroizing<[CompactPoly; M]>` in `scheme.rs`; erased when they leave scope, on return, error and unwinding. |
+| Public vector $b = A_0 s_0 + e$ | computed directly in the NTT domain by `neon::dot_compact_plus_e_into` into `b_hat: [[i16; N]; M]`; intermediate products remain in NEON registers and $A_0 s_0$ is never materialized in memory. |
+| Packed coefficients | `packed: Zeroizing<[u8; TRIT_BYTES]>` (640 bytes) in `scheme.rs`. `pack_cbd1_trits_from_words` writes each byte directly from `raw` into this owner. |
+| Serialized secret key | `sk: Zeroizing<Vec<u8>>`, allocated once with `Vec::with_capacity(14 + SK_BYTES)` including the profile tag, so appending never reallocates. |
 | Returned secret key | wrapped in `GuardedDrop`, whose destructor erases the vector with the timing guard held, also on unwinding. |
 | Seeds and PRF key | `Zeroizing` buffers; the matrix seed is also public-key data. |
 
@@ -24,14 +26,12 @@ abort or process termination runs no destructor.
 
 ## Fixed work
 
-`keygen_pack_trits` maps each coefficient of $\{-1,0,1\}$ to two bits with
-`((u & 3) ^ (u >> 31))`, giving $2,0,1$, and stores four coefficients per byte
-at shifts $0,2,4,6$. Its loops run over public counts (10 polynomials, 64
-groups of four coefficients); input and output addresses depend only on the
-counters, and there is no table lookup, branch or assertion on a coefficient.
-The test `every_four_trits_and_poly_boundary_matches_flat_packer` checks all 81
-combinations of four coefficients and every polynomial boundary, starting from
-a destination filled with nonzero bytes.
+`pack_cbd1_trits_from_words` maps each raw 2-bit CBD1 lane $(a, b)$ of `raw` to
+its trit encoding (`00 -> 00`, `01 -> 01`, `10 -> 10`, `11 -> 00`) using
+`m = (w & (w >> 1)) & 0x5555_5555_5555_5555; w ^ m ^ (m << 1)`, and writes all
+`(ELL + M) * 8` 64-bit words in fixed order with no table lookup, branch or
+assertion on secret values. The shell norm `cbd1_norm2_words` similarly runs a
+fixed-length SWAR reduction over the raw words.
 
 ## Stack scrub
 

@@ -179,6 +179,82 @@ pub fn keygen_with_entropy(_ctx: &Ctx, rng: &mut impl EntropySource) -> Result<K
     keygen_with_entropy_unscrubbed(_ctx, rng)
 }
 
+struct KeygenSecretWords<const W: usize>([u64; W]);
+
+impl<const W: usize> Drop for KeygenSecretWords<W> {
+    fn drop(&mut self) {
+        // SAFETY: exclusive, writable, 8-byte aligned, W initialized u64 words.
+        unsafe {
+            crate::ct_erase::erase_struct_words(self.0.as_mut_ptr(), W);
+        }
+    }
+}
+
+#[inline(always)]
+fn cbd1_norm2_words(words: &[u64]) -> u64 {
+    debug_assert!(words.len().is_multiple_of(4) && words.len() <= 40);
+    let mut byte_acc = 0u64;
+    for chunk in words.chunks_exact(4) {
+        let mut nibble = 0u64;
+        for &w in chunk {
+            let a = (w ^ (w >> 1)) & 0x5555_5555_5555_5555;
+            nibble += (a & 0x1111_1111_1111_1111) + ((a >> 2) & 0x1111_1111_1111_1111);
+        }
+        byte_acc += (nibble & 0x0f0f_0f0f_0f0f_0f0f) + ((nibble >> 4) & 0x0f0f_0f0f_0f0f_0f0f);
+    }
+    let u16_acc = (byte_acc & 0x00ff_00ff_00ff_00ff) + ((byte_acc >> 8) & 0x00ff_00ff_00ff_00ff);
+    u16_acc.wrapping_mul(0x0001_0001_0001_0001) >> 48
+}
+
+#[inline(always)]
+fn unpack_cbd1_canonical(words: &[u64], out: &mut [i16; N]) {
+    debug_assert_eq!(words.len(), 8);
+    let q = Q as i16;
+    for (word_idx, &w) in words.iter().enumerate() {
+        let base = 32 * word_idx;
+        for k in 0..32 {
+            let a = ((w >> (2 * k)) & 1) as i16;
+            let b = ((w >> (2 * k + 1)) & 1) as i16;
+            let c = a - b;
+            out[base + k] = c + ((c >> 15) & q);
+        }
+    }
+}
+
+#[inline(always)]
+fn pack_cbd1_trits_from_words(words: &[u64], out: &mut [u8]) {
+    debug_assert_eq!(out.len(), words.len() * 8);
+    for (chunk, &w) in out.chunks_exact_mut(8).zip(words.iter()) {
+        let m = (w & (w >> 1)) & 0x5555_5555_5555_5555;
+        let packed = w ^ m ^ (m << 1);
+        chunk.copy_from_slice(&packed.to_le_bytes());
+    }
+}
+
+#[inline(always)]
+fn pack13_b_into(b_hat: &[[i16; N]; M], out: &mut [u8]) {
+    debug_assert_eq!(out.len(), PK_B_BYTES);
+    let mut cursor = 0usize;
+    for poly in b_hat.iter() {
+        for chunk in poly.chunks_exact(8) {
+            let d0 = chunk[0] as u64;
+            let d1 = chunk[1] as u64;
+            let d2 = chunk[2] as u64;
+            let d3 = chunk[3] as u64;
+            let d4 = chunk[4] as u64;
+            let d5 = chunk[5] as u64;
+            let d6 = chunk[6] as u64;
+            let d7 = chunk[7] as u64;
+            let lo = d0 | (d1 << 13) | (d2 << 26) | (d3 << 39) | (d4 << 52);
+            let hi = (d4 >> 12) | (d5 << 1) | (d6 << 14) | (d7 << 27);
+            out[cursor..cursor + 8].copy_from_slice(&lo.to_le_bytes());
+            out[cursor + 8..cursor + 13].copy_from_slice(&hi.to_le_bytes()[..5]);
+            cursor += 13;
+        }
+    }
+    debug_assert_eq!(cursor, PK_B_BYTES);
+}
+
 // The key-generation body. With the feature `stack-wipe` it is out of line, so
 // that its frame lies below the frame that holds the scrub. Without the feature
 // it is always inlined into its only caller, so the default build has one
@@ -188,8 +264,6 @@ pub fn keygen_with_entropy(_ctx: &Ctx, rng: &mut impl EntropySource) -> Result<K
 #[allow(unreachable_code)]
 // Explicit returns keep mutually exclusive selector branches structurally aligned.
 #[allow(clippy::needless_return)]
-// Keep the independent public reference copy path explicit.
-#[allow(clippy::map_clone)]
 fn keygen_with_entropy_unscrubbed(
     _ctx: &Ctx,
     rng: &mut impl EntropySource,
@@ -200,31 +274,47 @@ fn keygen_with_entropy_unscrubbed(
     let prf = random32(rng)?;
     #[cfg(all(test, target_os = "macos"))]
     let prf = crate::timing_state::test_support::Traced::new(prf, "keygen-prf-drop");
-    let a0_ntt = crate::direct_ntt_profile::PublicMatrixNtt::expand(&seed_a);
+    let mut a0_rows = [[crate::compact_ring::CompactPoly::ZERO; ELL + 1]; M];
+    crate::direct_ntt_profile::PublicMatrixNttDestination::new(&mut a0_rows)
+        .fill_spectra_preserving_public_b(&seed_a);
     // Operational shell-rejection cap, not a certified failure probability.
     for _ in 0..MAX_ATTEMPTS {
         let key_seed = random64(rng)?;
         #[cfg(all(test, target_os = "macos"))]
         crate::timing_state::test_support::checkpoint("keygen-private");
-        let mut x = Xof::new(DOM_KEY, &[PROFILE_ID, &key_seed[..]]);
-        let s0 = Zeroizing::new(core::array::from_fn::<_, ELL, _>(|_| x.poly_cbd1()));
+        let mut raw = KeygenSecretWords([0u64; (ELL + M) * 8]);
+        {
+            let mut sponge = crate::shake2::Sponge::new();
+            sponge.absorb(DOM_KEY);
+            sponge.part(PROFILE_ID);
+            sponge.part(&key_seed[..]);
+            sponge.pad();
+            let mut written = 0usize;
+            while written < raw.0.len() {
+                crate::shake2::sponge_permute(&mut sponge.state);
+                let take = (raw.0.len() - written).min(17);
+                raw.0[written..written + take].copy_from_slice(&sponge.state[..take]);
+                written += take;
+            }
+        }
+        let mut s0_ntt = Zeroizing::new([crate::compact_ring::CompactPoly::ZERO; ELL]);
+        for c in 0..ELL {
+            unpack_cbd1_canonical(&raw.0[c * 8..(c + 1) * 8], &mut s0_ntt[c].0);
+            crate::neon::ntt_compact(&mut s0_ntt[c].0);
+        }
         #[cfg(all(test, target_os = "macos"))]
-        let s0 = crate::timing_state::test_support::Traced::new(s0, "keygen-s0-drop");
-        let e = Zeroizing::new(core::array::from_fn::<_, M, _>(|_| x.poly_cbd1()));
+        let s0_ntt = crate::timing_state::test_support::Traced::new(s0_ntt, "keygen-s0-drop");
+        let mut e_ntt = Zeroizing::new([crate::compact_ring::CompactPoly::ZERO; M]);
+        for r in 0..M {
+            unpack_cbd1_canonical(&raw.0[(ELL + r) * 8..(ELL + r + 1) * 8], &mut e_ntt[r].0);
+            crate::neon::ntt_compact(&mut e_ntt[r].0);
+        }
         #[cfg(all(test, target_os = "macos"))]
-        let e = crate::timing_state::test_support::Traced::new(e, "keygen-e-drop");
+        let e_ntt = crate::timing_state::test_support::Traced::new(e_ntt, "keygen-e-drop");
         // key shell on E(s): fixed-length accumulation over all (ELL + M) * N trits.
-        let mut weighted_sq_norm = W0;
-        for p in s0.iter() {
-            for &c in &p.0 {
-                weighted_sq_norm += WS * (c * c) as u64;
-            }
-        }
-        for p in e.iter() {
-            for &c in &p.0 {
-                weighted_sq_norm += WE * (c * c) as u64;
-            }
-        }
+        let weighted_sq_norm = W0
+            + WS * cbd1_norm2_words(&raw.0[..ELL * 8])
+            + WE * cbd1_norm2_words(&raw.0[ELL * 8..]);
         // The same predicate as one mask. The branch below is on the
         // discarded-key event only: a rejected (s0, e) is erased and never
         // reused, each candidate is drawn from fresh entropy, so the number
@@ -240,64 +330,43 @@ fn keygen_with_entropy_unscrubbed(
                 continue;
             }
         }
-        // b = A0 s0 + e
-        let mut s0_ntt = Zeroizing::new(*s0);
-        for p in s0_ntt.iter_mut() {
-            p.reduce();
-            ring::ntt(p);
-        }
-        let b: [Poly; M] = core::array::from_fn(|r| {
-            #[cfg_attr(test, allow(unused_mut))]
-            let mut acc = Zeroizing::new(Poly::ZERO);
+        // b = A0 s0 + e directly in the NTT domain; only canonical b_hat is written.
+        let mut b_hat = [[0i16; N]; M];
+        for r in 0..M {
             #[cfg(all(test, target_os = "macos"))]
-            let mut acc = crate::timing_state::test_support::Traced::new(acc, "keygen-acc-drop");
-            for c in 0..ELL {
-                let a = a0_ntt.spectral_poly(r, c);
-                let product = Zeroizing::new(ring::pointwise(&a, &s0_ntt[c]));
-                *acc = acc.add(&product);
-            }
-            ring::intt(&mut acc);
-            acc.add(&e[r])
-        });
-        // The public key stores b in the NTT domain; sampling and the coefficient-domain b above
-        // do not depend on that.
-        let spectral_b = crate::direct_ntt_profile::SpectralPublicB::from_coefficients(&b);
-        let b = spectral_b.spectra();
-        // encode
-        let mut digits = Vec::with_capacity(M * N);
-        for p in b.iter() {
-            for &c in &p.0 {
-                digits.push(c.rem_euclid(Q));
-            }
+            let _acc = crate::timing_state::test_support::Traced::new(
+                Zeroizing::new(0u64),
+                "keygen-acc-drop",
+            );
+            crate::neon::dot_compact_plus_e_into(&a0_rows[r], &s0_ntt, &e_ntt[r], &mut b_hat[r]);
         }
-        let mut pk = Vec::with_capacity(PK_BYTES);
+        let mut pk = Vec::with_capacity(14 + PK_BYTES);
+        pk.extend_from_slice(crate::direct_ntt_profile::PROFILE);
         pk.extend_from_slice(&seed_a[..]);
-        pk.extend_from_slice(&encode::encode_b(&digits));
-        let selected_seed = {
-            // The public core is fixed; setup failure never resamples it.
-            // One draw: the first candidate seed.
-            // It is the last entropy request of key generation.
-            let candidate_start = random32(rng)?;
-            let encoded = crate::dither_setup::prepare(&pk, &candidate_start)?;
-            let seed: [u8; 32] = encoded[CORE_PK_BYTES..].try_into().unwrap();
-            pk = encoded.to_vec();
-            seed
-        };
-        let pk_hash = hashes::shake256_32(&pk);
+        let mut b_packed = [0u8; PK_B_BYTES];
+        pack13_b_into(&b_hat, &mut b_packed);
+        pk.extend_from_slice(&b_packed);
+        // The public core is fixed; setup failure never resamples it.
+        // One draw: the first candidate seed.
+        // It is the last entropy request of key generation.
+        let candidate_start = random32(rng)?;
+        let (selected_seed, pk_hash) = crate::shake2::common_prefix::keygen_dither_and_pk_hash(
+            &pk[14..14 + CORE_PK_BYTES],
+            &candidate_start,
+        )
+        .map_err(|_| Error::DitherSetupFailed)?;
+        pk.extend_from_slice(&selected_seed);
         #[cfg(all(test, target_os = "macos"))]
         crate::timing_state::test_support::checkpoint("keygen-pack");
-        let mut sk = Zeroizing::new(Vec::with_capacity(SK_BYTES));
+        let mut sk = Zeroizing::new(Vec::with_capacity(14 + SK_BYTES));
+        sk.extend_from_slice(crate::direct_ntt_profile::PROFILE);
         sk.extend_from_slice(&seed_a[..]);
         let mut packed = Zeroizing::new([0u8; TRIT_BYTES]);
-        encode::keygen_pack_trits(&s0, &e, &mut packed);
+        pack_cbd1_trits_from_words(&raw.0, &mut packed[..]);
         sk.extend_from_slice(&packed[..]);
         sk.extend_from_slice(&prf[..]);
         sk.extend_from_slice(&pk_hash);
         sk.extend_from_slice(&selected_seed);
-        let (pk, sk) = (
-            crate::direct_ntt_profile::tag_public(&pk),
-            crate::direct_ntt_profile::tag_secret(&sk),
-        );
         return Ok(Keypair {
             pk,
             sk: SecretKey(crate::guarded_drop::GuardedDrop::new(sk)),

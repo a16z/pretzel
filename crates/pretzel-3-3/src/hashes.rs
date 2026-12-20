@@ -723,6 +723,7 @@ mod compact_uniform_tests {
 mod public_message_tests;
 
 /// Raw SHAKE256 of public key bytes only: no domain or length prefix.
+#[allow(dead_code)]
 pub(crate) fn keygen_public_hash(data: &[u8]) -> [u8; 32] {
     let mut sponge = crate::shake2::Sponge::new();
     sponge.absorb(data);

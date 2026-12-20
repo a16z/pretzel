@@ -117,6 +117,7 @@ pub fn unpack_trits(bytes: &[u8]) -> Option<Vec<i32>> {
 /// Fixed addresses and loop counts; no flattened secret Vec or allocation.
 /// The key sampler supplies coefficients in {-1, 0, 1}.
 /// Borrow the caller's erased owner; never return secret bytes by value.
+#[allow(dead_code)]
 pub(crate) fn keygen_pack_trits(
     s: &[crate::ring::Poly; ELL],
     e: &[crate::ring::Poly; M],

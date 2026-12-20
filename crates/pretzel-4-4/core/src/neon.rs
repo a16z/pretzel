@@ -390,6 +390,7 @@ unsafe fn gs_pair(c: &mut [int16x8_t; 8], i: usize, j: usize, zr: int16x8_t, zq:
 }
 
 /// Forward NTT, bit-identical to `ring::ntt_scalar`.
+#[inline(never)]
 pub fn ntt(p: &mut Poly) {
     let t = ntt16_tables();
     // Own zeros before the first private write. Retain this guard through
@@ -1879,3 +1880,77 @@ pub(crate) fn public_compact_row_caps(
 
 #[path = "public_response_ntt.rs"]
 pub(crate) mod public_response_ntt;
+
+/// Compute `out[i] = (e[i] + sum_{c=0..S} a[c + 1][i] * s[c][i]) mod q`
+/// directly in canonical `[0, q)` `i16` form, without exposing `A0*s0` in memory.
+/// Exact for `S <= 5` because `5*(q-1)^2 + (q-1) = 294,919,680 < 2^29`.
+pub(crate) fn dot_compact_plus_e_into<const C: usize, const S: usize>(
+    a: &[crate::compact_ring::CompactPoly; C],
+    s: &[crate::compact_ring::CompactPoly; S],
+    e: &crate::compact_ring::CompactPoly,
+    out: &mut [i16; N],
+) {
+    const {
+        assert!(S >= 3 && S <= 5 && C == S + 1);
+    }
+    // SAFETY: N=256 is divisible by eight. Each iteration reads eight i16 coefficients
+    // from initialized N-element polynomials and writes eight canonical i16 outputs into
+    // the disjoint output array; lib.rs gates this module on aarch64/neon.
+    unsafe {
+        for i in (0..N).step_by(8) {
+            let ev = vld1q_s16(e.0.as_ptr().add(i));
+            let mut lo = vmovl_s16(vget_low_s16(ev));
+            let mut hi = vmovl_high_s16(ev);
+            for c in 0..S {
+                let av = vld1q_s16(a[c + 1].0.as_ptr().add(i));
+                let sv = vld1q_s16(s[c].0.as_ptr().add(i));
+                lo = vmlal_s16(lo, vget_low_s16(av), vget_low_s16(sv));
+                hi = vmlal_high_s16(hi, av, sv);
+            }
+            let lo_red = reduce_i32x4(lo);
+            let hi_red = reduce_i32x4(hi);
+            let packed = vcombine_s16(vmovn_s32(lo_red), vmovn_s32(hi_red));
+            vst1q_s16(out.as_mut_ptr().add(i), packed);
+        }
+    }
+}
+
+#[cfg(test)]
+mod dot_compact_plus_e_tests {
+    use super::*;
+
+    #[test]
+    fn dot_compact_plus_e_matches_scalar_and_max_boundary() {
+        let mut a = [crate::compact_ring::CompactPoly::ZERO; 5];
+        let mut s = [crate::compact_ring::CompactPoly::ZERO; 4];
+        let mut e = crate::compact_ring::CompactPoly::ZERO;
+        for i in 0..N {
+            for c in 0..4 {
+                a[c + 1].0[i] = if i < 8 {
+                    (Q - 1) as i16
+                } else {
+                    ((i * 73 + c * 911) % Q as usize) as i16
+                };
+                s[c].0[i] = if i < 8 {
+                    (Q - 1) as i16
+                } else {
+                    ((i * 197 + c * 521) % Q as usize) as i16
+                };
+            }
+            e.0[i] = if i < 8 {
+                (Q - 1) as i16
+            } else {
+                ((i * 313 + 41) % Q as usize) as i16
+            };
+        }
+        let mut got = [0i16; N];
+        dot_compact_plus_e_into(&a, &s, &e, &mut got);
+        for (i, &got_i) in got.iter().enumerate() {
+            let mut sum = e.0[i] as i64;
+            for c in 0..4 {
+                sum += a[c + 1].0[i] as i64 * s[c].0[i] as i64;
+            }
+            assert_eq!(got_i as i64, sum % Q as i64, "i={i}");
+        }
+    }
+}
