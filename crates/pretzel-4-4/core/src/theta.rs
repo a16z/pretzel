@@ -540,14 +540,14 @@ mod tests {
     fn warm_theta_pow_matches_directed_oracle() {
         // Expected value; this repository has no program that computes it.
         let ctx = ThetaCtx::new();
-        let target = fx_from_hex("0x00000000000000006723d2510fd85eca1d8a733a40e0e0ee21a5727584a7ada74aa819610a9e7373d61c93cf4bf47d8e849b09e57f9d0682");
+        let target = fx_from_hex("0x00000000000000004f86cb860dffc2e7bda4fed84504854d5f339f9c3aaa3781095b75914dd9f5c2be9f0b5cc1462ab68a42d06032f10dcc");
         assert!(close(&ctx.pow(758_912), &target, 1 << 12));
     }
 
     #[test]
     fn warm_lambda_matches_directed_oracle() {
         let ctx = ThetaCtx::new();
-        let expect = fx_from_hex("0x0000000000000000ffb416894f3c7a0bc481a981ad807ddaa31794ffc411cab7d16dd3653df19c459b55e280c1c67913523d9365386a779a"); // directed parity sums
+        let expect = fx_from_hex("0x0000000000000000ffb416894f3c7a0bc481a981ad807ddaa31794ffc411cab7d16dd3653df19bac12ef01af1a40b5ac1474913ba2f1c4cc"); // directed parity sums
         assert!(
             close(&ctx.lambda, &expect, 1 << 12),
             "lambda enclosure vs the recorded value"

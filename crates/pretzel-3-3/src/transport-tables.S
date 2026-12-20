@@ -258,12 +258,12 @@ _pretzel33_interval_coarse_keep_tables:
 	umulh	x11, x11, x12
 	extr	x11, x11, x13, #18
 	mov	x12, #32
-	movk	x12, #4096, lsl #16
+	movk	x12, #16384, lsl #16
 	movk	x12, #49152, lsl #48
 	add	x9, x9, x11
 	add	x11, x9, x12
 	mov	w12, #65
-	movk	w12, #8192, lsl #16
+	movk	w12, #32768, lsl #16
 	cmp	x11, x12
 	cset	w11, lo
 	and	x10, x11, x10
@@ -368,7 +368,7 @@ _pretzel33_interval_coarse_keep_tables:
 	bif.16b	v21, v23, v24
 	stp	q20, q21, [x6, #352]
 	mov	x11, #33
-	movk	x11, #4096, lsl #16
+	movk	x11, #16384, lsl #16
 	movk	x11, #16384, lsl #48
 	cmp	x9, x11
 	cset	w21, lt

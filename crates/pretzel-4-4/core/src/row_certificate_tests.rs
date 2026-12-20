@@ -34,7 +34,7 @@ fn reference(head: &[i32; 1280], residual: &[i32; 1024], local: &[i32; 1024]) ->
     hn <= CAP_EUC2_HEAD
         && rn <= CAP_EUC2_RES
         && score <= CAP_Q20
-        && quotient <= 1088
+        && quotient <= 904
         && local.iter().filter(|&&k| k >= 2).count() <= codec::EXCEPTIONS
 }
 
@@ -79,15 +79,15 @@ fn row_certificate_signer_and_verifier_predicates() {
             1 => head.fill((case % 65) as i32 - 32),
             2 => residual[case % 1024] = [450, 451, -450, -451][case / 8 % 4],
             3 => {
-                // Exactly 1088 and 1089 Rice quotient units, inside coefficient caps.
-                for v in &mut head[..15] {
+                // Exactly 904 and 905 Rice quotient units, inside coefficient caps.
+                for v in &mut head[..12] {
                     *v = 288;
                 }
-                head[15] = if case / 8 % 2 == 0 { 32 } else { 36 };
+                head[12] = if case / 8 % 2 == 0 { 160 } else { 164 };
             }
             4 => {
-                // Exactly 50/51 label exceptions, with recoverable residuals.
-                for i in 0..50 + case / 8 % 2 {
+                // Exactly 32/33 label exceptions, with recoverable residuals.
+                for i in 0..32 + case / 8 % 2 {
                     let x = delta[i / N].0[i % N];
                     let (u, r) = codec::recover(x, 2).unwrap();
                     labels[i] = i32::from(u);

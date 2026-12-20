@@ -28,7 +28,7 @@ fn reference(head: &[i32; 1024], residual: &[i32; 768], local: &[i32; 768]) -> b
     hn <= CAP_EUC2_HEAD
         && rn <= CAP_EUC2_RES
         && score <= CAP_Q20
-        && quotient <= 16
+        && quotient <= 8
         && local.iter().filter(|&&k| k >= 2).count() <= codec::EXCEPTIONS
 }
 
@@ -69,12 +69,12 @@ fn row_certificate_signer_and_verifier_predicates() {
             1 => head.fill((case % 65) as i32 - 32),
             2 => residual[case % 768] = [450, 451, -450, -451][case / 8 % 4],
             3 => {
-                // Exactly 16/17 nonleading head exceptions.
-                head[256..256 + 16 + case / 8 % 2].fill(128);
+                // Exactly 8/9 nonleading head exceptions.
+                head[256..256 + 8 + case / 8 % 2].fill(128);
             }
             4 => {
-                // Exactly 40/41 residual-label exceptions.
-                for i in 0..40 + case / 8 % 2 {
+                // Exactly 28/29 residual-label exceptions.
+                for i in 0..28 + case / 8 % 2 {
                     let x = delta[i / N].0[i % N];
                     let (u, r) = codec::recover(x, 2).unwrap();
                     labels[i] = i32::from(u);

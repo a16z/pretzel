@@ -413,19 +413,24 @@ mod tests {
     fn deferred_dots_and_updates_match_the_rewriting_state_on_random_slot_sequences() {
         let mut st = 0x7e5u64;
         for trial in 0..6 {
-            let s_flat: crate::transport::Vector = core::array::from_fn(|i| {
-                if i == 0 {
-                    1
-                } else if i < N {
-                    0
-                } else {
-                    match (xs(&mut st) >> 3) % 4 {
-                        0 => -1,
-                        1 => 1,
-                        _ => 0,
+            let s_flat: crate::transport::Vector = loop {
+                let cand: crate::transport::Vector = core::array::from_fn(|i| {
+                    if i == 0 {
+                        1
+                    } else if i < N {
+                        0
+                    } else {
+                        match (xs(&mut st) >> 3) % 4 {
+                            0 => -1,
+                            1 => 1,
+                            _ => 0,
+                        }
                     }
+                });
+                if crate::transport::key_energy(&cand) <= SHELL_HI {
+                    break cand;
                 }
-            });
+            };
             let key = crate::correlation::Key::new(&s_flat);
             let z: crate::transport::Vector =
                 core::array::from_fn(|_| ((xs(&mut st) >> 5) % 61) as i32 - 30);

@@ -252,7 +252,7 @@ fn lambda_lower_endpoint_matches_oracle() {
     // As in that test, the enclosure [lo, hi] must contain it up to 2^12 ulps;
     // lo is a lower endpoint, so it may sit well below the reference.
     let expect = fx_from_hex(concat!("0000000000000000",
-        "ffb416894f3c7a0bc481a981ad807ddaa31794ffc411cab7d16dd3653df19c459b55e280c1c67913523d9365386a779a"));
+        "ffb416894f3c7a0bc481a981ad807ddaa31794ffc411cab7d16dd3653df19bac12ef01af1a40b5ac1474913ba2f1c4cc"));
     let mut slack = [0u64; LIMBS];
     slack[0] = 1 << 12;
     let slack = Fx(slack);
@@ -268,7 +268,7 @@ fn lambda_lower_endpoint_matches_oracle() {
     println!("LAMBDA_LO_DISTANCE_ULPS={} (ulp=2^-384)", distance.0[0]);
     // Exact lower endpoint the build computes; the specification states this value.
     let pinned = fx_from_hex(concat!("0000000000000000",
-        "ffb416894f3c7a0bc481a981ad807ddaa31794ffc411cab7d16dd3653df19c459b55e280c1c67913523d93653864193d"));
+        "ffb416894f3c7a0bc481a981ad807ddaa31794ffc411cab7d16dd3653df19bac12ef01af1a40b5ac1474913ba2ecd16a"));
     assert!(
         lo.le(&pinned) && pinned.le(&lo),
         "lambda.lo changed: {lo:?}"

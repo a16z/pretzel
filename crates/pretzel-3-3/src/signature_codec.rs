@@ -95,9 +95,7 @@ pub(crate) fn capacity_mask(
         failed |= bad;
         exceptions += count;
     }
-    failed |= 0u64.wrapping_sub(u64::from(
-        (quotient > 8) | (exceptions > EXCEPTIONS as u64),
-    ));
+    failed |= 0u64.wrapping_sub(u64::from((quotient > 8) | (exceptions > EXCEPTIONS as u64)));
     !failed
 }
 pub(crate) fn decode_head_scalar(response: &[u8], head: &mut [i32; 1024]) -> Result<(), ()> {

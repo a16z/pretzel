@@ -6,7 +6,7 @@ extern "C" {
     fn pretzel33_interval_union64(x: i64, b: u64, t: u64) -> u64;
 }
 const Q: i128 = 1i128 << 62;
-const R: i128 = (1i128 << 28) + 32;
+const R: i128 = (1i128 << 30) + 32;
 fn h6(p: &Prepared, a: i64) -> i128 {
     let t = a.unsigned_abs().min(p.b);
     let y = (t * t) << 26;

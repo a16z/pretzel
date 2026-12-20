@@ -24,7 +24,7 @@ pub fn write_known_answer_replay(out:&mut impl std::io::Write) {
             v.verify(&pk,context,&message,&sig).unwrap();v.verify_reference(&pk,context,&message,&sig).unwrap();
             assert!(v.verify(&pk,b"wrong-context",&message,&sig).is_err());
             let mut wrong=message.clone();wrong.push(17);assert!(v.verify(&pk,context,&wrong,&sig).is_err());
-            assert!(v.verify(&pk,context,&message,&sig[..1159]).is_err());
+            assert!(v.verify(&pk,context,&message,&sig[..1134]).is_err());
             let mut long=sig.clone();long.push(0);assert!(v.verify(&pk,context,&message,&long).is_err());
             for at in 0..1135 {
                 let mut mutant=sig.clone();mutant[at]^=1<<(at%8);
