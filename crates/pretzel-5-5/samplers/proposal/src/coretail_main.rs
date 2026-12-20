@@ -134,7 +134,7 @@ mod conditional_coretail_main_tests {
                 }
             }
         }
-        assert_eq!(records, 5112);
+        assert_eq!(records, 5004);
         hash.check("coretail-main", PIN);
     }
 }

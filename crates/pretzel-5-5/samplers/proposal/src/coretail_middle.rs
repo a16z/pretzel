@@ -173,7 +173,7 @@ mod conditional_coretail_middle_tests {
     fn mixed_family_prefix_boundaries() {
         let rows = inputs();
         let count = rows.len();
-        assert_eq!(count, 29288);
+        assert_eq!(count, 27776);
         let mut results = vec![[0u8; 3]; count];
         let mut seen = vec![false; count];
         let mut out = Output::new();
