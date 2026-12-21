@@ -18,8 +18,8 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / 'conformance'
 COUNTED = ROOT.parent / 'pretzel-4-4/scripts/run_counted_tests.py'
-GOLD_SHA = '6f6ed860caf01c76fd7bbe7d4362016ee67a04bf233f7663d7def2a30ac613a0'
-GOLD_LEN = 169093
+GOLD_SHA = '07790f64f8891a4e4b02f93e9adfe0f84d538fe45ffbe83bff25cb3980f11ba8'
+GOLD_LEN = 165893
 GOLD_HEADER = b'PRETZEL33 known-answer transcript v1\n'
 
 

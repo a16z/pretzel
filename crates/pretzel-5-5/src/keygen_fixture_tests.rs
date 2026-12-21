@@ -1,7 +1,7 @@
 //! Key generation must reproduce `tests/vectors/keygen-vectors.bin`: the
 //! public keys, the secret keys and the record of entropy requests for the
 //! public seeds 0 to 63. Fixture SHA-256:
-//! 4980d06efc02c259412fcb263b7120a462deb0a396069d4aeee9b8d72d0e0162.
+//! 56786ef4abeea7f1dc03bfa00956f60ad8723d6634d67404b27765b967950a39.
 //! The fixture records one more entropy request than key generation makes: a
 //! final 32-byte draw after the candidate seed. The test requires the keys to
 //! equal the fixture's keys, and the entropy record to equal the fixture's

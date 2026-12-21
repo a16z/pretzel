@@ -157,7 +157,7 @@ mod conditional_tests {
     }
     // SHA-256 of the records built below; `generators/gen_proposal_fixtures.py` pins the same
     // value for the records its model of this function produces.
-    const PIN: &str = "520ad041d762fc6a24cef7af0a6fa0868f97cd9b106e00f01ace9eb24ce5887c";
+    const PIN: &str = "d162c0e16f4a580c30e7b32891adfa864d41edf2bfbf3e4aefc8c912ab53403e";
 
     /// Input `row` of the fixture set of `generate`; the generators README states the rule.
     fn fixture_input(row: usize) -> [u8; ENTROPY_BYTES] {

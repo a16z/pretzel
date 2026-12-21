@@ -114,8 +114,8 @@ impl<'a> State<'a> {
     ) {
         let marked = predicate(marked);
         let valid = (predicate(slot < 128) & predicate(a.unsigned_abs() <= i32::MAX as u64))
-            & predicate(x >= -848)
-            & predicate(x <= 296263654);
+            & predicate(x >= -639)
+            & predicate(x <= 223069179);
         *abort |=
             opaque_mask(0u64.wrapping_sub(marked & (predicate(*rank >= C as u64) | (valid ^ 1))));
         // SAFETY: The AArch64 gate of build.rs supplies baseline NEON. queue exclusively borrows C initialized
@@ -291,7 +291,7 @@ impl<'a> State<'a> {
             self.abort |= mask(!valid);
             let a = select(mask(valid), actual_a as u64, 0) as i64;
             let xv = x[slot];
-            let valid_x = (predicate(xv >= -848) & predicate(xv <= 296263654)) != 0;
+            let valid_x = (predicate(xv >= -639) & predicate(xv <= 223069179)) != 0;
             self.abort |= mask(!valid_x);
             let xx = select(mask(valid_x), xv as u64, 0) as i64;
             let t = a.unsigned_abs();
@@ -363,10 +363,10 @@ extern "C" {
 }
 #[inline(always)]
 fn locator_valid(r: &LocatorReply) -> bool {
-    ((predicate(r.ambiguous <= 1) & predicate(r.nearest >= -849))
-        & predicate(r.nearest <= 296263653)
-        & predicate(r.ceil_guess >= -848)
-        & predicate(r.ceil_guess <= 296263654))
+    ((predicate(r.ambiguous <= 1) & predicate(r.nearest >= -640))
+        & predicate(r.nearest <= 223069178)
+        & predicate(r.ceil_guess >= -639)
+        & predicate(r.ceil_guess <= 223069179))
         != 0
 }
 /// Locates the 128 slots four at a time with `pretzel55_geometric_four` (interval-geometric.c),
@@ -499,8 +499,8 @@ mod capacity_tests {
     ) {
         let marked = predicate(marked);
         let valid = (predicate(slot < 128) & predicate(a.unsigned_abs() <= i32::MAX as u64))
-            & predicate(x >= -848)
-            & predicate(x <= 296263654);
+            & predicate(x >= -639)
+            & predicate(x <= 223069179);
         *abort |=
             opaque_mask(0u64.wrapping_sub(marked & (predicate(*rank >= C as u64) | (valid ^ 1))));
         for j in 0..C {
@@ -531,7 +531,7 @@ mod capacity_tests {
                             i32::MAX as i64 + 1,
                             i64::MAX,
                         ] {
-                            for x in [i64::MIN, -849, -848, 0, 296263654, 296263655, i64::MAX] {
+                            for x in [i64::MIN, -640, -639, 0, 223069179, 223069180, i64::MAX] {
                                 let old: [Saved; C] = core::array::from_fn(|j| Saved {
                                     slot: 91 + j as u64,
                                     a: -23 - j as i64,
@@ -568,7 +568,7 @@ mod capacity_tests {
                                 }
                                 let valid = slot < 128
                                     && a.unsigned_abs() <= i32::MAX as u64
-                                    && (-848..=296263654).contains(&x);
+                                    && (-639..=223069179).contains(&x);
                                 assert_eq!(rank, initial_rank.wrapping_add(marked as u64));
                                 assert_eq!(
                                     abort,
@@ -619,7 +619,7 @@ mod locator_bound_tests {
         // SAFETY: raw provides six initialized, aligned u64 words for the AArch64 locator's reads;
         // the borrowed array remains live throughout the call.
         let r = unsafe { pretzel55_interval_geometric(raw.as_ptr()) };
-        assert_eq!((r.ceil_guess, r.nearest, r.ambiguous), (-848, -849, 0));
+        assert_eq!((r.ceil_guess, r.nearest, r.ambiguous), (-639, -639, 0));
         assert!(locator_valid(&r));
     }
     #[test]
@@ -630,7 +630,7 @@ mod locator_bound_tests {
         let r = unsafe { pretzel55_interval_geometric(raw.as_ptr()) };
         assert_eq!(
             (r.ceil_guess, r.nearest, r.ambiguous),
-            (296263654, 296263653, 0)
+            (223069179, 223069178, 0)
         );
         assert!(locator_valid(&r));
     }
@@ -782,7 +782,7 @@ mod queue_neon {
         #[test]
         fn queue_updates_preserve_all_fields_and_masks() {
             for m in [0, u64::MAX] {
-                for x in [i64::MIN, -848, 0, 296263654, i64::MAX] {
+                for x in [i64::MIN, -639, 0, 223069179, i64::MAX] {
                     let mut q = Saved {
                         slot: 127,
                         a: -17,

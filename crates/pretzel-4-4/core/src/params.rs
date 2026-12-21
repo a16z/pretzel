@@ -13,7 +13,7 @@ pub const M: usize = 4;
 pub const DIM: usize = N + ELL * N + M * N; // 2304
 
 /// Energy weights (616/s_i)^2 for s = (4, 44, 56). These s_i were the widths under an earlier
-/// base, e^{-1/(2 * 616^2)}; the theta below has -1/ln(theta) of about 834803.25, not 758912.
+/// base, e^{-1/(2 * 616^2)}; the theta below has -1/ln(theta) of about 649149.51, not 758912.
 pub const W0: u64 = 23716;
 pub const WS: u64 = 196;
 pub const WE: u64 = 121;
@@ -21,21 +21,20 @@ pub const WE: u64 = 121;
 pub const PROPOSAL_W0: u64 = 9216;
 pub const PROPOSAL_SHELL_LO: u64 = SHELL_LO - W0 + PROPOSAL_W0;
 pub const PROPOSAL_SHELL_HI: u64 = SHELL_HI - W0 + PROPOSAL_W0;
-const _: () = assert!(PROPOSAL_SHELL_LO == 105500 && PROPOSAL_SHELL_HI == 230053);
+const _: () = assert!(PROPOSAL_SHELL_LO == 160464 && PROPOSAL_SHELL_HI == 178891);
 
 /// Lower key-shell cutoff (keygen restarts below it, like the upper cap).
-/// The finite-sampler analysis must account for the probability mass
-/// excluded by the cutoff.
-pub const SHELL_LO: u64 = 120_000;
+/// The finite-sampler analysis accounts for the excluded mass via per-setup 1/(1 - eta) division.
+pub const SHELL_LO: u64 = 174_964;
 
-pub const SHELL_HI: u64 = 244_553;
+pub const SHELL_HI: u64 = 193_391;
 
 /// Bound on the weighted inner products of the mask with the rotated key. Only test code
 /// reads it: the test oracle of `correlation.rs` requires `P > 2 * SHELL_DOT_BOUND` and
 /// asserts the bound.
-/// 282 is 154, the largest leading value in the sampler's table, plus at most 128 updates
-/// (tested in `ct_rarequeue.rs`). 1483 is 1355 + 128, where 1355 is the largest error value
-/// in the tables under the theta below; the secret table ends at 1064. Each update moves a
+/// 264 is 136, the largest leading value in the sampler's table, plus at most 128 updates
+/// (tested in `ct_rarequeue.rs`). 1322 is 1194 + 128, where 1194 is the largest error value
+/// in the tables under the theta below; the secret table ends at 938. Each update moves a
 /// coordinate by at most 1. The product bounds the inner product for every key in the
 /// shell: the leading polynomial of a key is 1, which gives the first term, and for a
 /// ternary key the weighted count of nonzero coefficients above the leading weight, 196
@@ -43,10 +42,10 @@ pub const SHELL_HI: u64 = 244_553;
 /// The signer holds less than the table values: it samples through alias and tree tables
 /// built from the 192-bit prefixes of the table bounds, produces a value only for a draw
 /// strictly inside the cell between two consecutive prefixes, and aborts the attempt on a
-/// draw on a cell boundary. So it emits at most 108 (leading), 739 (secret) and 937
-/// (error), and an aborted attempt holds at most 744 and 946.
-pub const SHELL_DOT_BOUND: u64 = PROPOSAL_W0 * 282 + 1483 * (SHELL_HI - W0);
-const _: () = assert!(SHELL_DOT_BOUND == 330100183 && SHELL_DOT_BOUND < (1 << 31));
+/// draw on a cell boundary. So it emits at most 94 (leading), 650 (secret) and 826
+/// (error), and an aborted attempt holds at most 662 and 836.
+pub const SHELL_DOT_BOUND: u64 = PROPOSAL_W0 * 264 + 1322 * (SHELL_HI - W0);
+const _: () = assert!(SHELL_DOT_BOUND == 226743374 && SHELL_DOT_BOUND < (1 << 31));
 
 /// Quantizer levels.
 pub const LQ: i32 = 34;
@@ -64,10 +63,10 @@ const _: () = assert!(FORMAT_HEAD_LIMIT_LEAD <= CAP_INF_HEAD);
 const _: () = assert!(FORMAT_HEAD_LIMIT <= CAP_INF_HEAD);
 const _: () = assert!(FORMAT_RES_LIMIT <= CAP_INF_RES);
 /// Squared Euclidean caps.
-pub const CAP_EUC2_HEAD: u64 = 1593 * 1593;
-pub const CAP_EUC2_RES: u64 = 3068 * 3068;
+pub const CAP_EUC2_HEAD: u64 = 1420 * 1420;
+pub const CAP_EUC2_RES: u64 = 2900 * 2900;
 /// Q20 secant cap.
-pub const CAP_Q20: u64 = 30_850_912;
+pub const CAP_Q20: u64 = 27_262_976;
 /// Hint alphabet bound.
 pub const HINT_MAX: i32 = 3;
 
@@ -76,13 +75,13 @@ pub const ENV_NUM: u64 = 65_612;
 pub const ENV_DEN: u64 = 65_536;
 
 /// theta numerator, little-endian u64 limbs of the specified dyadic constant
-/// 0xffffebe71e0d482af9a42878e0fbcb58f7663bf7f0afda571e6a48849f6572a5
+/// 0xffffe627b4c0a99d87b1a47fe2d165246c603974f155a268b0b228484114f15a
 /// (paper, Appendix D.1).
 pub const THETA_NUM_LIMBS: [u64; 4] = [
-    0x1e6a48849f6572a5,
-    0xf7663bf7f0afda57,
-    0xf9a42878e0fbcb58,
-    0xffffebe71e0d482a,
+    0xb0b228484114f15a,
+    0x6c603974f155a268,
+    0x87b1a47fe2d16524,
+    0xffffe627b4c0a99d,
 ];
 
 /// Wire sizes.

@@ -12,7 +12,7 @@ pub const DIM: usize = N + ELL * N + M * N; // 2816
 
 /// Weighted squared norm weights (616/s_i)^2 for s = (4, 44, 56). These s_i were the widths
 /// under an earlier base, e^{-1/(2 * 616^2)}; the theta below has -1/ln(theta) of about
-/// 1113071.17, not 758912.
+/// 838077.39, not 758912.
 pub const W0: u64 = 23716;
 pub const WS: u64 = 196;
 pub const WE: u64 = 121;
@@ -20,16 +20,16 @@ pub const WE: u64 = 121;
 pub const PROPOSAL_W0: u64 = 9216;
 pub const PROPOSAL_SHELL_LO: u64 = SHELL_LO - W0 + PROPOSAL_W0;
 pub const PROPOSAL_SHELL_HI: u64 = SHELL_HI - W0 + PROPOSAL_W0;
-const _: () = assert!(PROPOSAL_SHELL_LO == 131557 && PROPOSAL_SHELL_HI == 292635);
+const _: () = assert!(PROPOSAL_SHELL_LO == 199735 && PROPOSAL_SHELL_HI == 220337);
 
 /// Lower key-shell cutoff (keygen restarts below it, like the upper cap).
-pub const SHELL_LO: u64 = 146_057;
-pub const SHELL_HI: u64 = 307_135;
+pub const SHELL_LO: u64 = 214_235;
+pub const SHELL_HI: u64 = 234_837;
 /// Dot bound: initial leading cap 168 plus at most 128 unit-key rotations.
 /// For integer key coefficients |s_i| <= s_i^2; base major cap 1462 plus 128 Gram updates
 /// gives 1590 times the major key weighted squared norm.
 pub const SHELL_DOT_BOUND: u64 = PROPOSAL_W0 * 296 + 1590 * (SHELL_HI - W0);
-const _: () = assert!(SHELL_DOT_BOUND == 453364146 && SHELL_DOT_BOUND < (1 << 31));
+const _: () = assert!(SHELL_DOT_BOUND == 338410326 && SHELL_DOT_BOUND < (1 << 31));
 
 /// Quantizer levels.
 pub const LQ: i32 = 64;
@@ -47,22 +47,22 @@ const _: () = assert!(FORMAT_HEAD_LIMIT_LEAD <= FORMAT_HEAD_LIMIT);
 const _: () = assert!(FORMAT_HEAD_LIMIT <= CAP_INF_HEAD);
 const _: () = assert!(FORMAT_RES_LIMIT <= CAP_INF_RES);
 /// Squared Euclidean caps.
-pub const CAP_EUC2_HEAD: u64 = 2150 * 2150;
-pub const CAP_EUC2_RES: u64 = 3170 * 3170;
+pub const CAP_EUC2_HEAD: u64 = 1870 * 1870;
+pub const CAP_EUC2_RES: u64 = 2840 * 2840;
 /// Q20 secant cap.
-pub const CAP_Q20: u64 = 40_741_973;
+pub const CAP_Q20: u64 = 33_000_000;
 
 pub const ENV_NUM: u64 = 65_586;
 pub const ENV_DEN: u64 = 65_536;
 
 /// theta numerator, little-endian u64 limbs of the specified dyadic constant
-/// 0xfffff0ed5689f6203b3b1e5aa8bcd882b98cacf9f483e3c156cfb663778c15fb
+/// 0xffffebfb3790ef12238dffa8431193015a9b4f0490d47951ac30602c2d39a7b3
 /// (paper, Appendix I.1).
 pub const THETA_NUM_LIMBS: [u64; 4] = [
-    0x56cfb663778c15fb,
-    0xb98cacf9f483e3c1,
-    0x3b3b1e5aa8bcd882,
-    0xfffff0ed5689f620,
+    0xac30602c2d39a7b3,
+    0x5a9b4f0490d47951,
+    0x238dffa843119301,
+    0xffffebfb3790ef12,
 ];
 
 /// Signature field sizes. Labels are encoded inside the response field.

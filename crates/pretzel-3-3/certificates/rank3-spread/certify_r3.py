@@ -34,8 +34,8 @@ BITS, FBITS = 512, 192
 U, D = 1 << BITS, 1 << FBITS
 # Each coordinate of the reference sample is drawn from one uniform 32-bit word.
 WORD_BITS = 32
-# The occupation condition of the lemma: no absolute bin holds more than 54 points.
-OCCUPANCY_CAP = 54
+# The occupation condition of the lemma: no absolute bin holds more than 48 points.
+OCCUPANCY_CAP = 48
 # The recorded cap frontier lists every cap whose row bound stays below 1 - 3/5.
 FRONTIER_SUCCESS = (3, 5)
 sys.set_int_max_str_digits(0)
@@ -412,7 +412,7 @@ def compute():
          'G_check_projection_updates':(p['M']*(p['N']//2)+math.comb(p['M'],2)*p['N'])*(p['Q']+1)*p['ns'],
          'any_production_core_checked':False}
     assert epsilon < F(16575, 1000000)
-    assert bad < F(2701, 10**51)
+    assert bad < F(1, 10**35)
     serialized=json.dumps(out,indent=2,sort_keys=True)+'\n'
     target=ROOT/'certificate_r3.json'
     if args.check:

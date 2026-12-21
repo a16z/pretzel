@@ -35,7 +35,7 @@ impl EntropySource for Tape {
 
 #[test]
 fn root_interface_generates_signs_verifies_and_rejects() {
-    assert_eq!(SIGNATURE_BYTES, 1160);
+    assert_eq!(SIGNATURE_BYTES, 1135);
     assert_eq!(PUBLIC_KEY_BYTES, 1326);
     assert_eq!(SECRET_KEY_BYTES, 526);
     let ctx = Ctx::new();

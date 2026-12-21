@@ -73,7 +73,7 @@ const fn power_bounds() -> [(usize, usize); 46] {
         let square = j * j;
         bounds[row] = (
             square.trailing_zeros() as usize,
-            (64 - (292635 * square).leading_zeros()) as usize,
+            (64 - (220337 * square).leading_zeros()) as usize,
         );
         row += 1;
     }
@@ -97,7 +97,7 @@ fn power(n: u64, row: usize) -> Word {
     a
 }
 pub fn prepare(b: u64) -> Option<Prepared> {
-    if !(131557..=292635).contains(&b) {
+    if !(199735..=220337).contains(&b) {
         return None;
     }
     let mut acc = [[0u64; 7]; 58];
@@ -205,18 +205,18 @@ mod tests {
     use super::*;
     #[test]
     fn invalid_shell_rejected() {
-        assert!(prepare(131556).is_none());
-        assert!(prepare(131557).is_some());
-        assert!(prepare(292635).is_some());
-        assert!(prepare(292636).is_none());
+        assert!(prepare(199734).is_none());
+        assert!(prepare(199735).is_some());
+        assert!(prepare(220337).is_some());
+        assert!(prepare(220338).is_none());
     }
     #[test]
     fn endpoint_and_same_coin() {
-        let p = prepare(131557).unwrap();
-        let q = threshold(&p, 131557);
-        assert_eq!(q, threshold(&p, 131558));
-        assert!(decide(&p, -131557, &[0; 6]));
-        assert!(!decide(&p, -131557, &[u64::MAX; 6]));
+        let p = prepare(199735).unwrap();
+        let q = threshold(&p, 199735);
+        assert_eq!(q, threshold(&p, 199736));
+        assert!(decide(&p, -199735, &[0; 6]));
+        assert!(!decide(&p, -199735, &[u64::MAX; 6]));
     }
 }
 

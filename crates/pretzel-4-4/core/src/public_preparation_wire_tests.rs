@@ -21,9 +21,9 @@ impl EntropySource for Tape {
 fn prepared_public_storage_preserves_signatures_and_verification() {
     let ctx = Ctx::new();
     let expected_size = match M {
-        3 => 1160,
-        4 => 1361,
-        5 => 1908,
+        3 => 1135,
+        4 => 1326,
+        5 => 1870,
         _ => unreachable!(),
     };
     assert_eq!(crate::rice_codec::SIGNATURE_BYTES, expected_size);

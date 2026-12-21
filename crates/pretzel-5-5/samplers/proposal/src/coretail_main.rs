@@ -96,7 +96,7 @@ mod conditional_coretail_main_tests {
 
     // SHA-256 of the records built below; `generators/gen_proposal_fixtures.py` pins the same
     // value for the records its model of this function produces.
-    const PIN: &str = "d0b247d20b7a5af394470c75576d825bafbaa81673ef41d2d71a3961199608f4";
+    const PIN: &str = "009a09ee94fa1466a2874d25cb656ebdaf785cdf87bca180773f65b24c1e2c94";
 
     #[test]
     fn independent_prefix_boundaries() {
@@ -134,7 +134,7 @@ mod conditional_coretail_main_tests {
                 }
             }
         }
-        assert_eq!(records, 5112);
+        assert_eq!(records, 5004);
         hash.check("coretail-main", PIN);
     }
 }

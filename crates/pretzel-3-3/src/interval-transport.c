@@ -93,7 +93,7 @@ __attribute__((noinline)) void pretzel33_interval_coarse_step(uint64_t out[3],co
  int64_t h=coeff[5];for(unsigned j=6;j<12;j++)h=coeff[j]+(int64_t)(((I)h*u_center)>>62);
  h=(int64_t)((uint64_t)h&-inside);
  uint64_t u=(uint64_t)(((W)raw[5]*65544)>>18);
- int64_t delta=(int64_t)u+h-(INT64_C(1)<<62),radius=(INT64_C(1)<<28)+32;
+ int64_t delta=(int64_t)u+h-(INT64_C(1)<<62),radius=(INT64_C(1)<<30)+32;
  uint64_t mark=(uint64_t)((delta>=-radius)&(delta<=radius))&(active&1);
  /* Rust owns disjoint raw slot and queue arrays. Fixed vector accesses
   * preserve all six slot updates and every original word, including ranks

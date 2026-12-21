@@ -4,7 +4,7 @@ use super::*;
 #[test]
 fn fixed_signature_vectors_and_entropy_history() {
     const FIXTURE: &[u8] = include_bytes!("signature_vectors.bin");
-    const ROW: usize = 4 + 1908 + 64;
+    const ROW: usize = 4 + 1870 + 64;
     assert_eq!(FIXTURE.len(), 4 * 2158 + 128 * ROW);
     let ctx = Ctx::new();
     let verifier = super::super::super::verifier::PreparedVerifier::new(&ctx).unwrap();
@@ -51,11 +51,11 @@ fn fixed_signature_vectors_and_entropy_history() {
                 sign_prepared_using(&ctx, &key, &mut scratch, &context, &message, &mut tape)
                     .unwrap();
             assert_eq!(result.1, attempts);
-            assert_eq!(result.0.as_slice(), &expected[4..4 + 1908]);
+            assert_eq!(result.0.as_slice(), &expected[4..4 + 1870]);
             assert_eq!(tape.sizes, vec![64; attempts as usize]);
             let mut tail = [0; 64];
             tape.x.fill(&mut tail);
-            assert_eq!(tail.as_slice(), &expected[4 + 1908..]);
+            assert_eq!(tail.as_slice(), &expected[4 + 1870..]);
             assert!(scratch.is_erased());
             verifier
                 .verify_reference(&key.ppk, &context, &message, &result.0)

@@ -46,12 +46,12 @@ sys.path.insert(0, str(REPO / "crates/pretzel-4-4/kat"))
 import spec_sampler
 
 EXPECTED = {
-    "lead": {"maximum": 154, "output": 108, "held": 108},
-    "sec": {"maximum": 1064, "output": 739, "held": 744},
-    "err": {"maximum": 1355, "output": 937, "held": 946},
+    "lead": {"maximum": 136, "output": 94, "held": 96},
+    "sec": {"maximum": 938, "output": 650, "held": 662},
+    "err": {"maximum": 1194, "output": 826, "held": 836},
 }
-EXPECTED_PRODUCT = 189281598
-EXPECTED_TABLE_PRODUCT = 270955245
+EXPECTED_PRODUCT = 133844556
+EXPECTED_TABLE_PRODUCT = 190817334
 
 
 def table(symbol, step):

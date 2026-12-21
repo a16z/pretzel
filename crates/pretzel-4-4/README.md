@@ -1,6 +1,6 @@
 # Pretzel-(4,4)
 
-The `pretzel-4-4` crate implements the rank-four parameter set: 1361-byte
+The `pretzel-4-4` crate implements the rank-four parameter set: 1326-byte
 signatures, 1742-byte public keys and 654-byte secret keys. It is research
 code, not audited.
 

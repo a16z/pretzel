@@ -90,14 +90,14 @@ mod vectors;
 mod sampler_bundle;
 pub use sampler_bundle::{prefix13, Prefixes};
 /// Refines the boundary `n` with one caller-owned 384-bit coin and the prefix that `prefix13`
-/// computed for `n`. `bad` is true when `n` is outside -848..=296263653, when the coin is
+/// computed for `n`. `bad` is true when `n` is outside -639..=223069178, when the coin is
 /// zero, or when the coin falls in the guard band where neither side is decided. The caller
-/// charges those events. For M = 65586/65536 and the base theta of the main crate, 848 is the
-/// largest n with M * theta^n >= 1, and 296263653 the largest n with theta^n / M >= 2^-384.
+/// charges those events. For M = 65586/65536 and the base theta of the main crate, 639 is the
+/// largest n with M * theta^n >= 1, and 223069178 the largest n with theta^n / M >= 2^-384.
 pub fn refine_prefixed(raw: &[u64; 6], n: i64, prefix: &[u64; 6]) -> Result384 {
     let magnitude = n.unsigned_abs();
     let negative = opaque_mask((n < 0) as u64);
-    let invalid = opaque_mask(opaque_mask((n < -848) as u64) | opaque_mask((n > 296263653) as u64));
+    let invalid = opaque_mask(opaque_mask((n < -639) as u64) | opaque_mask((n > 223069178) as u64));
     let a = sampler_bundle::power_prefixed(magnitude, prefix);
     let mut product = [0u64; 7];
     let mut carry = 0u128;

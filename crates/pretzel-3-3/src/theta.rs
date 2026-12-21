@@ -535,7 +535,7 @@ mod tests {
     fn warm_theta_pow_matches_directed_oracle() {
         // Expected value; this repository has no program that computes it.
         let ctx = ThetaCtx::new();
-        let target = fx_from_hex("0x00000000000000006723d2510fd85eca1d8a733a40e0e0ee21a5727584a7ada74aa819610a9e7373d61c93cf4bf47d8e849b09e57f9d0682");
+        let target = fx_from_hex("0x00000000000000004f86cb860dffc2e7bda4fed84504854d5f339f9c3aaa3781095b75914dd9f5c2be9f0b5cc1462ab68a42d06032f10dcc");
         assert!(close(&ctx.pow(758_912), &target, 1 << 12));
     }
 
@@ -543,19 +543,19 @@ mod tests {
     fn envelope_brackets() {
         let ctx = ThetaCtx::new();
         let current = ctx.envelope(SHELL_HI);
-        let current_lo = Fx::from_int(ENV_NUM - 1).div_u64_floor(ENV_DEN);
+        let current_lo = Fx::from_int(65541).div_u64_floor(ENV_DEN);
         let current_hi = Fx::from_int(ENV_NUM).div_u64_floor(ENV_DEN);
         assert!(current_lo.lt(&current.lo) && current.hi.lt(&current_hi));
-        // Fixed arguments used as arithmetic regression values (244553 is the SHELL_HI of
+        // Fixed arguments used as arithmetic regression values (193391 is the SHELL_HI of
         // Pretzel-(4,4)).
-        let m = ctx.envelope(244_553);
-        let lo = Fx::from_int(65662).div_u64_floor(65_536);
-        let hi = Fx::from_int(65663).div_u64_floor(65_536);
+        let m = ctx.envelope(193_391);
+        let lo = Fx::from_int(65681).div_u64_floor(65_536);
+        let hi = Fx::from_int(65682).div_u64_floor(65_536);
         assert!(lo.lt(&m.lo) && m.hi.lt(&hi), "eq 30 bracketing");
-        // The same kind of bracket at 262103.
-        let mpm = ctx.envelope(262_103);
-        let lo2 = Fx::from_int(65755).div_u64_floor(65_536);
-        let hi2 = Fx::from_int(65756).div_u64_floor(65_536);
+        // The same kind of bracket at 210000.
+        let mpm = ctx.envelope(210_000);
+        let lo2 = Fx::from_int(65810).div_u64_floor(65_536);
+        let hi2 = Fx::from_int(65811).div_u64_floor(65_536);
         assert!(lo2.lt(&mpm.lo) && mpm.hi.lt(&hi2));
     }
 

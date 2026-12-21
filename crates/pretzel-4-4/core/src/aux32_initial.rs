@@ -14,23 +14,23 @@ const _: () = assert!(
         && crate::params::PROPOSAL_W0 == 9216
         && crate::params::WS == 196
         && crate::params::WE == 121
-        && crate::params::SHELL_HI <= 244553
+        && crate::params::SHELL_HI <= 193391
 );
-// The bound below starts from 1355 = (2711 - 1) / 2, the largest value of the error table
-// (2711 bounds, `ct_rarequeue.rs`). The transform takes the secret and error blocks only,
-// and the secret table ends at 1064, so 1355 bounds every input of the transform.
+// The bound below starts from 1194 = (2389 - 1) / 2, the largest value of the error table
+// (2389 bounds, `ct_rarequeue.rs`). The transform takes the secret and error blocks only,
+// and the secret table ends at 938, so 1194 bounds every input of the transform.
 // The last assertion is the condition for the weighted product to be recovered from its
-// residue: its magnitude must stay below P / 2. It cannot be stated for the table values:
-// at 1064 (secret) and 1355 (error) the worst case over all keys in the shell is 270955245,
-// above P / 2. It is stated for the largest values the signer can hold. The signer samples
+// residue: its magnitude must stay below P / 2. At 938 (secret) and 1194 (error),
+// the worst case over all keys in the shell is 190817334, already below P / 2.
+// We also state it for the largest values the signer can hold. The signer samples
 // through alias and tree tables built from the 192-bit prefixes of the table bounds: a
 // value is produced only by a 192-bit draw strictly inside the cell between two consecutive
-// prefixes, and a draw on a cell boundary aborts the attempt. That leaves at most 739
-// (secret) and 937 (error) in an output, and 744 and 946 in an aborted attempt.
-// 189281598 is the largest value of 196 * 744 * n_s + 121 * 946 * n_e over the numbers
+// prefixes, and a draw on a cell boundary aborts the attempt. That leaves at most 650
+// (secret) and 826 (error) in an output, and 662 and 836 in an aborted attempt.
+// 133844556 is the largest value of 196 * 662 * n_s + 121 * 836 * n_e over the numbers
 // n_s, n_e <= 1024 of nonzero secret and error coefficients of a ternary key in the shell,
-// 196 * n_s + 121 * n_e <= 244553 - 23716 = 220837; it is attained at n_s = 495, n_e = 1023.
-// The four figures 739, 937, 744 and 946 are recomputed from the tables by
+// 196 * n_s + 121 * n_e <= 193391 - 23716 = 169675.
+// The four figures 650, 826, 662 and 836 are recomputed from the tables by
 // `generators/check_sampler_bounds.py --check`, under the rule of the reference classifier
 // (`Cdt::ct_classify`); that program also reads the two constants and the maximum below.
 // The maximum itself is recomputed here at compile time.
@@ -46,12 +46,12 @@ const _: () = {
     assert!(4 * (P - 1) < (1i64 << 31));
 };
 const _: () = {
-    const HELD_SEC: i64 = 744;
-    const HELD_ERR: i64 = 946;
+    const HELD_SEC: i64 = 662;
+    const HELD_ERR: i64 = 836;
     let budget = (crate::params::SHELL_HI - crate::params::W0) as i64;
     let ws = crate::params::WS as i64;
     let we = crate::params::WE as i64;
-    assert!(budget == 220837);
+    assert!(budget == 169675);
     let mut best = 0i64;
     let mut ns = 0i64;
     while ns <= 1024 && ws * ns <= budget {
@@ -63,7 +63,7 @@ const _: () = {
         }
         ns += 1;
     }
-    assert!(best == 189281598);
+    assert!(best == 133844556);
     assert!(P > 2 * best);
 };
 #[inline(always)]

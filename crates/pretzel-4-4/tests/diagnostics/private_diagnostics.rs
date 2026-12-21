@@ -3,7 +3,7 @@
 
 mod params {
     // The upper key-shell bound of Pretzel-(4,4); no secret key is used by these controls.
-    pub const SHELL_HI: u64 = 244_553;
+    pub const SHELL_HI: u64 = 193_391;
 }
 #[path = "../../core/src/ct_gram_registers.rs"]
 mod packed;
@@ -35,7 +35,7 @@ fn midpoint_failure_never_formats_the_private_operand() {
 #[test]
 fn symmetry_failure_never_formats_either_private_operand() {
     for index in 1..128 {
-        for value in [-244553, -65536, -1, 1, 65535, 244553] {
+        for value in [-193391, -65536, -1, 1, 65535, 193391] {
             let mut gram = [0i64; 256];
             gram[index] = value;
             gram[256 - index] = -value + 1;
@@ -46,7 +46,7 @@ fn symmetry_failure_never_formats_either_private_operand() {
 
 #[test]
 fn valid_boundary_rows_still_reconstruct_every_coefficient() {
-    for value in [-244553, -196608, -65536, -1, 0, 1, 65535, 196608, 244553] {
+    for value in [-193391, -131072, -65536, -1, 0, 1, 65535, 131072, 193391] {
         let mut gram = [0i64; 256];
         gram[0] = params::SHELL_HI as i64;
         for index in 1..128 {

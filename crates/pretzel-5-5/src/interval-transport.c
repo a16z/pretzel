@@ -17,7 +17,7 @@ static inline Q256 key_power256(uint64_t n){
  }
  return a;
 }
-/* Pretzel-(5,5) interval shell 131557..292635.
+/* Pretzel-(5,5) interval shell 199735..220337.
  * 36 preparation rows, degree 34, L squared 2^37.
  * Theta, envelope 65586/65536. */
 __attribute__((noinline)) void pretzel55_interval_prepare_key_impl(Q192 out[35],int64_t coarse[12],uint64_t b){

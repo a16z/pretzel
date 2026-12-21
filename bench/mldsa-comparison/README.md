@@ -296,21 +296,21 @@ less time. The column `stack-wipe` / default is the cost of the wipes.
 
 | Parameter set | Row | default / ML-DSA | `stack-wipe` / ML-DSA | `stack-wipe` / default | Wipe in the timed call with `stack-wipe` |
 |---|---|---|---|---|---|
-| Pretzel-(3,3) against ML-DSA-44 | Sign (prepared secret key) | 0.9243 [0.9126, 0.9361] | 0.9729 [0.9576, 0.9884] | 1.0526 [1.0382, 1.0673] | yes, 73728 bytes |
-| Pretzel-(3,3) against ML-DSA-44 | Verify with preparation | 0.7131 [0.6955, 0.7312] | 0.7129 [0.6985, 0.7275] | 0.9996 [0.9733, 1.0267] | no |
-| Pretzel-(3,3) against ML-DSA-44 | Prepare public key | 0.6511 [0.6379, 0.6646] | 0.6356 [0.6234, 0.6481] | 0.9762 [0.9553, 0.9977] | no |
-| Pretzel-(3,3) against ML-DSA-44 | Prepared verify | 0.8429 [0.8228, 0.8635] | 0.8428 [0.8261, 0.8598] | 0.9999 [0.9777, 1.0226] | no |
-| Pretzel-(3,3) against ML-DSA-44 | Key generation | 0.7936 [0.7827, 0.8045] | 0.7866 [0.7773, 0.7960] | 0.9912 [0.9759, 1.0068] | no |
-| Pretzel-(4,4) against ML-DSA-65 | Sign (prepared secret key) | 0.9440 [0.9313, 0.9569] | 0.9634 [0.9524, 0.9746] | 1.0206 [1.0080, 1.0333] | yes, 73728 bytes |
-| Pretzel-(4,4) against ML-DSA-65 | Verify with preparation | 0.5907 [0.5822, 0.5994] | 0.5914 [0.5851, 0.5977] | 1.0012 [0.9834, 1.0193] | no |
-| Pretzel-(4,4) against ML-DSA-65 | Prepare public key | 0.5081 [0.4997, 0.5168] | 0.5088 [0.5024, 0.5154] | 1.0014 [0.9835, 1.0195] | no |
-| Pretzel-(4,4) against ML-DSA-65 | Prepared verify | 0.9087 [0.8933, 0.9244] | 0.9172 [0.9004, 0.9343] | 1.0093 [0.9932, 1.0258] | no |
-| Pretzel-(4,4) against ML-DSA-65 | Key generation | 0.6466 [0.6392, 0.6541] | 0.7221 [0.7138, 0.7305] | 1.1167 [1.1008, 1.1328] | yes, 131072 bytes |
-| Pretzel-(5,5) against ML-DSA-87 | Sign (prepared secret key) | 0.9466 [0.9366, 0.9566] | 0.9591 [0.9471, 0.9713] | 1.0132 [0.9995, 1.0272] | yes, 65536 bytes |
-| Pretzel-(5,5) against ML-DSA-87 | Verify with preparation | 0.4963 [0.4898, 0.5029] | 0.4997 [0.4935, 0.5060] | 1.0067 [0.9900, 1.0237] | no |
-| Pretzel-(5,5) against ML-DSA-87 | Prepare public key | 0.4420 [0.4316, 0.4527] | 0.4320 [0.4261, 0.4380] | 0.9774 [0.9517, 1.0038] | no |
-| Pretzel-(5,5) against ML-DSA-87 | Prepared verify | 0.8378 [0.8211, 0.8548] | 0.8245 [0.8131, 0.8360] | 0.9841 [0.9630, 1.0056] | no |
-| Pretzel-(5,5) against ML-DSA-87 | Key generation | 0.5597 [0.5519, 0.5676] | 0.6061 [0.5992, 0.6131] | 1.0829 [1.0668, 1.0992] | yes, 131072 bytes |
+| Pretzel-(3,3) against ML-DSA-44 | Sign (prepared secret key) | 0.9164 [0.8960, 0.9372] | 0.9492 [0.9301, 0.9686] | 1.0358 [1.0112, 1.0610] | yes, 73728 bytes |
+| Pretzel-(3,3) against ML-DSA-44 | Verify with preparation | 0.7101 [0.6926, 0.7281] | 0.7117 [0.6931, 0.7307] | 1.0022 [0.9760, 1.0292] | no |
+| Pretzel-(3,3) against ML-DSA-44 | Prepare public key | 0.6296 [0.6110, 0.6488] | 0.6319 [0.6155, 0.6489] | 1.0037 [0.9748, 1.0336] | no |
+| Pretzel-(3,3) against ML-DSA-44 | Prepared verify | 0.8444 [0.8127, 0.8774] | 0.8227 [0.7959, 0.8503] | 0.9742 [0.9389, 1.0108] | no |
+| Pretzel-(3,3) against ML-DSA-44 | Key generation | 0.7925 [0.7767, 0.8086] | 0.7929 [0.7784, 0.8077] | 1.0005 [0.9817, 1.0196] | no |
+| Pretzel-(4,4) against ML-DSA-65 | Sign (prepared secret key) | 0.8920 [0.8850, 0.8991] | 0.9248 [0.9174, 0.9323] | 1.0367 [1.0287, 1.0448] | yes, 73728 bytes |
+| Pretzel-(4,4) against ML-DSA-65 | Verify with preparation | 0.5817 [0.5755, 0.5880] | 0.5786 [0.5739, 0.5834] | 0.9947 [0.9861, 1.0034] | no |
+| Pretzel-(4,4) against ML-DSA-65 | Prepare public key | 0.5089 [0.5048, 0.5131] | 0.5074 [0.5040, 0.5109] | 0.9971 [0.9881, 1.0062] | no |
+| Pretzel-(4,4) against ML-DSA-65 | Prepared verify | 0.8967 [0.8888, 0.9047] | 0.8964 [0.8905, 0.9023] | 0.9997 [0.9922, 1.0072] | no |
+| Pretzel-(4,4) against ML-DSA-65 | Key generation | 0.6491 [0.6432, 0.6550] | 0.7253 [0.7163, 0.7343] | 1.1173 [1.1053, 1.1295] | yes, 131072 bytes |
+| Pretzel-(5,5) against ML-DSA-87 | Sign (prepared secret key) | 0.9353 [0.9148, 0.9563] | 0.9440 [0.9237, 0.9648] | 1.0093 [0.9837, 1.0356] | yes, 65536 bytes |
+| Pretzel-(5,5) against ML-DSA-87 | Verify with preparation | 0.5003 [0.4856, 0.5154] | 0.5001 [0.4869, 0.5137] | 0.9997 [0.9624, 1.0384] | no |
+| Pretzel-(5,5) against ML-DSA-87 | Prepare public key | 0.4347 [0.4234, 0.4463] | 0.4467 [0.4338, 0.4601] | 1.0278 [0.9948, 1.0618] | no |
+| Pretzel-(5,5) against ML-DSA-87 | Prepared verify | 0.8460 [0.8213, 0.8715] | 0.8291 [0.8060, 0.8528] | 0.9800 [0.9500, 1.0109] | no |
+| Pretzel-(5,5) against ML-DSA-87 | Key generation | 0.5700 [0.5593, 0.5809] | 0.6231 [0.6110, 0.6354] | 1.0931 [1.0717, 1.1150] | yes, 131072 bytes |
 
 What the table says:
 
@@ -318,8 +318,8 @@ What the table says:
 - With `stack-wipe`, the timed call runs a wipe in five of the fifteen rows:
   signing at the three parameter sets, and key generation at Pretzel-(4,4)
   and Pretzel-(5,5). The last column gives the bytes zeroed. The other ten
-  rows run no wipe; their ratio `stack-wipe` / default lies between 0.9762
-  and 1.0093, which shows what a single 100-round run resolves.
+  rows run no wipe; their ratio `stack-wipe` / default lies between 0.9742
+  and 1.0278, which shows what a single 100-round run resolves.
 - The feature does not wipe after key generation at Pretzel-(3,3): with
   `stack-wipe` enabled, the stack that key generation used at that parameter
   set is not zeroed. That row is the same operation in both builds.
@@ -332,7 +332,7 @@ What the run was:
 
 - The table was produced by this script in its default mode
   (`python3 -B bench/mldsa-comparison/compare.py`, both builds), one run
-  per parameter set (workflow run `50573401014`).
+  per parameter set (workflow run `50671300396`).
 - GitHub-hosted `macos-15` runners (macOS 15.8.3) with virtual Apple M1
   processors, on 2026-12-20: 100 alternated rounds per parameter set.
 - Mean thread CPU time per call, with the calls per process, the 64

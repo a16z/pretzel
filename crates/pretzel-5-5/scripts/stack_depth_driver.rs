@@ -36,7 +36,7 @@ fn main() {
         verifier.verify_serialized_complete(raw, b"", message, sig)
     };
     let (fixture, _) = sign(&ctx, &sk, &mut scratch, &msg).expect("sign guard failed");
-    assert_eq!(fixture.len(), 1908);
+    assert_eq!(fixture.len(), 1870);
     verify(&pk, &msg, &fixture).unwrap();
     verify_raw(&pair.pk, &msg, &fixture).unwrap();
     assert!(verify(&pk, &[44u8; 32], &fixture).is_err());

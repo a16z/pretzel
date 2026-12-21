@@ -1,4 +1,4 @@
-// Tests of the 1908-byte field codec: grammar, limits, recovery lists and the admission masks.
+// Tests of the 1870-byte field codec: grammar, limits, recovery lists and the admission masks.
 use super::*;
 
 fn list(x: i32) -> Vec<(i32, i32)> {
@@ -55,9 +55,9 @@ fn roundtrip(head: &[i32; HEAD_COEFFICIENTS], ranks: &[i32; LABELS]) {
 
 #[test]
 fn exact_grammar_and_no_padding() {
-    assert_eq!(SIGNATURE_BYTES, 1908);
-    assert_eq!(HEAD_BYTES, 1876);
-    assert_eq!(LOCAL_RECORDS + 22, HEAD_BYTES);
+    assert_eq!(SIGNATURE_BYTES, 1870);
+    assert_eq!(HEAD_BYTES, 1838);
+    assert_eq!(LOCAL_RECORDS + 11, HEAD_BYTES);
     roundtrip(&[0; HEAD_COEFFICIENTS], &[0; LABELS]);
 }
 
@@ -89,8 +89,8 @@ fn private_rank_all_public_contexts_and_labels() {
 
 #[test]
 fn both_capacity_boundaries_equal_encoder_counts() {
-    for h in [0, 39, 40, 41] {
-        for l in [0, 15, 16, 17] {
+    for h in [0, 21, 22, 23] {
+        for l in [0, 7, 8, 9] {
             let mut head = [0; HEAD_COEFFICIENTS];
             head[..h].fill(32);
             let mut ranks = [0; LABELS];
@@ -99,7 +99,7 @@ fn both_capacity_boundaries_equal_encoder_counts() {
             let mut actual = [-1; LABELS];
             let mask = capacity_mask(&head, &labels, &residual, &mut actual);
             assert_eq!(actual, ranks);
-            assert_eq!(mask == u64::MAX, h <= 40 && l <= 16);
+            assert_eq!(mask == u64::MAX, h <= 22 && l <= 8);
             // Beyond-limit calls are isolated robustness/count controls only.
             // Production must abort before calling the encoder on these cases.
             let bytes = encode(&head, &ranks);
@@ -109,9 +109,9 @@ fn both_capacity_boundaries_equal_encoder_counts() {
             let mut dl = [255; LABELS];
             assert_eq!(
                 decode_fields(&bytes, &mut dh, &mut dl).is_ok(),
-                h <= 40 && l <= 16
+                h <= 22 && l <= 8
             );
-            if h > 40 || l > 16 {
+            if h > 22 || l > 8 {
                 assert_eq!(dh, [i32::MIN; HEAD_COEFFICIENTS]);
                 assert_eq!(dl, [255; LABELS]);
             }

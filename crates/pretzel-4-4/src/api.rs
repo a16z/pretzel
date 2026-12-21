@@ -13,7 +13,7 @@ pub const SIGNATURE_BYTES: usize = params::SIG_BYTES;
 pub const PUBLIC_KEY_BYTES: usize = params::PK_BYTES;
 pub const SECRET_KEY_BYTES: usize = params::SK_BYTES;
 const _: () = {
-    assert!(SIGNATURE_BYTES == 1361);
+    assert!(SIGNATURE_BYTES == 1326);
     assert!(PUBLIC_KEY_BYTES == 1742);
     assert!(SECRET_KEY_BYTES == 654);
 };

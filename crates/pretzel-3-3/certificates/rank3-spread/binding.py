@@ -168,7 +168,7 @@ def parameters(src):
     assert 'count>EXCEPTIONS' in planes
     # This certificate covers exactly this wire.
     assert (n0, lead, secret, head_count, low_min, low_max, residual,
-            exception_index, label_count) == (256, 31, 255, 16, 128, 127, 450, 2, 40)
+            exception_index, label_count) == (256, 31, 255, 8, 128, 127, 450, 2, 28)
     return dict(n0=n0, lead_cap=lead, secret_cap=secret, head_exception_cap=head_count,
                 low_min_magnitude=low_min, low_max=low_max, residual_cap=residual,
                 exception_index=exception_index, label_exceptions=label_count)

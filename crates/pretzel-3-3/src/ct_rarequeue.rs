@@ -36,9 +36,9 @@ impl<'a> Parts<'a> {
         // The generated native scans have fixed public extents. Validate every
         // extent/shape before a safe Rust caller can reach their raw pointers.
         let expected = match id {
-            257 => (400, 992, 6, 54, 155),
-            258 => (6272, 10816, 10, 743, 2129),
-            259 => (6864, 13648, 10, 944, 2711),
+            257 => (384, 864, 6, 48, 137),
+            258 => (6032, 9584, 10, 656, 1877),
+            259 => (6512, 12048, 10, 832, 2389),
             _ => return None,
         };
         if (cp.len(), rp.len(), k, pairs, bounds) != expected {
@@ -72,7 +72,7 @@ impl<'a> Parts<'a> {
     fn gather(&self, draws: &[[u64; 4]; 16], out: &mut [[u64; 2]; 16]) {
         let indices = self.indices(draws);
         // SAFETY: `self.coarse` is one of the three coarse gathers, and `Parts::new` accepts it
-        // only together with a table of exactly the length it reads (400, 6272 or 6864 bytes). The
+        // only together with a table of exactly the length it reads (384, 6032 or 6512 bytes). The
         // routine also reads the 32 bytes of `indices`, writes the 256 bytes of `out` (`[[u64; 2];
         // 16]`) and ignores the block count. It uses NEON only, saves and restores d8 to d15 on 64
         // bytes of stack and keeps no pointer. NEON is in the baseline of every target this crate
@@ -89,7 +89,7 @@ impl<'a> Parts<'a> {
     fn residual(&self, draws: &[[u64; 4]; 16], out: &mut [[u64; 2]; 16], hi: &mut [[u64; 2]; 16]) {
         let indices = self.indices(draws);
         // SAFETY: `self.residual` is one of the three residual gathers, and `Parts::new` accepts it
-        // only together with a table of exactly the length it reads (992, 10816 or 13648 bytes).
+        // only together with a table of exactly the length it reads (864, 9584 or 12048 bytes).
         // The routine also reads the 32 bytes of `indices`, writes the 256 bytes of `out`, and
         // reads and rewrites the 256 bytes of `hi`; `out` and `hi` are distinct exclusive borrows
         // of `[[u64; 2]; 16]`. It ignores the block count, uses NEON only and keeps no pointer.
@@ -171,9 +171,9 @@ pub(crate) fn sample_with_word_limit(
 ) -> u64 {
     assert!(out.len() <= 1024 && out.len() % 4 == 0);
     let expected_z = match parts.pairs {
-        54 => [0x86f4393b022e8630, 0x620f23bee3d768f2, 0xe4abf9f55b110217],
-        743 => [0xe75986ae4ce20a9c, 0x15d0cf9062038f57, 0x3eddac8009d40396],
-        944 => [0x9338f89d76be63d7, 0xb0cab2a1b2bc727d, 0x568d10ae91e40248],
+        48 => [0xee02addf3966e4ad, 0xf8e793927ade0da6, 0x8c148340cd1d515f],
+        656 => [0xcc024be3e80f0d27, 0x67a1ec3469509dfc, 0x78119512f8f48ee4],
+        832 => [0x81d2ea79c2381fa4, 0xb64fc4db88d635fd, 0xc0c55edd872743a8],
         _ => unreachable!("validated public table shape"),
     };
     assert_eq!(
@@ -347,9 +347,9 @@ pub(crate) fn sample_with_word_limit(
 // AArch64 and NEON instructions only. `pretzel33_rq_decode` (`ct_rq_decode.S`) reads and writes `n`
 // `i32` at `out`, four at a time, so `n` must be a multiple of 4; it clears a 512-byte stack frame
 // of its own. The three coarse gathers (`ct_rq_coarse_*.S`) are straight-line code: each reads 32
-// bytes at `indices`, reads its table front to back (400 bytes for `lead`, 6272 for `sec`, 6864 for
+// bytes at `indices`, reads its table front to back (384 bytes for `lead`, 6032 for `sec`, 6512 for
 // `err`), writes 256 bytes at `out` and ignores `blocks`. The three residual gathers
-// (`ct_rq_residual_*.S`) do the same with tables of 992, 10816 and 13648 bytes, and also read and
+// (`ct_rq_residual_*.S`) do the same with tables of 864, 9584 and 12048 bytes, and also read and
 // rewrite 256 bytes at `hi`. The three helpers (`ct_rq_helpers_*.S`) are compiler output; their
 // extents are those of the C source `generators/helpers.c` with its capacity constant at 6, the
 // value found in the checked-in assembly (the C file says 3). `pretzel33_rq_common` reads 16 rows

@@ -1,5 +1,5 @@
 // Coarse gather of the lead table of the rare-queue sampler. Straight-line code with no
-// generator in this repository. It reads 32 index bytes, reads its 400-byte table front to
+// generator in this repository. It reads 32 index bytes, reads its 384-byte table front to
 // back and writes 256 bytes. The Rust contract is in `ct_rarequeue.rs`.
 sub sp, sp, #64
 stp d8, d9, [sp, #0]
@@ -53,12 +53,11 @@ ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v3.16b, {v16.16b}, v30.16b
 tbx v4.16b, {v17.16b}, v30.16b
 tbx v5.16b, {v18.16b}, v30.16b
-tbx v6.16b, {v19.16b}, v30.16b
-ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
-tbx v8.16b, {v16.16b}, v30.16b
-tbx v9.16b, {v17.16b}, v30.16b
-tbx v10.16b, {v18.16b}, v30.16b
-tbx v11.16b, {v19.16b}, v30.16b
+tbx v8.16b, {v19.16b}, v30.16b
+ld1 {v16.16b, v17.16b, v18.16b}, [x1], #48
+tbx v9.16b, {v16.16b}, v30.16b
+tbx v10.16b, {v17.16b}, v30.16b
+tbx v11.16b, {v18.16b}, v30.16b
 eor v30.16b, v30.16b, v25.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v8.16b, {v16.16b}, v30.16b

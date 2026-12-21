@@ -1,5 +1,5 @@
 // Coarse gather of the sec table of the rare-queue sampler. Straight-line code with no
-// generator in this repository. It reads 32 index bytes, reads its 6272-byte table front to
+// generator in this repository. It reads 32 index bytes, reads its 6032-byte table front to
 // back and writes 256 bytes. The Rust contract is in `ct_rarequeue.rs`.
 sub sp, sp, #64
 stp d8, d9, [sp, #0]
@@ -141,11 +141,12 @@ tbx v5.16b, {v18.16b}, v30.16b
 tbx v6.16b, {v19.16b}, v30.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v7.16b, {v16.16b}, v30.16b
-tbx v9.16b, {v17.16b}, v30.16b
-tbx v10.16b, {v18.16b}, v30.16b
-tbx v11.16b, {v19.16b}, v30.16b
-ld1 {v16.16b}, [x1], #16
-tbx v12.16b, {v16.16b}, v30.16b
+tbx v8.16b, {v17.16b}, v30.16b
+tbx v9.16b, {v18.16b}, v30.16b
+tbx v10.16b, {v19.16b}, v30.16b
+ld1 {v16.16b, v17.16b}, [x1], #32
+tbx v11.16b, {v16.16b}, v30.16b
+tbx v12.16b, {v17.16b}, v30.16b
 movi v29.16b, #1
 cmeq v29.16b, v28.16b, v29.16b
 bic v29.16b, v31.16b, v29.16b
@@ -198,13 +199,12 @@ tbx v4.16b, {v17.16b}, v30.16b
 tbx v5.16b, {v18.16b}, v30.16b
 tbx v6.16b, {v19.16b}, v30.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
-tbx v7.16b, {v16.16b}, v30.16b
-tbx v8.16b, {v17.16b}, v30.16b
-tbx v9.16b, {v18.16b}, v30.16b
-tbx v10.16b, {v19.16b}, v30.16b
-ld1 {v16.16b, v17.16b}, [x1], #32
-tbx v11.16b, {v16.16b}, v30.16b
-tbx v12.16b, {v17.16b}, v30.16b
+tbx v8.16b, {v16.16b}, v30.16b
+tbx v9.16b, {v17.16b}, v30.16b
+tbx v10.16b, {v18.16b}, v30.16b
+tbx v11.16b, {v19.16b}, v30.16b
+ld1 {v16.16b}, [x1], #16
+tbx v12.16b, {v16.16b}, v30.16b
 eor v30.16b, v30.16b, v26.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v3.16b, {v16.16b}, v30.16b
@@ -236,27 +236,23 @@ ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v3.16b, {v16.16b}, v30.16b
 tbx v4.16b, {v17.16b}, v30.16b
 tbx v5.16b, {v18.16b}, v30.16b
-tbx v6.16b, {v19.16b}, v30.16b
+tbx v8.16b, {v19.16b}, v30.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
-tbx v8.16b, {v16.16b}, v30.16b
-tbx v9.16b, {v17.16b}, v30.16b
-tbx v10.16b, {v18.16b}, v30.16b
-tbx v11.16b, {v19.16b}, v30.16b
-ld1 {v16.16b}, [x1], #16
-tbx v12.16b, {v16.16b}, v30.16b
+tbx v9.16b, {v16.16b}, v30.16b
+tbx v10.16b, {v17.16b}, v30.16b
+tbx v11.16b, {v18.16b}, v30.16b
+tbx v12.16b, {v19.16b}, v30.16b
 eor v30.16b, v30.16b, v24.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v3.16b, {v16.16b}, v30.16b
 tbx v4.16b, {v17.16b}, v30.16b
 tbx v5.16b, {v18.16b}, v30.16b
-tbx v6.16b, {v19.16b}, v30.16b
+tbx v8.16b, {v19.16b}, v30.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
-tbx v8.16b, {v16.16b}, v30.16b
-tbx v9.16b, {v17.16b}, v30.16b
-tbx v10.16b, {v18.16b}, v30.16b
-tbx v11.16b, {v19.16b}, v30.16b
-ld1 {v16.16b}, [x1], #16
-tbx v12.16b, {v16.16b}, v30.16b
+tbx v9.16b, {v16.16b}, v30.16b
+tbx v10.16b, {v17.16b}, v30.16b
+tbx v11.16b, {v18.16b}, v30.16b
+tbx v12.16b, {v19.16b}, v30.16b
 movi v29.16b, #2
 cmeq v29.16b, v28.16b, v29.16b
 bic v29.16b, v31.16b, v29.16b
@@ -264,72 +260,64 @@ orr v30.16b, v27.16b, v29.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v3.16b, {v16.16b}, v30.16b
 tbx v4.16b, {v17.16b}, v30.16b
-tbx v5.16b, {v18.16b}, v30.16b
-tbx v8.16b, {v19.16b}, v30.16b
-ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
-tbx v9.16b, {v16.16b}, v30.16b
-tbx v10.16b, {v17.16b}, v30.16b
-tbx v11.16b, {v18.16b}, v30.16b
-tbx v12.16b, {v19.16b}, v30.16b
+tbx v8.16b, {v18.16b}, v30.16b
+tbx v9.16b, {v19.16b}, v30.16b
+ld1 {v16.16b, v17.16b, v18.16b}, [x1], #48
+tbx v10.16b, {v16.16b}, v30.16b
+tbx v11.16b, {v17.16b}, v30.16b
+tbx v12.16b, {v18.16b}, v30.16b
 eor v30.16b, v30.16b, v24.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v3.16b, {v16.16b}, v30.16b
 tbx v4.16b, {v17.16b}, v30.16b
-tbx v5.16b, {v18.16b}, v30.16b
-tbx v8.16b, {v19.16b}, v30.16b
-ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
-tbx v9.16b, {v16.16b}, v30.16b
-tbx v10.16b, {v17.16b}, v30.16b
-tbx v11.16b, {v18.16b}, v30.16b
-tbx v12.16b, {v19.16b}, v30.16b
+tbx v8.16b, {v18.16b}, v30.16b
+tbx v9.16b, {v19.16b}, v30.16b
+ld1 {v16.16b, v17.16b, v18.16b}, [x1], #48
+tbx v10.16b, {v16.16b}, v30.16b
+tbx v11.16b, {v17.16b}, v30.16b
+tbx v12.16b, {v18.16b}, v30.16b
 eor v30.16b, v30.16b, v25.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v3.16b, {v16.16b}, v30.16b
-tbx v4.16b, {v17.16b}, v30.16b
-tbx v8.16b, {v18.16b}, v30.16b
-tbx v9.16b, {v19.16b}, v30.16b
-ld1 {v16.16b, v17.16b, v18.16b}, [x1], #48
-tbx v10.16b, {v16.16b}, v30.16b
-tbx v11.16b, {v17.16b}, v30.16b
-tbx v12.16b, {v18.16b}, v30.16b
+tbx v8.16b, {v17.16b}, v30.16b
+tbx v9.16b, {v18.16b}, v30.16b
+tbx v10.16b, {v19.16b}, v30.16b
+ld1 {v16.16b, v17.16b}, [x1], #32
+tbx v11.16b, {v16.16b}, v30.16b
+tbx v12.16b, {v17.16b}, v30.16b
 eor v30.16b, v30.16b, v24.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v3.16b, {v16.16b}, v30.16b
-tbx v4.16b, {v17.16b}, v30.16b
-tbx v8.16b, {v18.16b}, v30.16b
-tbx v9.16b, {v19.16b}, v30.16b
-ld1 {v16.16b, v17.16b, v18.16b}, [x1], #48
-tbx v10.16b, {v16.16b}, v30.16b
-tbx v11.16b, {v17.16b}, v30.16b
-tbx v12.16b, {v18.16b}, v30.16b
+tbx v8.16b, {v17.16b}, v30.16b
+tbx v9.16b, {v18.16b}, v30.16b
+tbx v10.16b, {v19.16b}, v30.16b
+ld1 {v16.16b, v17.16b}, [x1], #32
+tbx v11.16b, {v16.16b}, v30.16b
+tbx v12.16b, {v17.16b}, v30.16b
 eor v30.16b, v30.16b, v26.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
-tbx v3.16b, {v16.16b}, v30.16b
-tbx v4.16b, {v17.16b}, v30.16b
-tbx v8.16b, {v18.16b}, v30.16b
-tbx v9.16b, {v19.16b}, v30.16b
-ld1 {v16.16b, v17.16b, v18.16b}, [x1], #48
-tbx v10.16b, {v16.16b}, v30.16b
-tbx v11.16b, {v17.16b}, v30.16b
-tbx v12.16b, {v18.16b}, v30.16b
+tbx v8.16b, {v16.16b}, v30.16b
+tbx v9.16b, {v17.16b}, v30.16b
+tbx v10.16b, {v18.16b}, v30.16b
+tbx v11.16b, {v19.16b}, v30.16b
+ld1 {v16.16b}, [x1], #16
+tbx v12.16b, {v16.16b}, v30.16b
 eor v30.16b, v30.16b, v24.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
-tbx v3.16b, {v16.16b}, v30.16b
-tbx v8.16b, {v17.16b}, v30.16b
-tbx v9.16b, {v18.16b}, v30.16b
-tbx v10.16b, {v19.16b}, v30.16b
-ld1 {v16.16b, v17.16b}, [x1], #32
-tbx v11.16b, {v16.16b}, v30.16b
-tbx v12.16b, {v17.16b}, v30.16b
+tbx v8.16b, {v16.16b}, v30.16b
+tbx v9.16b, {v17.16b}, v30.16b
+tbx v10.16b, {v18.16b}, v30.16b
+tbx v11.16b, {v19.16b}, v30.16b
+ld1 {v16.16b}, [x1], #16
+tbx v12.16b, {v16.16b}, v30.16b
 eor v30.16b, v30.16b, v25.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
-tbx v3.16b, {v16.16b}, v30.16b
-tbx v8.16b, {v17.16b}, v30.16b
-tbx v9.16b, {v18.16b}, v30.16b
-tbx v10.16b, {v19.16b}, v30.16b
-ld1 {v16.16b, v17.16b}, [x1], #32
-tbx v11.16b, {v16.16b}, v30.16b
-tbx v12.16b, {v17.16b}, v30.16b
+tbx v8.16b, {v16.16b}, v30.16b
+tbx v9.16b, {v17.16b}, v30.16b
+tbx v10.16b, {v18.16b}, v30.16b
+tbx v11.16b, {v19.16b}, v30.16b
+ld1 {v16.16b}, [x1], #16
+tbx v12.16b, {v16.16b}, v30.16b
 eor v30.16b, v30.16b, v24.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v8.16b, {v16.16b}, v30.16b
@@ -490,47 +478,37 @@ tbx v9.16b, {v17.16b}, v30.16b
 tbx v10.16b, {v18.16b}, v30.16b
 tbx v11.16b, {v19.16b}, v30.16b
 ld1 {v16.16b}, [x1], #16
-tbx v12.16b, {v16.16b}, v30.16b
+tbx v13.16b, {v16.16b}, v30.16b
 eor v30.16b, v30.16b, v25.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v8.16b, {v16.16b}, v30.16b
 tbx v9.16b, {v17.16b}, v30.16b
 tbx v10.16b, {v18.16b}, v30.16b
 tbx v11.16b, {v19.16b}, v30.16b
-ld1 {v16.16b}, [x1], #16
-tbx v12.16b, {v16.16b}, v30.16b
 eor v30.16b, v30.16b, v24.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v8.16b, {v16.16b}, v30.16b
 tbx v9.16b, {v17.16b}, v30.16b
 tbx v10.16b, {v18.16b}, v30.16b
 tbx v11.16b, {v19.16b}, v30.16b
-ld1 {v16.16b}, [x1], #16
-tbx v12.16b, {v16.16b}, v30.16b
 eor v30.16b, v30.16b, v26.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v8.16b, {v16.16b}, v30.16b
 tbx v9.16b, {v17.16b}, v30.16b
 tbx v10.16b, {v18.16b}, v30.16b
 tbx v11.16b, {v19.16b}, v30.16b
-ld1 {v16.16b}, [x1], #16
-tbx v12.16b, {v16.16b}, v30.16b
 eor v30.16b, v30.16b, v24.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v8.16b, {v16.16b}, v30.16b
 tbx v9.16b, {v17.16b}, v30.16b
 tbx v10.16b, {v18.16b}, v30.16b
 tbx v11.16b, {v19.16b}, v30.16b
-ld1 {v16.16b}, [x1], #16
-tbx v12.16b, {v16.16b}, v30.16b
 eor v30.16b, v30.16b, v25.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v8.16b, {v16.16b}, v30.16b
 tbx v9.16b, {v17.16b}, v30.16b
 tbx v10.16b, {v18.16b}, v30.16b
 tbx v11.16b, {v19.16b}, v30.16b
-ld1 {v16.16b}, [x1], #16
-tbx v12.16b, {v16.16b}, v30.16b
 eor v30.16b, v30.16b, v24.16b
 ld1 {v16.16b, v17.16b, v18.16b, v19.16b}, [x1], #64
 tbx v8.16b, {v16.16b}, v30.16b

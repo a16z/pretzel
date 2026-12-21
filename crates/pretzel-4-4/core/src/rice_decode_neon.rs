@@ -62,7 +62,7 @@ static SHIFT3: [i16; 8] = shifts(3);
 static SHIFT6: [i16; 8] = shifts(6);
 #[inline(never)]
 pub(super) fn decode(response: &[u8], head: &mut [i32; 1280]) -> Result<(), ()> {
-    if response.len() != 1160 {
+    if response.len() != 1137 {
         return Err(());
     }
     let mut quotients = [0u8; 1288];
@@ -120,8 +120,8 @@ pub(super) fn decode(response: &[u8], head: &mut [i32; 1280]) -> Result<(), ()> 
     if used != 1280 {
         return Err(());
     }
-    // Fixed 2368-bit unary field and exactly 1280 delimiters imply sum(q)<=1088.
-    // SAFETY: The response length check admits 1160 bytes; the largest 16-byte remainder load
+    // Fixed 2184-bit unary field and exactly 1280 delimiters imply sum(q)<=904.
+    // SAFETY: The response length check admits 1137 bytes; the largest 16-byte remainder load
     // ends at byte 873. The 160 eight-lane groups fit the 1288-byte quotients and 1280-i32 head
     // arrays. Fixed index/shift tables have complete vector widths; AArch64 supplies NEON and
     // output is exclusively borrowed.
@@ -203,7 +203,7 @@ mod tests {
     fn malformed_fields_match_scalar() {
         let mut rng = 17u64;
         for case in 0..100000 {
-            let mut bytes = [0u8; 1160];
+            let mut bytes = [0u8; 1137];
             for b in &mut bytes {
                 rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1);
                 *b = (rng >> 32) as u8;

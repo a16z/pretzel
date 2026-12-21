@@ -59,7 +59,7 @@ pub mod theta;
 #[doc(hidden)]
 pub mod transport;
 
-// The public interface of the crate: Pretzel-(5,5) with 1908-byte signatures.
+// The public interface of the crate: Pretzel-(5,5) with 1870-byte signatures.
 // Everything else that is still `pub` is hidden from the documentation and is not an interface.
 mod api;
 

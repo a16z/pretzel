@@ -540,14 +540,14 @@ mod tests {
     fn warm_theta_pow_matches_directed_oracle() {
         // Expected value; this repository has no program that computes it.
         let ctx = ThetaCtx::new();
-        let target = fx_from_hex("0x00000000000000006723d2510fd85eca1d8a733a40e0e0ee21a5727584a7ada74aa819610a9e7373d61c93cf4bf47d8e849b09e57f9d0682");
+        let target = fx_from_hex("0x00000000000000004f86cb860dffc2e7bda4fed84504854d5f339f9c3aaa3781095b75914dd9f5c2be9f0b5cc1462ab68a42d06032f10dcc");
         assert!(close(&ctx.pow(758_912), &target, 1 << 12));
     }
 
     #[test]
     fn warm_lambda_matches_directed_oracle() {
         let ctx = ThetaCtx::new();
-        let expect = fx_from_hex("0x0000000000000000ffb416894f3c7a0bc481a981ad807ddaa31794ffc411cab7d16dd3653df19c459b55e280c1c67913523d9365386a779a"); // directed parity sums
+        let expect = fx_from_hex("0x0000000000000000ffb416894f3c7a0bc481a981ad807ddaa31794ffc411cab7d16dd3653df19bac12ef01af1a40b5ac1474913ba2f1c4cc"); // directed parity sums
         assert!(
             close(&ctx.lambda, &expect, 1 << 12),
             "lambda enclosure vs the recorded value"
@@ -563,14 +563,14 @@ mod tests {
         let current_hi = Fx::from_int(ENV_NUM).div_u64_floor(ENV_DEN);
         assert!(current_lo.lt(&current.lo) && current.hi.lt(&current_hi));
         // Shell checkpoints used as arithmetic regression values.
-        let m = ctx.envelope(244_553);
-        let lo = Fx::from_int(65662).div_u64_floor(65_536);
-        let hi = Fx::from_int(65663).div_u64_floor(65_536);
+        let m = ctx.envelope(193_391);
+        let lo = Fx::from_int(65681).div_u64_floor(65_536);
+        let hi = Fx::from_int(65682).div_u64_floor(65_536);
         assert!(lo.lt(&m.lo) && m.hi.lt(&hi), "eq 20 bracketing");
-        // The same kind of bracket at 262103.
-        let mpm = ctx.envelope(262_103);
-        let lo2 = Fx::from_int(65755).div_u64_floor(65_536);
-        let hi2 = Fx::from_int(65756).div_u64_floor(65_536);
+        // The same kind of bracket at 210000.
+        let mpm = ctx.envelope(210_000);
+        let lo2 = Fx::from_int(65810).div_u64_floor(65_536);
+        let hi2 = Fx::from_int(65811).div_u64_floor(65_536);
         assert!(lo2.lt(&mpm.lo) && mpm.hi.lt(&hi2));
     }
 
