@@ -1,7 +1,7 @@
 //! Warm-only reservoir dispatch with exact constructor boundary guards.
 use crate::hashes::Xof;
 include!("warm_tail_tables.rs");
-include!("../../pretzel-4-4/core/src/warm_collapsed_identities.rs");
+include!("../../pretzel-4-3/core/src/warm_collapsed_identities.rs");
 include!("reservoir_tables.rs");
 pub(crate) fn sample(
     parts: &Table,

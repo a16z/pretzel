@@ -21,8 +21,8 @@ pub const PUBLIC_KEY_BYTES: usize = crate::params::PUBLIC_KEY_WIRE_BYTES;
 pub const SECRET_KEY_BYTES: usize = crate::params::SECRET_KEY_WIRE_BYTES;
 const _: () = {
     assert!(SIGNATURE_BYTES == 1135);
-    assert!(PUBLIC_KEY_BYTES == 1326);
-    assert!(SECRET_KEY_BYTES == 526);
+    assert!(PUBLIC_KEY_BYTES == 1280);
+    assert!(SECRET_KEY_BYTES == 480);
 };
 
 /// Sign `message` with the serialized secret key `sk` and an empty application context.

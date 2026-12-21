@@ -1281,8 +1281,8 @@ unsafe extern "C" {
     fn pretzel33_ct_sponge_xor(state: *mut u64, offset: usize, input: *const u8, count: usize);
 }
 core::arch::global_asm!(concat!(
-    ".text\n.globl _pretzel33_ct_sponge_xor\n.p2align 2\n_pretzel33_ct_sponge_xor:\n",include_str!("../../pretzel-4-4/core/src/ct_sponge_xor.S"),
-    ".arch armv8.4-a+sha3\n.globl _pretzel33_ct_sponge_permute\n.p2align 2\n_pretzel33_ct_sponge_permute:\n",include_str!("../../pretzel-4-4/core/src/ct_sponge_permute.S")),options(raw));
+    ".text\n.globl _pretzel33_ct_sponge_xor\n.p2align 2\n_pretzel33_ct_sponge_xor:\n",include_str!("../../pretzel-4-3/core/src/ct_sponge_xor.S"),
+    ".arch armv8.4-a+sha3\n.globl _pretzel33_ct_sponge_permute\n.p2align 2\n_pretzel33_ct_sponge_permute:\n",include_str!("../../pretzel-4-3/core/src/ct_sponge_permute.S")),options(raw));
 
 // Round constants of Keccak-f[1600], as given in FIPS 202, Section 3.2.5.
 const SPONGE_RC: [u64; 24] = [
@@ -1379,7 +1379,7 @@ impl Sponge {
     }
 }
 
-core::arch::global_asm!(concat!(".text\n.arch armv8.4-a+sha3\n.globl _pretzel33_ct_absorb_pair\n.p2align 2\n_pretzel33_ct_absorb_pair:\n",include_str!("../../pretzel-4-4/core/src/ct_absorb_pair.S")),options(raw));
+core::arch::global_asm!(concat!(".text\n.arch armv8.4-a+sha3\n.globl _pretzel33_ct_absorb_pair\n.p2align 2\n_pretzel33_ct_absorb_pair:\n",include_str!("../../pretzel-4-3/core/src/ct_absorb_pair.S")),options(raw));
 // SAFETY: contract of the assembly routine defined just above (the rank-four `ct_absorb_pair.S`
 // under this crate's symbol name). It reads and writes exactly 50 words at `pair` (two interleaved
 // Keccak states) and reads 24 words at `rc`. It uses the SHA-3 instructions, assembled under `.arch
@@ -1564,7 +1564,7 @@ unsafe extern "C" {
         rc: *const u64,
     );
 }
-core::arch::global_asm!(concat!(".text\n.arch armv8.4-a+sha3\n.globl _pretzel33_public_sponge_blocks\n.p2align 2\n_pretzel33_public_sponge_blocks:\n",include_str!("../../pretzel-4-4/core/src/public_sponge_blocks.S")),options(raw));
+core::arch::global_asm!(concat!(".text\n.arch armv8.4-a+sha3\n.globl _pretzel33_public_sponge_blocks\n.p2align 2\n_pretzel33_public_sponge_blocks:\n",include_str!("../../pretzel-4-3/core/src/public_sponge_blocks.S")),options(raw));
 #[cfg(test)]
 mod public_blocks_tests {
     use super::*;

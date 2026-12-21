@@ -15,7 +15,7 @@ unsafe extern "C"{fn pretzel33_reservoir_mid_sec(o:*mut u64,t:*const u8,n:usize,
 // its table at `t` front to back (the whole of `reservoir_suffix_sec.bin`), writes 256 bytes at `o`
 // and ignores `n`. It keeps no pointer and has no global state.
 unsafe extern "C"{fn pretzel33_reservoir_suffix_sec(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-pub(crate) static RESERVOIR_SEC:Reservoir=Reservoir{main:pretzel33_reservoir_main32_sec,mid:pretzel33_reservoir_mid_sec,suffix:pretzel33_reservoir_suffix_sec,main_data:include_bytes!("../../pretzel-4-4/core/src/reservoir_main_sec.bin").as_ptr(),mid_data:include_bytes!("../../pretzel-4-4/core/src/reservoir_mid_sec.bin").as_ptr(),suffix_data:include_bytes!("../../pretzel-4-4/core/src/reservoir_suffix_sec.bin").as_ptr(),tree:&WARM_TREE_SEC,mass:[7453492341012640825, 1145, 0]};
+pub(crate) static RESERVOIR_SEC:Reservoir=Reservoir{main:pretzel33_reservoir_main32_sec,mid:pretzel33_reservoir_mid_sec,suffix:pretzel33_reservoir_suffix_sec,main_data:include_bytes!("../../pretzel-4-3/core/src/reservoir_main_sec.bin").as_ptr(),mid_data:include_bytes!("../../pretzel-4-3/core/src/reservoir_mid_sec.bin").as_ptr(),suffix_data:include_bytes!("../../pretzel-4-3/core/src/reservoir_suffix_sec.bin").as_ptr(),tree:&WARM_TREE_SEC,mass:[7453492341012640825, 1145, 0]};
 // SAFETY: gather routine of `reservoir-tables.S` of rank four, assembled under this crate's symbol
 // prefix: straight-line NEON code without a branch. It reads 32 bytes at `i`, reads 6400 bytes of
 // its table at `t` front to back (the whole of `reservoir_mid_err.bin`), writes 256 bytes at `o`
@@ -26,7 +26,7 @@ unsafe extern "C"{fn pretzel33_reservoir_mid_err(o:*mut u64,t:*const u8,n:usize,
 // its table at `t` front to back (the whole of `reservoir_suffix_err.bin`), writes 256 bytes at `o`
 // and ignores `n`. It keeps no pointer and has no global state.
 unsafe extern "C"{fn pretzel33_reservoir_suffix_err(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-pub(crate) static RESERVOIR_ERR:Reservoir=Reservoir{main:pretzel33_reservoir_main32_err,mid:pretzel33_reservoir_mid_err,suffix:pretzel33_reservoir_suffix_err,main_data:include_bytes!("../../pretzel-4-4/core/src/reservoir_main_err.bin").as_ptr(),mid_data:include_bytes!("../../pretzel-4-4/core/src/reservoir_mid_err.bin").as_ptr(),suffix_data:include_bytes!("../../pretzel-4-4/core/src/reservoir_suffix_err.bin").as_ptr(),tree:&WARM_TREE_ERR,mass:[18037487023150763093, 11049632470090240, 0]};
+pub(crate) static RESERVOIR_ERR:Reservoir=Reservoir{main:pretzel33_reservoir_main32_err,mid:pretzel33_reservoir_mid_err,suffix:pretzel33_reservoir_suffix_err,main_data:include_bytes!("../../pretzel-4-3/core/src/reservoir_main_err.bin").as_ptr(),mid_data:include_bytes!("../../pretzel-4-3/core/src/reservoir_mid_err.bin").as_ptr(),suffix_data:include_bytes!("../../pretzel-4-3/core/src/reservoir_suffix_err.bin").as_ptr(),tree:&WARM_TREE_ERR,mass:[18037487023150763093, 11049632470090240, 0]};
 // SAFETY: contract of the wrapper in `reservoir-wrapper.S`, which calls
 // `pretzel33_reservoir_sample_impl` (`reservoir-full.c`) with its arguments unchanged, then stores
 // zero over 2048 bytes of stack below its frame and clears caller-saved registers and the flags.

@@ -15,27 +15,21 @@ pub(crate) fn public_body(tagged: &[u8]) -> Result<&[u8], Error> {
 pub(crate) fn secret_body(tagged: &[u8]) -> Result<&[u8], Error> {
     body(tagged, SK_BYTES)
 }
-fn body(tagged: &[u8], size: usize) -> Result<&[u8], Error> {
-    if tagged.len() != 14 + size || &tagged[..14] != PROFILE {
+fn body(raw: &[u8], size: usize) -> Result<&[u8], Error> {
+    if raw.len() != size {
         return Err(Error::KeyFormat);
     }
-    Ok(&tagged[14..])
+    Ok(raw)
 }
 #[allow(dead_code)]
 pub(crate) fn tag_public(body: &[u8]) -> Vec<u8> {
     assert_eq!(body.len(), PK_BYTES);
-    let mut out = Vec::with_capacity(14 + body.len());
-    out.extend_from_slice(PROFILE);
-    out.extend_from_slice(body);
-    out
+    body.to_vec()
 }
 #[allow(dead_code)]
 pub(crate) fn tag_secret(body: &[u8]) -> Zeroizing<Vec<u8>> {
     assert_eq!(body.len(), SK_BYTES);
-    let mut out = Zeroizing::new(Vec::with_capacity(14 + body.len()));
-    out.extend_from_slice(PROFILE);
-    out.extend_from_slice(body);
-    out
+    Zeroizing::new(body.to_vec())
 }
 // Per-thread test sentinel: malformed constructors must not reach expansion.
 #[cfg(test)]
@@ -137,43 +131,23 @@ mod tests {
         let sk = Zeroizing::new(vec![0; SK_BYTES]);
         let tagged = tag_public(&pk);
         let secret = tag_secret(&sk);
-        assert_eq!(tagged.len(), 1326);
-        assert_eq!(secret.len(), 526);
+        assert_eq!(tagged.len(), 1280);
+        assert_eq!(secret.len(), 480);
         assert_eq!(public_body(&tagged).unwrap(), pk);
         assert_eq!(secret_body(&secret).unwrap(), sk.as_slice());
-        assert!(public_body(&pk).is_err());
-        assert!(secret_body(&sk).is_err());
-        for i in 0..14 {
-            let mut bad = tagged.clone();
-            bad[i] ^= 1;
-            assert!(public_body(&bad).is_err());
-        }
-        for i in 0..14 {
-            let mut bad = secret.to_vec();
-            bad[i] ^= 1;
-            assert!(secret_body(&bad).is_err());
-        }
-        for len in [0, 1, 13, 14, 15, 1325, 1327] {
+        for len in [0, 1, 13, 14, 15, 1279, 1281, 1326] {
             let mut bad = tagged.clone();
             bad.resize(len, 0);
             assert!(public_body(&bad).is_err());
         }
-        for len in [0, 1, 13, 14, 15, 525, 527] {
+        for len in [0, 1, 13, 14, 15, 479, 481, 526] {
             let mut bad = secret.to_vec();
             bad.resize(len, 0);
             assert!(secret_body(&bad).is_err());
-        }
-        for tag in [b"pretzel-pk13v1", b"pretzel-nt13v1", b"pretzel-nb13v1"] {
-            let mut old = tagged.clone();
-            old[..14].copy_from_slice(tag);
-            assert!(public_body(&old).is_err());
-            let mut oldsk = secret.to_vec();
-            oldsk[..14].copy_from_slice(tag);
-            assert!(secret_body(&oldsk).is_err());
         }
         assert_eq!(MATRIX_DOMAIN.len() + 8 + 32 + 8 + 1, 65);
         assert_eq!(crate::dither_frame::PROFILE, PROFILE);
-        assert_eq!(16 + 8 + PROFILE.len() + 8 + 1280 + 8 + 32, 1366);
+        assert_eq!(8 + PROFILE.len() + 8 + 1280 + 16, 1326);
     }
     #[test]
     fn direct_ntt_sampled_spectra_inverse_and_schoolbook() {
@@ -250,9 +224,7 @@ mod independent_relation_tests {
         let digits: Vec<i32> = b.iter().flat_map(|p| p.0.iter().copied()).collect();
         let mut body = vec![0u8; 32];
         body.extend_from_slice(&crate::encode::encode_b(&digits));
-        body.extend_from_slice(&[0u8; 32]);
-        assert_eq!(body.as_slice(), &independent_vectors::BODY);
-        // The zero dither seed of this fixture is not asserted to expand successfully.
+        assert_eq!(body.as_slice(), &independent_vectors::BODY[..PK_BYTES]);
         assert_eq!(public_body(&tag_public(&body)).unwrap(), body);
     }
 }
@@ -476,7 +448,7 @@ mod spectral_b_vector_tests {
     }
 }
 
-pub(crate) const PROFILE: &[u8; 14] = b"PZWB3-R3-N0001";
+pub(crate) const PROFILE: &[u8; 14] = b"PRETZEL-33-CP1";
 
 #[cfg(test)]
 mod public_decode_tests {

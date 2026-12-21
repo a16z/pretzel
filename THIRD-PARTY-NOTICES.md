@@ -37,16 +37,16 @@ erasure of working registers. The 24-round body is unchanged.
 
 Files:
 
-- `crates/pretzel-4-4/core/src/keccak2_arm.rs`
-- `crates/pretzel-4-4/core/src/ct_absorb_pair.S`
-- `crates/pretzel-4-4/core/src/ct_sponge_permute.S`
-- `crates/pretzel-4-4/core/src/ct_stream_schedule.S`
-- `crates/pretzel-4-4/core/src/ct_transcript_permute.S`
-- `crates/pretzel-4-4/core/src/public_sponge_blocks.S`
+- `crates/pretzel-4-3/core/src/keccak2_arm.rs`
+- `crates/pretzel-4-3/core/src/ct_absorb_pair.S`
+- `crates/pretzel-4-3/core/src/ct_sponge_permute.S`
+- `crates/pretzel-4-3/core/src/ct_stream_schedule.S`
+- `crates/pretzel-4-3/core/src/ct_transcript_permute.S`
+- `crates/pretzel-4-3/core/src/public_sponge_blocks.S`
 - `crates/pretzel-3-3/src/keccak2_arm.rs`
 - `crates/pretzel-3-3/src/public_pair_flat_arm.rs`
-- `crates/pretzel-5-5/src/sign_prefix_shake.rs`
-- `crates/pretzel-5-5/src/keccak2_arm.rs`
+- `crates/pretzel-5-4/src/sign_prefix_shake.rs`
+- `crates/pretzel-5-4/src/keccak2_arm.rs`
 
 ## ML-DSA prepared-key benchmark adapters for AWS-LC
 

@@ -9,11 +9,11 @@ use sha3::{Shake256, Shake256Reader};
 // there is nothing for them to require. They are compiled for optimized builds only: the extents
 // are chosen for the frames of optimized images.
 #[cfg(all(feature = "stack-wipe", not(debug_assertions)))]
-#[path = "../../pretzel-4-4/tests/sign_stack.rs"]
+#[path = "../../pretzel-4-3/tests/sign_stack.rs"]
 mod sign_stack;
 
 #[cfg(all(feature = "stack-wipe", not(debug_assertions)))]
-#[path = "../../pretzel-4-4/tests/import_stack.rs"]
+#[path = "../../pretzel-4-3/tests/import_stack.rs"]
 mod import_stack;
 
 /// Public test entropy only: a SHAKE256 stream of a fixed label and seed.
@@ -36,8 +36,8 @@ impl EntropySource for Tape {
 #[test]
 fn root_interface_generates_signs_verifies_and_rejects() {
     assert_eq!(SIGNATURE_BYTES, 1135);
-    assert_eq!(PUBLIC_KEY_BYTES, 1326);
-    assert_eq!(SECRET_KEY_BYTES, 526);
+    assert_eq!(PUBLIC_KEY_BYTES, 1280);
+    assert_eq!(SECRET_KEY_BYTES, 480);
     let ctx = Ctx::new();
     let pair = keygen_with_entropy(&ctx, &mut Tape::new(0)).expect("fixed-seed key generation");
     let again = keygen_with_entropy(&ctx, &mut Tape::new(0)).expect("fixed-seed key generation");
@@ -96,7 +96,7 @@ fn root_interface_generates_signs_verifies_and_rejects() {
 }
 
 /// With the feature `stack-wipe`, prepared-key signing zeroes the stack below its entry; see
-/// `sign_stack.rs` in `crates/pretzel-4-4/tests` for what is required and what is not shown. A
+/// `sign_stack.rs` in `crates/pretzel-4-3/tests` for what is required and what is not shown. A
 /// rejected attempt is not frequent enough at this parameter set to require one.
 #[cfg(all(feature = "stack-wipe", not(debug_assertions)))]
 #[test]
@@ -106,7 +106,7 @@ fn prepared_signing_erases_the_stack_below_its_entry() {
 
 /// With the feature `stack-wipe`, the import of a stored secret key zeroes 393216 bytes of stack
 /// below `PreparedSk::new`, when it accepts the key and when it rejects it; see `import_stack.rs`
-/// in `crates/pretzel-4-4/tests` for what is required and what is not shown.
+/// in `crates/pretzel-4-3/tests` for what is required and what is not shown.
 #[cfg(all(feature = "stack-wipe", not(debug_assertions)))]
 #[test]
 fn key_import_erases_the_stack_below_its_entry() {

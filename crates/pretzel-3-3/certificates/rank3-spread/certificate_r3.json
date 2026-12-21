@@ -1,10 +1,10 @@
 {
   "G_check_projection_updates": 6796541952,
   "acceptance_source_sha256": {
-    "dither_frame.rs": "3edab9eea037bc515743da67316be4bf1e685b2b9137b71a7ff6457c58f8c748",
-    "dither_setup.rs": "f8c229d313c6ddc1167f72377d1a27b4231d704a4d514b3fcde6f9241151465e",
-    "keygen_dither_check.rs": "c9301095e7cabe1d154af707275c5f7d45fa4621bbc9c31490b0793a7b358e0a",
-    "public_common_prefix.rs": "3822f707d9dda102fecc8b205a3d0f020e9067a9bf3e802fad4d9737aa0f8721"
+    "dither_frame.rs": "cf872e6d4c6f030412e7a5d42ab33f52c2814bec98b3b0e70149e4853f3ff898",
+    "dither_setup.rs": "11099589f04197fae48a285ad12c0f3ff36d54443428b08797a9c7f741706aeb",
+    "keygen_dither_check.rs": "0f2be8d733a6874089c5b69582cbb126fa9484aa1652757e0112a805256e7f28",
+    "public_common_prefix.rs": "b3f48359562f87de38406cffb54053d1552fdb6a14ab688dc43ce319dd7794b3"
   },
   "any_production_core_checked": false,
   "arithmetic": "exact rational; 512-bit positive outward intervals; 192-bit signed Fourier intervals",
@@ -1068,7 +1068,7 @@
     "EXPANSION_CANDIDATES": 1536,
     "LQ": 34,
     "M": 3,
-    "MAX_CANDIDATES": 2048,
+    "MAX_CANDIDATES": 1,
     "N": 256,
     "PROPOSAL_W0": 9216,
     "Q": 7681,
@@ -1100,7 +1100,7 @@
     "W_RES": "c628cf9bfd29746acca6df03050ddc9f7a60bcadc14cea80f2fc177dea2575b4",
     "challenge": "96f25fc2715696d0a70ae8dd71ffe96e08c5329d5a39fdc295603bef5a71f011",
     "fixed_configuration": "759e668382ef339727fc8d80d9ea1dcbaaf47e49658d02b126a82aa5b290d238",
-    "parameters_and_cap_bindings": "d71c0e09ad81f4b78af3f921b187eba27bc33e0ffe04d0339576220af852b335",
+    "parameters_and_cap_bindings": "3d211e1781828eb765ac5f0d44cf4d68f0cecd9f9c211f3e99fb9edb80b4b8f2",
     "reference_CDFs": "22423fea2b404a135ff2b65c71f38cbf6805b0128ad0c59cf5f6a8cc624532c8"
   },
   "product_allocation": [
@@ -1169,7 +1169,7 @@
       47
     ]
   ],
-  "program_sha256": "d97b19f0e107e7ba5f0f41f7dc2a6098d7977f6d232becc66a03823f8070a6c8",
+  "program_sha256": "057d22e2b4b5e3d40be6f8b47c6c8095af2720e485e50a0a15f04dd062bdb1a1",
   "residual_encoding_universal_tail": {
     "decimal_upper": "0.000008127496465268609335609958662032318254846160330950813768220780996641491529322054031337",
     "denominator": "26187124863169134960105517574620793217733136368344518315866330944769070371237396439066160738607233257207093473020480568073738052367083144426628220715008",

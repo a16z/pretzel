@@ -17,13 +17,13 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / 'conformance'
-COUNTED = ROOT.parent / 'pretzel-4-4/scripts/run_counted_tests.py'
-GOLD_SHA = '07790f64f8891a4e4b02f93e9adfe0f84d538fe45ffbe83bff25cb3980f11ba8'
-GOLD_LEN = 165893
+COUNTED = ROOT.parent / 'pretzel-4-3/scripts/run_counted_tests.py'
+GOLD_SHA = '795a56eab3f9fcb49046c29aee092b87fdcbda85d774b3c5e7c0bf76ec099d38'
+GOLD_LEN = 165525
 GOLD_HEADER = b'PRETZEL33 known-answer transcript v1\n'
 
 
-EXPECTED_COUNTS = (284, 0, 0)  # passing, ignored, excluded
+EXPECTED_COUNTS = (278, 0, 0)  # passing, ignored, excluded
 
 
 def policy():
@@ -107,7 +107,7 @@ def validate_keys(data):
     if len(lines) != 49:
         raise ValueError('expected 16 public/secret/entropy records')
     for seed in range(16):
-        for offset, kind, size in [(0, 'pk', 1326), (1, 'sk', 526)]:
+        for offset, kind, size in [(0, 'pk', 1280), (1, 'sk', 480)]:
             if not re.fullmatch(fr'{kind} {seed} [0-9a-f]{{{size * 2}}}',
                                 lines[1 + 3 * seed + offset]):
                 raise ValueError('malformed serialized key record')
@@ -227,8 +227,8 @@ class PortableTests(unittest.TestCase):
     def test_key_record_shape_rejects_truncation(self):
         text = 'PRETZEL33-IMPORT-PUBLIC-KEY-BYTES-v1 seeds=0..16\n'
         for seed in range(16):
-            text += f'pk {seed} ' + '00' * 1326 + '\n'
-            text += f'sk {seed} ' + '00' * 526 + '\n'
+            text += f'pk {seed} ' + '00' * 1280 + '\n'
+            text += f'sk {seed} ' + '00' * 480 + '\n'
             text += f'entropy {seed} [32] ' + '00' * 64 + '\n'
         validate_keys(text.encode())
         with self.assertRaises(ValueError):
@@ -237,8 +237,8 @@ class PortableTests(unittest.TestCase):
     def test_key_self_consistency_rejects_different_bytes(self):
         text = 'PRETZEL33-IMPORT-PUBLIC-KEY-BYTES-v1 seeds=0..16\n'
         for seed in range(16):
-            text += f'pk {seed} ' + '00' * 1326 + '\n'
-            text += f'sk {seed} ' + '00' * 526 + '\n'
+            text += f'pk {seed} ' + '00' * 1280 + '\n'
+            text += f'sk {seed} ' + '00' * 480 + '\n'
             text += f'entropy {seed} [32, 32, 32] ' + '00' * 64 + '\n'
         data = text.encode()
         # All-zero keys do not have the recorded digests.
@@ -268,8 +268,8 @@ class PortableTests(unittest.TestCase):
                 r'(entropy \d+) \[([\d, ]+)\] ([0-9a-f]{128})', record['entropy']).groups()
             self.assertEqual(head, f'entropy {seed}')
             sizes = [int(size) for size in sizes.split(', ')]
-            # Every request is 32 bytes and the last one is the candidate dither seed.
-            self.assertGreaterEqual(len(sizes), 4)
+            # Every request is 32 bytes: seed_a, prf, and one or more CBD candidates.
+            self.assertGreaterEqual(len(sizes), 3)
             self.assertEqual(set(sizes), {32})
             tape = hashlib.shake_256(KEY_TAPE_DOMAIN + seed.to_bytes(8, 'little')).digest(sum(sizes) + 64)
             self.assertEqual(continuation, tape[sum(sizes):].hex())
@@ -292,11 +292,10 @@ class PortableTests(unittest.TestCase):
             for seed in range(16)
         }
         for seed, key in keys:
-            # tag_public prepends the profile; seed_a is the first body field.
+            # Raw public-key serialization: seed_a is the first 32 bytes (no inline profile tag).
             public = bytes.fromhex(key.decode('ascii'))
-            profile = b'PZWB3-R3-N0001'
-            self.assertEqual(public[:len(profile)], profile)
-            prefix = public[len(profile):len(profile) + 32]
+            self.assertEqual(len(public), 1280)
+            prefix = public[:32]
             expected = hashlib.shake_256(
                 b'PRETZEL33-SPEED-PUBLIC-AUDIT-v1' + (8).to_bytes(8, 'little')
                 + int(seed).to_bytes(8, 'little')).digest(32)

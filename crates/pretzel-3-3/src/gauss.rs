@@ -1313,7 +1313,7 @@ mod recycled_prefix_tests {
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_ct_recycle_prefix\n.p2align 2\n_pretzel33_ct_recycle_prefix:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_recycle_prefix.S")
+        include_str!("../../pretzel-4-3/core/src/ct_recycle_prefix.S")
     ),
     options(raw)
 );

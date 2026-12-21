@@ -224,10 +224,7 @@ fn public_head_packed(head: &crate::signature_codec::DecodedHead<'_>) -> u64 {
 #[test]
 fn public_wire_sizes() {
     assert_eq!(crate::signature_codec::SIGNATURE_BYTES, 1135);
-    assert_eq!(
-        crate::params::PK_BYTES + crate::direct_ntt_profile::PROFILE.len(),
-        1326
-    );
+    assert_eq!(crate::params::PUBLIC_KEY_WIRE_BYTES, 1280);
 }
 
 #[cfg(test)]

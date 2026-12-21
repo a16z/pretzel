@@ -1,7 +1,7 @@
 //! Optional fixed-profile representation. Tagged endpoints stay strict.
 //! This type is not an algorithm discriminator for an untyped protocol.
 use super::{Error, PreparedPk};
-pub const PUBLIC_KEY_BYTES: usize = 1312;
+pub const PUBLIC_KEY_BYTES: usize = 1280;
 const _: () = assert!(
     crate::params::M == 3 && crate::params::ELL == 3 && crate::params::PK_BYTES == PUBLIC_KEY_BYTES
 );
@@ -49,7 +49,7 @@ mod tests {
     }
     #[test]
     fn exact_lengths_tags_and_canonical_coefficients() {
-        for n in [0, 14, 1280, 1311, 1313, 1326] {
+        for n in [0, 14, 1279, 1281, 1312, 1326] {
             assert!(matches!(
                 TypedPublicKey::from_bytes(&vec![0; n]),
                 Err(Error::KeyFormat)
@@ -59,12 +59,7 @@ mod tests {
         let body = crate::direct_ntt_profile::public_body(&kp.pk).unwrap();
         let typed = TypedPublicKey::from_bytes(body).unwrap();
         assert_eq!(typed.to_tagged_bytes(), kp.pk);
-        assert!(PreparedPk::new(body).is_err()); // The tagged API stays strict.
-        for i in 0..14 {
-            let mut bad = kp.pk.clone();
-            bad[i] ^= 1;
-            assert!(TypedPublicKey::from_tagged_bytes(&bad).is_err());
-        }
+        assert!(PreparedPk::new(body).is_ok());
         for coefficient in 0..crate::params::M * crate::params::N {
             for value in [crate::params::Q as u16, 8191] {
                 let mut bad = body.to_vec();

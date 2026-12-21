@@ -420,60 +420,60 @@ unsafe extern "C" {
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_rq_decode\n.p2align 2\n_pretzel33_rq_decode:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_rq_decode.S")
+        include_str!("../../pretzel-4-3/core/src/ct_rq_decode.S")
     ),
     options(raw)
 );
 core::arch::global_asm!(
     ".set PRETZEL_NATIVE_SET, 33",
-    include_str!("../../pretzel-4-4/core/src/ct_rq_helpers_mac.S"),
+    include_str!("../../pretzel-4-3/core/src/ct_rq_helpers_mac.S"),
     options(raw)
 );
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_rq_coarse_lead\n.p2align 2\n_pretzel33_rq_coarse_lead:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_rq_coarse_lead.S")
+        include_str!("../../pretzel-4-3/core/src/ct_rq_coarse_lead.S")
     ),
     options(raw)
 );
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_rq_coarse_sec\n.p2align 2\n_pretzel33_rq_coarse_sec:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_rq_coarse_sec.S")
+        include_str!("../../pretzel-4-3/core/src/ct_rq_coarse_sec.S")
     ),
     options(raw)
 );
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_rq_coarse_err\n.p2align 2\n_pretzel33_rq_coarse_err:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_rq_coarse_err.S")
+        include_str!("../../pretzel-4-3/core/src/ct_rq_coarse_err.S")
     ),
     options(raw)
 );
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_rq_residual_lead\n.p2align 2\n_pretzel33_rq_residual_lead:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_rq_residual_lead.S")
+        include_str!("../../pretzel-4-3/core/src/ct_rq_residual_lead.S")
     ),
     options(raw)
 );
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_rq_residual_sec\n.p2align 2\n_pretzel33_rq_residual_sec:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_rq_residual_sec.S")
+        include_str!("../../pretzel-4-3/core/src/ct_rq_residual_sec.S")
     ),
     options(raw)
 );
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_rq_residual_err\n.p2align 2\n_pretzel33_rq_residual_err:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_rq_residual_err.S")
+        include_str!("../../pretzel-4-3/core/src/ct_rq_residual_err.S")
     ),
     options(raw)
 );
 
 #[cfg(test)]
-include!("../../pretzel-4-4/core/src/ct_rarequeue_tests.rs");
+include!("../../pretzel-4-3/core/src/ct_rarequeue_tests.rs");
 
 // The assembly wrapper calls the Rust body and, after the body returns, zeroes
 // 2048 bytes of stack below its own frame. Measured in one release image of a
@@ -546,7 +546,7 @@ unsafe extern "C" {
 }
 core::arch::global_asm!(
     ".set PRETZEL_NATIVE_SET, 33",
-    include_str!("../../pretzel-4-4/core/src/ct_rq_wrapper_mac.S"),
+    include_str!("../../pretzel-4-3/core/src/ct_rq_wrapper_mac.S"),
     options(raw)
 );
 

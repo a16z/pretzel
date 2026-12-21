@@ -158,7 +158,7 @@ unsafe fn erase_words(ptr: *mut u64, count: usize) {
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_ct_erase_words\n.p2align 2\n_pretzel33_ct_erase_words:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_erase_words.S")
+        include_str!("../../pretzel-4-3/core/src/ct_erase_words.S")
     ),
     options(raw)
 );
@@ -225,7 +225,7 @@ fn observe_stack_scrub() {
 
 // The scrub of the rank-four backend, compiled here with this crate's word eraser.
 #[cfg(feature = "stack-wipe")]
-include!("../../pretzel-4-4/core/src/stack_scrub.rs");
+include!("../../pretzel-4-3/core/src/stack_scrub.rs");
 
 #[cfg(test)]
 mod tests {

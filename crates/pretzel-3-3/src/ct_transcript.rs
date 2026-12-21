@@ -247,9 +247,9 @@ fn permute_private(pair: &mut [u64; 50]) {
 }
 
 core::arch::global_asm!(concat!(
-    ".text\n.globl _pretzel33_ct_transcript_xor\n.p2align 2\n_pretzel33_ct_transcript_xor:\n",include_str!("../../pretzel-4-4/core/src/ct_transcript_xor.S"),
-    ".globl _pretzel33_ct_transcript_extract\n.p2align 2\n_pretzel33_ct_transcript_extract:\n",include_str!("../../pretzel-4-4/core/src/ct_transcript_extract.S"),
-    ".arch armv8.4-a+sha3\n.globl _pretzel33_ct_transcript_permute\n.p2align 2\n_pretzel33_ct_transcript_permute:\n",include_str!("../../pretzel-4-4/core/src/ct_transcript_permute.S")),options(raw));
+    ".text\n.globl _pretzel33_ct_transcript_xor\n.p2align 2\n_pretzel33_ct_transcript_xor:\n",include_str!("../../pretzel-4-3/core/src/ct_transcript_xor.S"),
+    ".globl _pretzel33_ct_transcript_extract\n.p2align 2\n_pretzel33_ct_transcript_extract:\n",include_str!("../../pretzel-4-3/core/src/ct_transcript_extract.S"),
+    ".arch armv8.4-a+sha3\n.globl _pretzel33_ct_transcript_permute\n.p2align 2\n_pretzel33_ct_transcript_permute:\n",include_str!("../../pretzel-4-3/core/src/ct_transcript_permute.S")),options(raw));
 // SAFETY: contract of the three assembly routines defined just above (rank-four files under this
 // crate's symbol names). `pair` is 50 words, two Keccak states interleaved word by word.
 // `pretzel33_ct_transcript_xor` reads `count` bytes at `input` and reads and writes whole 16-byte

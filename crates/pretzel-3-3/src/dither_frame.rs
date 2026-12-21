@@ -2,86 +2,32 @@
 //! Core parsing validates canonical coefficients separately; no seed is certified here.
 
 pub const CORE_PUBLIC_KEY_BYTES: usize = crate::params::CORE_PK_BYTES;
-pub const SEED_BYTES: usize = 32;
-pub const AUGMENTED_PUBLIC_KEY_BYTES: usize = CORE_PUBLIC_KEY_BYTES + SEED_BYTES;
+pub const AUGMENTED_PUBLIC_KEY_BYTES: usize = CORE_PUBLIC_KEY_BYTES;
 pub const PROFILE: &[u8; 14] = crate::direct_ntt_profile::PROFILE;
 #[cfg(test)]
 pub const DOMAIN: &[u8] = b"LILT-DITH-KEY-v1";
-pub const MAX_CANDIDATES: usize = 2048;
 pub const EXPANSION_CANDIDATES: usize = 1536;
 pub const DITHER_COEFFICIENTS: usize = 768;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FrameError {
     KeyLength,
-    CandidateIndex,
     DitherExhausted,
 }
 
-pub fn split_public_key(bytes: &[u8]) -> Result<(&[u8], &[u8; SEED_BYTES]), FrameError> {
-    if bytes.len() != AUGMENTED_PUBLIC_KEY_BYTES {
-        return Err(FrameError::KeyLength);
-    }
-    let (core, tail) = bytes.split_at(CORE_PUBLIC_KEY_BYTES);
-    let seed = tail.try_into().map_err(|_| FrameError::KeyLength)?;
-    Ok((core, seed))
-}
-
-pub fn encode_public_key(
-    core: &[u8],
-    seed: &[u8; SEED_BYTES],
-) -> Result<[u8; AUGMENTED_PUBLIC_KEY_BYTES], FrameError> {
-    if core.len() != CORE_PUBLIC_KEY_BYTES {
-        return Err(FrameError::KeyLength);
-    }
-    let mut out = [0u8; AUGMENTED_PUBLIC_KEY_BYTES];
-    out[..CORE_PUBLIC_KEY_BYTES].copy_from_slice(core);
-    out[CORE_PUBLIC_KEY_BYTES..].copy_from_slice(seed);
-    Ok(out)
-}
-
-/// Candidate `index` is the starting seed plus `index` modulo 2^256, read as a
-/// little-endian integer: predetermined distinct inputs in a fixed public order.
-pub fn candidate_seed(
-    start: &[u8; SEED_BYTES],
-    index: usize,
-) -> Result<[u8; SEED_BYTES], FrameError> {
-    if index >= MAX_CANDIDATES {
-        return Err(FrameError::CandidateIndex);
-    }
-    let mut out = *start;
-    let mut carry = index as u16;
-    for byte in &mut out {
-        let sum = u16::from(*byte) + carry;
-        *byte = sum as u8;
-        carry = sum >> 8;
-    }
-    Ok(out)
-}
-
-/// Public setup/preparation only. Fixed prefix exhaustion rejects the key seed.
+/// Public setup/preparation only. Fixed prefix exhaustion rejects the key.
 /// Each candidate uses low 13 bits of an independent little-endian u16.
-/// No signing salt or augmented-key recursion enters this framing.
 #[cfg(test)]
-pub fn expand(
-    core: &[u8],
-    seed: &[u8; SEED_BYTES],
-) -> Result<[i32; DITHER_COEFFICIENTS], FrameError> {
+pub fn expand(core: &[u8]) -> Result<[i32; DITHER_COEFFICIENTS], FrameError> {
     if core.len() != CORE_PUBLIC_KEY_BYTES {
         return Err(FrameError::KeyLength);
     }
-    expand_bounded(PROFILE.as_slice(), core, seed)
+    expand_bounded(PROFILE.as_slice(), core)
 }
 
 // `expansion_bytes` is compiled for tests only, as a differential reference.
 #[cfg(test)]
-// Public preparation only. Both backends produce the complete original prefix;
-// no early stopping or change to the finite candidate/exhaustion law.
-fn expansion_bytes(
-    profile: &[u8],
-    core: &[u8],
-    seed: &[u8; SEED_BYTES],
-) -> [u8; 2 * EXPANSION_CANDIDATES] {
+fn expansion_bytes(profile: &[u8], core: &[u8]) -> [u8; 2 * EXPANSION_CANDIDATES] {
     if profile == PROFILE.as_slice() {
         use sha3::{
             digest::{ExtendableOutput, Update, XofReader},
@@ -93,8 +39,6 @@ fn expansion_bytes(
             h.update(part);
         }
         h.update(DOMAIN);
-        h.update(&32u64.to_le_bytes());
-        h.update(seed);
         let mut out = [0; 2 * EXPANSION_CANDIDATES];
         h.finalize_xof().read(&mut out);
         return out;
@@ -104,8 +48,6 @@ fn expansion_bytes(
         sponge.absorb(DOMAIN);
         sponge.part(profile);
         sponge.part(core);
-        sponge.part(seed.as_slice());
-        // No suffix parts: &[] adds no framed empty part to this transcript.
         sponge.hash::<{ 2 * EXPANSION_CANDIDATES }>(&[])
     }
 }
@@ -134,24 +76,6 @@ fn decode_prefix(
 mod tests {
     use super::*;
     #[test]
-    fn frame_roundtrip_length_and_seed_wrap() {
-        let core = [3u8; CORE_PUBLIC_KEY_BYTES];
-        let seed = [255u8; SEED_BYTES];
-        let wire = encode_public_key(&core, &seed).unwrap();
-        let (decoded, selected) = split_public_key(&wire).unwrap();
-        assert_eq!(decoded, &core);
-        assert_eq!(selected, &seed);
-        assert_eq!(candidate_seed(&seed, 1).unwrap(), [0u8; SEED_BYTES]);
-        assert_eq!(
-            candidate_seed(&seed, MAX_CANDIDATES),
-            Err(FrameError::CandidateIndex)
-        );
-        assert_eq!(
-            split_public_key(&wire[..wire.len() - 1]),
-            Err(FrameError::KeyLength)
-        );
-    }
-    #[test]
     fn prefix_accept_reject_and_no_word_overlap() {
         let zeros = [0u8; 2 * EXPANSION_CANDIDATES];
         assert_eq!(decode_prefix(&zeros).unwrap(), [0; DITHER_COEFFICIENTS]);
@@ -176,14 +100,10 @@ mod static_backend_tests {
     };
 
     // Independent standard SHAKE construction, not expansion_bytes as its oracle.
-    fn reference(
-        profile: &[u8],
-        core: &[u8],
-        seed: &[u8; SEED_BYTES],
-    ) -> [u8; 2 * EXPANSION_CANDIDATES] {
+    fn reference(profile: &[u8], core: &[u8]) -> [u8; 2 * EXPANSION_CANDIDATES] {
         let mut state = Shake256::default();
         state.update(DOMAIN);
-        for part in [profile, core, seed.as_slice()] {
+        for part in [profile, core] {
             state.update(&(part.len() as u64).to_le_bytes());
             state.update(part);
         }
@@ -195,7 +115,7 @@ mod static_backend_tests {
     #[test]
     fn complete_static_prefix_matches_independent_shake_both_profiles() {
         for (profile, length) in [
-            (b"pretzel-pkd-v1".as_slice(), 1685usize),
+            (b"pretzel-pkd-v1".as_slice(), 1280usize),
             (b"pretzel-pk13v1".as_slice(), 1696usize),
         ] {
             for case in 0..16u8 {
@@ -206,13 +126,8 @@ mod static_backend_tests {
                         _ => (i as u8).wrapping_mul(37).wrapping_add(case),
                     })
                     .collect();
-                let seed = core::array::from_fn(|i| match case {
-                    0 => 0,
-                    1 => 255,
-                    _ => (i as u8).wrapping_mul(73).wrapping_add(case),
-                });
-                let actual = expansion_bytes(profile, &core, &seed);
-                let expected = reference(profile, &core, &seed);
+                let actual = expansion_bytes(profile, &core);
+                let expected = reference(profile, &core);
                 assert_eq!(actual, expected, "profile={profile:?}, case={case}");
                 assert_eq!(decode_prefix(&actual), decode_prefix(&expected));
             }
@@ -221,9 +136,8 @@ mod static_backend_tests {
 
     #[test]
     fn static_prefix_exact_cutoff_rejection_and_length_errors_preserved() {
-        let seed = [0u8; SEED_BYTES];
         for length in [0, CORE_PUBLIC_KEY_BYTES - 1, CORE_PUBLIC_KEY_BYTES + 1] {
-            assert_eq!(expand(&vec![0; length], &seed), Err(FrameError::KeyLength));
+            assert_eq!(expand(&vec![0; length]), Err(FrameError::KeyLength));
         }
         let mut bytes = [255u8; 2 * EXPANSION_CANDIDATES];
         // Exactly 767 accepts: exhaustion despite unconsumed rejected suffix.
@@ -296,14 +210,10 @@ fn decode_rate_buffered(
     })
 }
 #[cfg(test)]
-fn expand_bounded(
-    profile: &[u8],
-    core: &[u8],
-    seed: &[u8; SEED_BYTES],
-) -> Result<[i32; DITHER_COEFFICIENTS], FrameError> {
+fn expand_bounded(profile: &[u8], core: &[u8]) -> Result<[i32; DITHER_COEFFICIENTS], FrameError> {
     if profile == PROFILE.as_slice() {
         let mut out = [0; DITHER_COEFFICIENTS];
-        crate::shake2::common_prefix::dither(core, seed, &mut out)?;
+        crate::shake2::common_prefix::dither(core, &mut out)?;
         return Ok(out);
     }
 
@@ -312,7 +222,6 @@ fn expand_bounded(
         sponge.absorb(DOMAIN);
         sponge.part(profile);
         sponge.part(core);
-        sponge.part(seed);
         let mut reader = sponge.into_public_reader();
         decode_rate_buffered(|block| reader.fill_public(block))
     }
@@ -381,12 +290,12 @@ mod bounded_backend_tests {
 pub(crate) fn expand_with_prefixes(
     pk: &[u8],
 ) -> Result<([i32; DITHER_COEFFICIENTS], [crate::shake2::FastSponge; 2]), FrameError> {
-    let (_core, _seed) = split_public_key(pk)?;
-    {
-        let mut flat = [0; DITHER_COEFFICIENTS];
-        let owners = crate::shake2::common_prefix::without_matrix(pk, &mut flat)?;
-        Ok((flat, owners))
+    if pk.len() != AUGMENTED_PUBLIC_KEY_BYTES {
+        return Err(FrameError::KeyLength);
     }
+    let mut flat = [0; DITHER_COEFFICIENTS];
+    let owners = crate::shake2::common_prefix::without_matrix(pk, &mut flat)?;
+    Ok((flat, owners))
 }
 
 #[cfg(test)]
@@ -398,15 +307,13 @@ mod scheduled_preparation_tests {
             let core: Vec<u8> = (0..CORE_PUBLIC_KEY_BYTES)
                 .map(|i| (i * 73 + case * 19) as u8)
                 .collect();
-            let seed = [case as u8; 32];
-            let wire = encode_public_key(&core, &seed).unwrap();
-            let (actual, owners) = expand_with_prefixes(&wire).unwrap();
-            assert_eq!(Ok(actual), expand(&core, &seed));
+            let (actual, owners) = expand_with_prefixes(&core).unwrap();
+            assert_eq!(Ok(actual), expand(&core));
             assert_eq!(
                 Ok(actual),
-                decode_prefix(&expansion_bytes(PROFILE.as_slice(), &core, &seed))
+                decode_prefix(&expansion_bytes(PROFILE.as_slice(), &core))
             );
-            let old = crate::shake2::common_prefix::prefixes(&wire);
+            let old = crate::shake2::common_prefix::prefixes(&core);
             for lane in 0..2 {
                 assert_eq!(
                     owners[lane].hash::<321>(&[b"context", b"message"]),
