@@ -15,7 +15,7 @@ The code in this repository is licensed separately; see the
 [repository README](../README.md#license).
 
 SHA-256 of the file:
-`ea4269d0b5ddfafff4e094fea038596dc1123df32b44ffa7f320ebb08b6626a1`.
+`ed11c71c37f6deb385487b8d2f7207caba6adad5982e03ac224741d9e5c099f1`.
 
 ## How the code refers to it
 

@@ -134,7 +134,7 @@ def run(debugger):
         for bp in scrub_bps:bp.SetEnabled(False)
         erase_bp=breakpoint(erasers[0]['address']); erase_bp.SetEnabled(False)
         # Observe every real call, including entropy before public-output injection.
-        system_names={'getentropy','__error','bzero','memcpy','malloc','free','realloc','posix_memalign',
+        system_names={'getentropy','__error','bzero','memcpy','malloc','free','realloc',
                       'dispatch_semaphore_signal','dispatch_semaphore_wait','dispatch_semaphore_create',
                       'dispatch_release','_tlv_atexit'}
         system_stubs={}

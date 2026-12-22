@@ -141,7 +141,7 @@ PANIC_CUTS = (
 NORETURN_TERMINATION = {'abort','std::process::abort','std::sys::pal::unix::abort_internal'}
 
 SYSTEM_ALLOWANCES = {name:4096 for name in (
-    'getentropy','__error','bzero','memcpy','malloc','free','posix_memalign','realloc',
+    'getentropy','__error','bzero','memcpy','malloc','free','realloc',
     'dispatch_semaphore_signal','dispatch_semaphore_wait','dispatch_semaphore_create',
     'dispatch_release','_tlv_atexit','tlv_get_addr')}
 
