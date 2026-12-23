@@ -4,7 +4,7 @@
 this repository:
 
 **Pretzel: Compact Lattice Signatures from Module-LWE and Module-SIS**,
-by Alberto Centelles Hidalgo, Justin Thaler and Markos Georghiades (74 pages).
+by Alberto Centelles Hidalgo, Justin Thaler and Markos Georghiades (73 pages).
 
 The paper is licensed under the
 [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/);
@@ -15,7 +15,7 @@ The code in this repository is licensed separately; see the
 [repository README](../README.md#license).
 
 SHA-256 of the file:
-`ab1a62756b3c0dace11e3a85ad24895f7546f6661ffd31a03efed77a3c460a41`.
+`4836da78f6b9be18f7fefd49c9115f3c0c419aa2f693c75b8219c341e28a294a`.
 
 ## How the code refers to it
 
