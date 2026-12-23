@@ -15,7 +15,7 @@ The code in this repository is licensed separately; see the
 [repository README](../README.md#license).
 
 SHA-256 of the file:
-`7288108f68bb60d543fca3635de71f5e1616c0630d0e654ca00a12cff10fb12a`.
+`962e395f2ca446d0db8ea0400be2be86c7af298ec10a83870a39ee0a69064391`.
 
 ## How the code refers to it
 
@@ -33,7 +33,7 @@ for Pretzel-(3,3), 1287 and 1280 for Pretzel-(4,3), 1804 and 1696 for
 Pretzel-(5,4)) are the constants `SIGNATURE_BYTES` and `PUBLIC_KEY_BYTES` of
 the three crates.
 
-The timing figures are in Section 7 and in Appendices H.2 and I.4.
+The timing figures are in Section 7 and in Appendices H.2, I.4, and J.
 [bench/mldsa-comparison](../bench/mldsa-comparison) measures the same
 operation rows against ML-DSA, on a hosted runner when its workflow is
 started by hand.
