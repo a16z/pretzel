@@ -1,4 +1,4 @@
-# Secret data in key generation, Pretzel-(5,5)
+# Secret data in key generation, Pretzel-(5,4)
 
 This note states what the source guarantees about the secret coefficients
 between sampling and the returned secret key, and what the CI job
@@ -14,8 +14,8 @@ emitted machine code.
 | Raw secret XOF words | `raw: KeygenSecretWords<{(ELL + M) * 8}>` in `scheme.rs`; erased through `ct_erase::erase_struct_words` when it leaves scope, on return, error and unwinding. |
 | Secret and error spectra | `s0_ntt: Zeroizing<[CompactPoly; ELL]>` and `e_ntt: Zeroizing<[CompactPoly; M]>` in `scheme.rs`; erased when they leave scope, on return, error and unwinding. |
 | Public vector $b = A_0 s_0 + e$ | computed directly in the NTT domain by `neon::dot_compact_plus_e_into` into `b_hat: [[i16; N]; M]`; intermediate products remain in NEON registers and $A_0 s_0$ is never materialized in memory. |
-| Packed coefficients | `packed: Zeroizing<[u8; TRIT_BYTES]>` (640 bytes) in `scheme.rs`. `pack_cbd1_trits_from_words` writes each byte directly from `raw` into this owner. |
-| Serialized secret key | `sk: Zeroizing<Vec<u8>>`, allocated once with `Vec::with_capacity(14 + SK_BYTES)` including the profile tag, so appending never reallocates. |
+| Packed coefficients | `packed: Zeroizing<[u8; TRIT_BYTES]>` (576 bytes) in `scheme.rs`. `pack_cbd1_trits_from_words` writes each byte directly from `raw` into this owner. |
+| Serialized secret key | `sk: Zeroizing<Vec<u8>>`, allocated once with `Vec::with_capacity(SK_BYTES)`, so appending never reallocates. |
 | Returned secret key | wrapped in `GuardedDrop`, whose destructor erases the vector with the timing guard held, also on unwinding. |
 | Seeds and PRF key | `Zeroizing` buffers; the matrix seed is also public-key data. |
 

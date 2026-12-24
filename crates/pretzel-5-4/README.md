@@ -57,23 +57,23 @@ input is the key-seed domain, then the length-prefixed parameter-set
 identifier, then the length-prefixed seed (107 bytes). Pretzel-(3,3) and
 Pretzel-(4,3) hash a 32-byte seed with no identifier (53 bytes), so the three
 crates do not share one key-derivation layout. The test
-`profile_key_and_prefix_known_answers` in `src/public_known_answer_tests.rs`
-pins the first 64 output bytes for one seed.
+`profile_key_and_prefix_consistency` in `src/public_known_answer_tests.rs`
+checks consistency of the parameter-set identifier, dither expansion, public
+prefixes, and key-seed XOF expansion.
 
 After fixing the public core, key generation derives the public dither
 deterministically from the raw public key via bounded-read SHAKE256, reading at
-most 1536 words to obtain 1024
-coefficients, and fails if none of 2048 candidates expands. It never generates
-or tests public rows, and a failed setup never resamples the secret core.
+most 1536 words to obtain 1024 coefficients; exhausted expansion aborts key
+generation. It never generates or tests public rows, and a failed setup never
+resamples the secret core.
 
 The [row certificate](certificates/rank5-dither/README.md) bounds the
 probability that the reference row of the paper fails, and the probability
-that the bounded expansion of one candidate fails.
+that the bounded dither expansion fails.
 
-`tests/vectors/keygen-vectors.bin` records public keys, secret keys and entropy
-requests for 64 public seeds. The fixture holds one more 32-byte entropy request
-per seed than key generation makes; the test in `src/keygen_fixture_tests.rs`
-requires the same keys and the same requests up to that last one.
+The tests in `src/keygen_fixture_tests.rs` check deterministic key-generation
+reproducibility, entropy-request layout, and entropy-failure handling across
+64 public seeds.
 
 ## Build and test
 
@@ -88,7 +88,7 @@ cargo test --locked --release --manifest-path crates/pretzel-5-4/Cargo.toml -- -
 cargo test --locked --release --manifest-path crates/pretzel-5-4/samplers/proposal/Cargo.toml --lib -- --test-threads=1
 ```
 
-The first test command runs the 301 library tests and the 2 tests in `tests/`;
+The first test command runs the 295 library tests and the 2 tests in `tests/`;
 none is ignored. CI also runs the tests of the three sampler crates.
 
 The native code is compiled with `xcrun clang` and archived with `xcrun ar`;
@@ -107,12 +107,13 @@ wc -c first.jsonl
 shasum -a 256 first.jsonl
 ```
 
-Both outputs must have 927340 bytes and SHA-256
-`94d211afde9ce23531d22611e9e4b70cb32915b35b97dd04ed00f91637b497cb`, and both
+Both outputs must have 876542 bytes and SHA-256
+`941a81ba270e07dad1722d6dbe42dbc9880b88c6072be097575b27cf7c274c0a`, and both
 error streams must be empty. The replay uses public test entropy only and
-includes error, unwinding, recovery and verification cases. The
-tests of `src/signature_vector_tests.rs` check the fixed signatures, attempt counts and entropy
-continuations of `src/signature_vectors.bin`.
+includes error, unwinding, recovery and verification cases. The tests of
+`src/signature_vector_tests.rs` check deterministic signing reproducibility,
+verification, scratch erasure, and entropy history across 4 public keys and
+8 cases each.
 
 ## Generated files
 

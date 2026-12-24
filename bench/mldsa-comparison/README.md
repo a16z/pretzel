@@ -145,11 +145,11 @@ Key generation.
 Prepare public key.
 
 - Pretzel: `PreparedPk::new` on the serialized public key, and the release
-  of the result. By reading: one heap allocation for the matrix (6144, 10240
-  and 15360 bytes at Pretzel-(3,3), (4,4) and (5,5)), zeroed once and then
-  filled; one heap allocation for a second array (3072, 4096 and 5120
+  of the result. By reading: one heap allocation for the matrix (6144, 7680
+  and 12288 bytes at Pretzel-(3,3), (4,3) and (5,4)), zeroed once and then
+  filled; one heap allocation for a second array (3072, 3072 and 4096
   bytes), not zeroed, filled; and, at Pretzel-(3,3) and Pretzel-(4,3) only,
-  one heap allocation for a copy of the key body (1312 and 1728 bytes). That
+  one heap allocation for a copy of the key body (1280 and 1280 bytes). That
   is three allocations at Pretzel-(3,3) and Pretzel-(4,3), and two at
   Pretzel-(5,4). The release frees them and does not erase them. It erases
   two hash states of 408 bytes each that the prepared key holds, and at
@@ -216,7 +216,7 @@ erases the prepared matrix; the functions of AWS-LC that fill the matrix
 erase their sampling buffers and hash states on the stack; ML-DSA makes one
 allocation and zeroes all of it
 (21 to 66 thousand bytes), Pretzel makes three allocations (two at
-Pretzel-(5,4)), zeroes one of them (6 to 15 thousand bytes) and erases its
+Pretzel-(5,4)), zeroes one of them (6 to 12 thousand bytes) and erases its
 small hash states. "Verify with preparation": each library's own
 verification from the serialized key; the unmodified function of AWS-LC
 allocates nothing and erases its public matrix on its stack, and Pretzel

@@ -1,4 +1,4 @@
-# Pretzel-(5,5) reference row and dither expansion
+# Pretzel-(5,4) reference row and dither expansion
 
 From the repository root, run
 
@@ -10,37 +10,41 @@ Without `--check`, the command regenerates `certificate_r5.json`. The program
 is pure Python (standard library only) and runs in the
 `reference-certificates` job of the workflow.
 
-The program carries out the numerical steps that the paper states for the
-reference row of Pretzel-(5,5) (Appendix I.1, "Bounded dither selection and
-its scope"). The reference row uses $2816$ independent uniform 32-bit words:
-$256$ for the leading coefficients, $1280$ for the other head coefficients and
-$1280$ for the errors, decoded through the tables EVEN or ODD, SECRET and
-ERROR of `reference_tables.rs`. A word beyond the last endpoint of its table
-is a missing sample and fails; it is never redrawn. For every fixed core,
-dither and prescribed parity, the program bounds the probability of the union
-of six events:
+The program certifies a core-independent worst-context Chernoff bound for the
+reference row of Pretzel-(5,4), together with the deterministic dither-expansion
+bound. This bound holds for every fixed core with no spread condition and is
+strictly stronger than the spread-conditioned Cantelli bound
+($\varepsilon_{54}=0.0578$) in Appendix H.2, Lemma H.2 ("Pretzel-(5,4)
+public-matrix spread and retry bound") of `paper/pretzel.pdf`. The reference
+row uses $2560$
+independent uniform 32-bit words: $256$ for the leading coefficients, $1280$
+for the other head coefficients and $1024$ for the errors, decoded through
+the tables EVEN or ODD, SECRET and ERROR of `reference_tables.rs`. A word
+beyond the last endpoint of its table is a missing sample and fails; it is
+never redrawn. For every fixed core, dither and prescribed parity, the
+program bounds the probability of the union of six events:
 
 | Failure contribution | Computed upper bound |
 |---|---:|
-| Missing samples | $0.000221431255340577$ |
-| Coefficient caps | $0.000067651271820069$ |
-| Capped head norm | $3.393103608912\cdot10^{-9}$ |
-| Capped residual norm | $1.546708057555\cdot10^{-14}$ |
-| Capped secant score | $0.010293822690649243$ |
-| Limits of the 1908-byte encoding | $0.000085589061162208$ |
+| Missing samples | $0.000173211097717286$ |
+| Coefficient caps | $0$ |
+| Capped head norm | $7.32877258511867\cdot10^{-9}$ |
+| Capped residual norm | $1.11425029505779\cdot10^{-9}$ |
+| Capped secant score | $0.00223682949008089$ |
+| Limits of the 1804-byte encoding | $0.000032565644843636$ |
 
-Their sum is below $0.0106684976720912<11/1000$. The program rejects a total
-of $11/1000$ or more, and a total of $0.0106685$ or more. The JSON intervals
-are authoritative; the table repeats the figures of the paper.
+Their sum is below $0.0024426146756647<11/1000$. The program retains the
+regression lock rejecting a total of $11/1000$ or more, or $0.0106685$ or
+more. The JSON intervals in `certificate_r5.json` are authoritative.
 
 The head norm, residual norm and secant score use Chernoff bounds with fixed
 rational bases and outward-rounded 512-bit dyadic intervals. Every residual
 moment is maximized over all $7681$ contexts; the paper gives the conditioning
 argument that justifies multiplying these maxima. The encoding term is an
 exact rational computation: the tail of the sum of two binomial counts of head
-coefficients outside the low range of their fields (at most $40$ exceptions in
+coefficients outside the low range of their fields (at most $22$ exceptions in
 all), plus a binomial tail for the labels with local index at least $4$ (at
-most $16$ exceptions), with the probability of such a label maximized over
+most $7$ exceptions), with the probability of such a label maximized over
 contexts. Missing samples and coefficient caps are exact counts of 32-bit
 words.
 
@@ -52,9 +56,11 @@ each count equals the floor is checked by
 `crates/pretzel-4-3/certificates/check_reference_tables.py`.
 
 For the dither, the program computes
-$d=\Pr[\mathrm{Bin}(1664,511/8192)\ge385]$, the probability that the bounded
-expansion of one candidate fails to obtain $1280$ values from $1664$ words,
-and requires $d<2^{-366}$. The value is below $4.93260021844487\cdot10^{-111}$.
+$d=\Pr[\mathrm{Bin}(1536,511/8192)\ge513]$, the probability that the bounded
+expansion fails to obtain $1024$ values from $1536$ words, and requires
+$d<2^{-366}$. The exact probability is below $2^{-742}$; the 512-bit outward
+dyadic enclosure in the JSON records the resolution floor
+$2^{-512}<7.459\cdot10^{-155}$.
 
 ## What the program reads
 
@@ -97,4 +103,4 @@ paper, not here.
 
 `crates/pretzel-4-3/certificates/rank4-spread` imports the interval arithmetic
 and the domination check of `certify.py` and records its hash, so a change to
-`certify.py` also requires regenerating the rank-four certificate.
+`certify.py` also requires regenerating the Pretzel-(4,3) spread certificate.

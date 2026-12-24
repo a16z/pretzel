@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixture sets of the Pretzel-(5,5) proposal sampler, generated; no compiler is invoked.
+"""Fixture sets of the Pretzel-(5,4) proposal sampler, generated; no compiler is invoked.
 
 Run from the repository root:
   python3 crates/pretzel-5-4/samplers/generators/gen_proposal_fixtures.py --check

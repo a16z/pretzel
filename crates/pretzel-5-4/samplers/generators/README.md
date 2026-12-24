@@ -40,12 +40,12 @@ the two fail.
 
 | set | function | records | bytes | SHA-256 |
 |---|---|---|---|---|
-| `coretail-main` | `coretail_main::core16` | 5112 | 40896 | `d0b247d20b7a5af394470c75576d825bafbaa81673ef41d2d71a3961199608f4` |
-| `coretail-middle` | `coretail_middle::middle16` | 29288 | 497896 | `f1818ab0abbe22c2450957caf39eea8d86805437b085de05401d40d0495ecec5` |
-| `coretail-final` | `coretail_final::final8` | 30 | 2430 | `9a1dc9cf2ca1040109f777893fe1dffb614b3f269eb8653af13d37097f04d98c` |
-| `coretail-major` | `coretail_major::sample` | 198 | 2813382 | `854abe1af9fe8f170935b81a6c0d93fc8894b0b56ba0f637b0b4a1a72bdeec92` |
-| `leading-alias32` | `leading_alias32::sample` | 803 | 2313443 | `2df04288385c029cfee00112fd1bcd86aef7cce5de44b013daef46504a127a40` |
-| `coretail-composite` | `conditional_initial::generate` | 218 | 4841562 | `520ad041d762fc6a24cef7af0a6fa0868f97cd9b106e00f01ace9eb24ce5887c` |
+| `coretail-main` | `coretail_main::core16` | 5004 | 40032 | `009a09ee94fa1466a2874d25cb656ebdaf785cdf87bca180773f65b24c1e2c94` |
+| `coretail-middle` | `coretail_middle::middle16` | 27776 | 472192 | `6742dd854dce62e925a8675bc5c9de5b68bd82e08a9a754630cf95e45b2d3d6d` |
+| `coretail-final` | `coretail_final::final8` | 30 | 2430 | `dc8f3fbbcd79b3791cacf8fdb5ff917d0730a587f14069c93f5886998891678a` |
+| `coretail-major` | `coretail_major::sample` | 198 | 2813382 | `aa159585943bb3479f318485e831c100ec936b58ce074cb8d522793f49c6d73a` |
+| `leading-alias32` | `leading_alias32::sample` | 803 | 2313443 | `83eb39405287a155227dd2440e1eaed7a68ffae43ac14071d3fa7c421f222d8d` |
+| `coretail-composite` | `conditional_initial::generate` | 218 | 4841562 | `d162c0e16f4a580c30e7b32891adfa864d41edf2bfbf3e4aefc8c912ab53403e` |
 
 The tests also assert what a hash does not show by itself: the sixteen lanes
 of `core16` agree, a window of eight records of `final8` reports the OR of

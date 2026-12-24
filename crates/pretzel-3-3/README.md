@@ -81,7 +81,7 @@ python3 crates/pretzel-3-3/scripts/run_native_checks.py keys --output "$RUNNER_T
 
 `tests` builds the library tests, compares the list of tests in the
 executable with `conformance/unit-tests.json`, runs every test, and requires
-each listed result: 282 passed, 0 ignored, 0 excluded. A test that is added,
+each listed result: 278 passed, 0 ignored, 0 excluded. A test that is added,
 missing or reported differently fails the check. The script builds the
 library tests only;
 a separate step of the workflow runs `tests/api.rs`, the tests of the
@@ -169,8 +169,8 @@ signs through `sign_prepared_with_scratch` and `sign_prepared_with_stats` and
 requires every word from 1024 to 73728 bytes below the calling frame to be
 zero and the pattern beyond the extent to be intact;
 `key_import_erases_the_stack_below_its_entry` imports valid keys and five
-invalid encodings of each (an empty key, a truncated key, a changed format
-tag, a secret coefficient code that is not allowed, a changed public-key
+invalid encodings of each (an empty key, a truncated key, a changed matrix
+seed, a secret coefficient code that is not allowed, a changed public-key
 hash) and requires the same from 4096 to 393216 bytes. Without the feature
 these two tests are not compiled.
 

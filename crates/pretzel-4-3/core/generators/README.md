@@ -19,17 +19,17 @@ python3 crates/pretzel-4-3/core/generators/check_sampler_bounds.py --check
 ```
 
 It recomputes, from the reconstructed 192-bit sampler tables, the largest values that the
-sampler can produce (108, 739 and 937) or hold in an aborted attempt (744 and 946), and the
-bound 189281598 that `../src/aux32_initial.rs` derives from them, and compares them with the
+sampler can produce (94, 650 and 826) or hold in an aborted attempt (96, 662 and 836), and the
+bound 118616880 that `../src/aux32_initial.rs` derives from them, and compares them with the
 figures in `aux32_initial.rs` and `params.rs`. Its docstring states the rule it applies and
 what it does not establish.
 
 ## What is regenerated
 
-`gen_public_tables.py` reproduces 43 complete files, including whitespace:
+`gen_public_tables.py` reproduces 33 complete files, including whitespace:
 
 - both `collapsed_bounds_*.bin` files, all six
-  `reservoir_{main,mid,suffix}_*.bin` files and all 31 `warm_tree_*.bin` files
+  `reservoir_{main,mid,suffix}_*.bin` files and all 21 `warm_tree_*.bin` files
   of `../src`;
 - `aux32_static_tables.rs` and `auxiliary_static_tables.rs` of `../src` (no
   crate compiles the second any more; the generator still writes and checks
@@ -48,8 +48,8 @@ comparison is of bytes; it is not an arithmetic certificate of the tables.
 
 Key coefficients use directed Q1024 arithmetic and projection to Q256, with
 theta taken from each crate's `params.rs`. The C callers specify 38 rows
-(rank four) and 36 rows (Pretzel-(5,5)); Pretzel-(5,5) specifies $L^2 = 2^{37}$ in
-`interval-transport.c`, rank four $2^{36}$.
+(Pretzel-(4,3)) and 36 rows (Pretzel-(5,4)); Pretzel-(5,4) specifies $L^2 = 2^{37}$ in
+`interval-transport.c`, Pretzel-(4,3) $2^{36}$.
 
 `gen_assembly.py` reproduces one file, `ct_alias_sixteen_runs.S`, from the
 hand-written assembly template `ct_alias_sixteen_compact.S`. The template is
@@ -128,8 +128,5 @@ reproduces their bytes. The files themselves are the source.
   them, and
   `crates/pretzel-5-4/samplers/generators/gen_proposal_fixtures.py` checks them.
 - The known-answer files and the codec fixtures that tests read.
-- `crates/pretzel-4-3/tests/data/keygen-main-rank4.bin`, the key-generation fixture of
-  Pretzel-(4,4). Its entropy record holds one more 32-byte request per seed than key
-  generation makes; the test in `core/src/key_setup.rs` compares the record without it.
 
 The checks above cover exactly the files listed under "What is regenerated".

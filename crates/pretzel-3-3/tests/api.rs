@@ -4,7 +4,7 @@ use pretzel_3_3::*;
 use sha3::digest::{ExtendableOutput, Update, XofReader};
 use sha3::{Shake256, Shake256Reader};
 
-// The two stack tests of the Pretzel-(4,4) crate, compiled against this crate's interface. They
+// The two stack tests of the Pretzel-(4,3) crate, compiled against this crate's interface. They
 // exist only with the Cargo feature `stack-wipe`: without it nothing zeroes a range of stack and
 // there is nothing for them to require. They are compiled for optimized builds only: the extents
 // are chosen for the frames of optimized images.

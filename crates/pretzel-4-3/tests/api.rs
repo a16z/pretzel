@@ -1,4 +1,4 @@
-//! Tests of the crate-root interface of Pretzel-(4,4).
+//! Tests of the crate-root interface of Pretzel-(4,3).
 use pretzel_4_3::*;
 use std::sync::OnceLock;
 
