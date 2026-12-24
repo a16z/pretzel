@@ -36,6 +36,7 @@ pub struct Keypair {
     pub pk: Vec<u8>,
     pub sk: SecretKey,
 }
+impl native::zeroize::ZeroizeOnDrop for Keypair {}
 
 /// A validated public key, prepared for verification.
 pub struct PreparedPk(native::PreparedPk);
@@ -47,6 +48,7 @@ impl PreparedPk {
 
 /// A validated secret key and its per-key precomputation.
 pub struct PreparedSk(native::PreparedSk);
+impl native::zeroize::ZeroizeOnDrop for PreparedSk {}
 impl PreparedSk {
     /// Secret state is allocated under DIT. Returning or moving this owner
     /// copies only a heap pointer and public fields.
@@ -60,6 +62,12 @@ impl PreparedSk {
 
 /// Signing workspace owned by the caller and borrowed exclusively by each signing call.
 pub struct SigningScratch(native::SigningScratch);
+impl native::zeroize::Zeroize for SigningScratch {
+    fn zeroize(&mut self) {
+        self.0.zeroize();
+    }
+}
+impl native::zeroize::ZeroizeOnDrop for SigningScratch {}
 impl SigningScratch {
     pub fn new() -> Self {
         Self(native::SigningScratch::new())
@@ -142,6 +150,68 @@ pub fn sign_prepared_with_scratch(
     message: &[u8],
 ) -> Result<(Vec<u8>, u32), Error> {
     prepared_signer::sign_prepared_with_scratch(&ctx.0, &sk.0, &mut scratch.0, context, message)
+}
+
+#[cfg(feature = "conformance")]
+#[doc(hidden)]
+pub fn sign_with_context_and_entropy(
+    ctx: &Ctx,
+    sk: &[u8],
+    context: &[u8],
+    message: &[u8],
+    entropy: &mut impl EntropySource,
+) -> Result<Vec<u8>, Error> {
+    prepared_signer::sign_with_context_and_entropy(&ctx.0, sk, context, message, entropy)
+        .map(|(signature, _)| signature)
+}
+
+#[cfg(feature = "conformance")]
+#[doc(hidden)]
+pub fn sign_prepared_with_context_and_entropy(
+    ctx: &Ctx,
+    sk: &PreparedSk,
+    context: &[u8],
+    message: &[u8],
+    entropy: &mut impl EntropySource,
+) -> Result<Vec<u8>, Error> {
+    prepared_signer::sign_prepared_with_context_and_stats_entropy(
+        &ctx.0, &sk.0, context, message, entropy,
+    )
+    .map(|(signature, _)| signature)
+}
+
+#[cfg(feature = "conformance")]
+#[doc(hidden)]
+pub fn sign_prepared_with_context_and_stats_entropy(
+    ctx: &Ctx,
+    sk: &PreparedSk,
+    context: &[u8],
+    message: &[u8],
+    entropy: &mut impl EntropySource,
+) -> Result<(Vec<u8>, u32), Error> {
+    prepared_signer::sign_prepared_with_context_and_stats_entropy(
+        &ctx.0, &sk.0, context, message, entropy,
+    )
+}
+
+#[cfg(feature = "conformance")]
+#[doc(hidden)]
+pub fn sign_prepared_with_scratch_and_entropy(
+    ctx: &Ctx,
+    sk: &PreparedSk,
+    scratch: &mut SigningScratch,
+    context: &[u8],
+    message: &[u8],
+    entropy: &mut impl EntropySource,
+) -> Result<(Vec<u8>, u32), Error> {
+    prepared_signer::sign_prepared_with_scratch_and_entropy(
+        &ctx.0,
+        &sk.0,
+        &mut scratch.0,
+        context,
+        message,
+        entropy,
+    )
 }
 
 pub fn verify(ctx: &Ctx, pk: &[u8], message: &[u8], signature: &[u8]) -> Result<(), Error> {

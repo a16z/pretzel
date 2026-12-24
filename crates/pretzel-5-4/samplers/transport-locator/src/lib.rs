@@ -1,3 +1,4 @@
+#![deny(unsafe_op_in_unsafe_fn)]
 // Index loops stay explicit in fixed-time arithmetic so that the access pattern is visible to review.
 #![allow(clippy::needless_range_loop)]
 mod tables;

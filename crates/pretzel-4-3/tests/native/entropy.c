@@ -1,6 +1,5 @@
-/* Public test entropy tape. It defines pretzel_test_logical_entropy, the hook that the library
- * calls when it is built with the feature `conformance`. Never link this object into an
- * application. */
+/* Public test entropy tape for the standalone known-answer replay harnesses.
+ * Never link this object into an application. */
 #include <errno.h>
 #include <stddef.h>
 #include <stdint.h>

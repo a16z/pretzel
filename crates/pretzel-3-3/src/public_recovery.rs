@@ -43,11 +43,14 @@ pub(crate) struct Tables {
 /// reference.
 #[inline(always)]
 unsafe fn load(p: &[u8; 48]) -> uint8x16x3_t {
-    uint8x16x3_t(
-        vld1q_u8(p.as_ptr()),
-        vld1q_u8(p.as_ptr().add(16)),
-        vld1q_u8(p.as_ptr().add(32)),
-    )
+    // SAFETY: Caller guarantees NEON; three 16-byte loads cover the 48-byte array `p`.
+    unsafe {
+        uint8x16x3_t(
+            vld1q_u8(p.as_ptr()),
+            vld1q_u8(p.as_ptr().add(16)),
+            vld1q_u8(p.as_ptr().add(32)),
+        )
+    }
 }
 impl Tables {
     /// # Safety
@@ -57,11 +60,14 @@ impl Tables {
     /// Nothing else is required: the four tables are 48-byte statics, the extent `load` reads.
     #[inline(always)]
     pub(crate) unsafe fn new() -> Self {
-        Self {
-            lo: load(&CENTER_LO),
-            hi: load(&CENTER_HI),
-            ml: load(&MID_LO),
-            mh: load(&MID_HI),
+        // SAFETY: Caller guarantees NEON; each static table is 48 bytes.
+        unsafe {
+            Self {
+                lo: load(&CENTER_LO),
+                hi: load(&CENTER_HI),
+                ml: load(&MID_LO),
+                mh: load(&MID_HI),
+            }
         }
     }
 }
@@ -73,8 +79,11 @@ impl Tables {
 /// lookup is a register operation: an index outside the three table registers yields zero.
 #[inline(always)]
 unsafe fn lookup(j: uint8x8_t, lo: uint8x16x3_t, hi: uint8x16x3_t) -> uint16x8_t {
-    let index = vcombine_u8(j, vdup_n_u8(0));
-    vreinterpretq_u16_u8(vzip1q_u8(vqtbl3q_u8(lo, index), vqtbl3q_u8(hi, index)))
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe {
+        let index = vcombine_u8(j, vdup_n_u8(0));
+        vreinterpretq_u16_u8(vzip1q_u8(vqtbl3q_u8(lo, index), vqtbl3q_u8(hi, index)))
+    }
 }
 /// # Safety
 ///
@@ -83,27 +92,30 @@ unsafe fn lookup(j: uint8x8_t, lo: uint8x16x3_t, hi: uint8x16x3_t) -> uint16x8_t
 /// function works on vector values only; it accesses no memory through a raw pointer.
 #[inline(always)]
 pub(crate) unsafe fn context_data8(x: uint16x8_t, t: Tables) -> (uint16x8_t, int16x8_t) {
-    // The approximate quotient overestimates floor(34*x/7681) by at most one.
-    let guess = vcombine_u16(
-        vshrn_n_u32::<16>(vmull_n_u16(vget_low_u16(x), 291)),
-        vshrn_n_u32::<16>(vmull_n_u16(vget_high_u16(x), 291)),
-    );
-    // ceil(j*q/34)=226*j-floor(3*j/34), for 0<=j<=34.
-    let floor = vaddq_u16(
-        vaddq_u16(
-            vandq_u16(vcgeq_u16(guess, vdupq_n_u16(12)), vdupq_n_u16(1)),
-            vandq_u16(vcgeq_u16(guess, vdupq_n_u16(23)), vdupq_n_u16(1)),
-        ),
-        vandq_u16(vcgeq_u16(guess, vdupq_n_u16(34)), vdupq_n_u16(1)),
-    );
-    let boundary = vsubq_u16(vmulq_n_u16(guess, 226), floor);
-    let j = vsubq_u16(guess, vandq_u16(vcltq_u16(x, boundary), vdupq_n_u16(1)));
-    let mid = lookup(vmovn_u16(j), t.ml, t.mh);
-    let side = vreinterpretq_s16_u16(vsubq_u16(
-        vdupq_n_u16(1),
-        vandq_u16(vcleq_u16(vaddq_u16(x, x), mid), vdupq_n_u16(2)),
-    ));
-    (j, side)
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe {
+        // The approximate quotient overestimates floor(34*x/7681) by at most one.
+        let guess = vcombine_u16(
+            vshrn_n_u32::<16>(vmull_n_u16(vget_low_u16(x), 291)),
+            vshrn_n_u32::<16>(vmull_n_u16(vget_high_u16(x), 291)),
+        );
+        // ceil(j*q/34)=226*j-floor(3*j/34), for 0<=j<=34.
+        let floor = vaddq_u16(
+            vaddq_u16(
+                vandq_u16(vcgeq_u16(guess, vdupq_n_u16(12)), vdupq_n_u16(1)),
+                vandq_u16(vcgeq_u16(guess, vdupq_n_u16(23)), vdupq_n_u16(1)),
+            ),
+            vandq_u16(vcgeq_u16(guess, vdupq_n_u16(34)), vdupq_n_u16(1)),
+        );
+        let boundary = vsubq_u16(vmulq_n_u16(guess, 226), floor);
+        let j = vsubq_u16(guess, vandq_u16(vcltq_u16(x, boundary), vdupq_n_u16(1)));
+        let mid = lookup(vmovn_u16(j), t.ml, t.mh);
+        let side = vreinterpretq_s16_u16(vsubq_u16(
+            vdupq_n_u16(1),
+            vandq_u16(vcleq_u16(vaddq_u16(x, x), mid), vdupq_n_u16(2)),
+        ));
+        (j, side)
+    }
 }
 /// Preconditions x<7681, k<4 in every lane. Returns canonical label and unsigned
 /// circular residual magnitude. The caller must still enforce magnitude<=450.
@@ -116,33 +128,36 @@ pub(crate) unsafe fn context_data8(x: uint16x8_t, t: Tables) -> (uint16x8_t, int
 /// preconditions stated above are needed for the documented result, not for memory safety.
 #[inline(always)]
 pub(crate) unsafe fn recover8(x: uint16x8_t, k: uint8x8_t, t: Tables) -> (uint8x8_t, uint16x8_t) {
-    let (j, side) = context_data8(x, t);
-    let direction_bytes = vreinterpret_s8_u8(vget_low_u8(vqtbl1q_u8(
-        vreinterpretq_u8_u32(vdupq_n_u32(0x02ff0100)),
-        vcombine_u8(k, vdup_n_u8(0)),
-    )));
-    let u = vaddq_s16(
-        vreinterpretq_s16_u16(j),
-        vmulq_s16(side, vmovl_s8(direction_bytes)),
-    );
-    let u = vsubq_s16(
-        vaddq_s16(
-            u,
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe {
+        let (j, side) = context_data8(x, t);
+        let direction_bytes = vreinterpret_s8_u8(vget_low_u8(vqtbl1q_u8(
+            vreinterpretq_u8_u32(vdupq_n_u32(0x02ff0100)),
+            vcombine_u8(k, vdup_n_u8(0)),
+        )));
+        let u = vaddq_s16(
+            vreinterpretq_s16_u16(j),
+            vmulq_s16(side, vmovl_s8(direction_bytes)),
+        );
+        let u = vsubq_s16(
+            vaddq_s16(
+                u,
+                vandq_s16(
+                    vreinterpretq_s16_u16(vcltq_s16(u, vdupq_n_s16(0))),
+                    vdupq_n_s16(34),
+                ),
+            ),
             vandq_s16(
-                vreinterpretq_s16_u16(vcltq_s16(u, vdupq_n_s16(0))),
+                vreinterpretq_s16_u16(vcgeq_s16(u, vdupq_n_s16(34))),
                 vdupq_n_s16(34),
             ),
-        ),
-        vandq_s16(
-            vreinterpretq_s16_u16(vcgeq_s16(u, vdupq_n_s16(34))),
-            vdupq_n_s16(34),
-        ),
-    );
-    let labels = vmovn_u16(vreinterpretq_u16_s16(u));
-    let centers = lookup(labels, t.lo, t.hi);
-    let distance = vabdq_u16(centers, x);
-    let magnitude = vminq_u16(distance, vsubq_u16(vdupq_n_u16(7681), distance));
-    (labels, magnitude)
+        );
+        let labels = vmovn_u16(vreinterpretq_u16_s16(u));
+        let centers = lookup(labels, t.lo, t.hi);
+        let distance = vabdq_u16(centers, x);
+        let magnitude = vminq_u16(distance, vsubq_u16(vdupq_n_u16(7681), distance));
+        (labels, magnitude)
+    }
 }
 #[cfg(test)]
 mod tests {

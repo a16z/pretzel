@@ -73,21 +73,24 @@ fn opaque_mask(mut value: u64) -> u64 {
 /// requirement: the two unaligned 64-byte table loads cover exactly the 128-byte `row`.
 #[inline(always)]
 unsafe fn lookup(row: &[u8; 128], indices: uint8x16_t) -> uint8x16_t {
-    let mut result = vdupq_n_u8(0);
-    for block in 0..2 {
-        let p = row.as_ptr().add(64 * block);
-        let t = uint8x16x4_t(
-            vld1q_u8(p),
-            vld1q_u8(p.add(16)),
-            vld1q_u8(p.add(32)),
-            vld1q_u8(p.add(48)),
-        );
-        result = vorrq_u8(
-            result,
-            vqtbl4q_u8(t, vsubq_u8(indices, vdupq_n_u8((64 * block) as u8))),
-        );
+    // SAFETY: Caller guarantees NEON; the two 64-byte loads cover `row`.
+    unsafe {
+        let mut result = vdupq_n_u8(0);
+        for block in 0..2 {
+            let p = row.as_ptr().add(64 * block);
+            let t = uint8x16x4_t(
+                vld1q_u8(p),
+                vld1q_u8(p.add(16)),
+                vld1q_u8(p.add(32)),
+                vld1q_u8(p.add(48)),
+            );
+            result = vorrq_u8(
+                result,
+                vqtbl4q_u8(t, vsubq_u8(indices, vdupq_n_u8((64 * block) as u8))),
+            );
+        }
+        result
     }
-    result
 }
 // Private indices are used only by register-table instructions. Every address
 // and trip count below is public.
@@ -103,25 +106,28 @@ compile_error!("leading compaction requires little-endian AArch64");
 #[inline(always)]
 unsafe fn compact_leading_records(entropy: &[u8; ENTROPY], w: &mut Workspace) {
     use crate::stream_compact::{append_index, append_plane, compact_indices};
-    // Initial lookup planes are dead after all 16 initial batches. Reuse their
-    // owned storage; preserve the Workspace layout and cleanup owner.
-    for plane in 0..5 {
-        vst1q_u8(w.planes[plane].as_mut_ptr(), vdupq_n_u8(0));
-    }
-    let mut queued = 0u16;
-    for batch in 0..16 {
-        let pending = vsubq_u8(vdupq_n_u8(1), vld1q_u8(w.ready.as_ptr().add(16 * batch)));
-        let (map, added) = compact_indices(pending);
-        // K=16 is separately checked for every old<=2560 and added<=16.
-        let index = append_index::<16>(queued, added, 0);
-        let metadata = vld1q_u8(entropy.as_ptr().add(16 * batch));
-        let coin = vld4q_u8(entropy.as_ptr().add(256 + 64 * batch));
-        append_plane(w.planes[0].as_mut_ptr(), vqtbl1q_u8(metadata, map), index);
-        append_plane(w.planes[1].as_mut_ptr(), vqtbl1q_u8(coin.0, map), index);
-        append_plane(w.planes[2].as_mut_ptr(), vqtbl1q_u8(coin.1, map), index);
-        append_plane(w.planes[3].as_mut_ptr(), vqtbl1q_u8(coin.2, map), index);
-        append_plane(w.planes[4].as_mut_ptr(), vqtbl1q_u8(coin.3, map), index);
-        queued += added as u16;
+    // SAFETY: Caller guarantees NEON; all offsets stay within `w` and `entropy`.
+    unsafe {
+        // Initial lookup planes are dead after all 16 initial batches. Reuse their
+        // owned storage; preserve the Workspace layout and cleanup owner.
+        for plane in 0..5 {
+            vst1q_u8(w.planes[plane].as_mut_ptr(), vdupq_n_u8(0));
+        }
+        let mut queued = 0u16;
+        for batch in 0..16 {
+            let pending = vsubq_u8(vdupq_n_u8(1), vld1q_u8(w.ready.as_ptr().add(16 * batch)));
+            let (map, added) = compact_indices(pending);
+            // K=16 is separately checked for every old<=2560 and added<=16.
+            let index = append_index::<16>(queued, added, 0);
+            let metadata = vld1q_u8(entropy.as_ptr().add(16 * batch));
+            let coin = vld4q_u8(entropy.as_ptr().add(256 + 64 * batch));
+            append_plane(w.planes[0].as_mut_ptr(), vqtbl1q_u8(metadata, map), index);
+            append_plane(w.planes[1].as_mut_ptr(), vqtbl1q_u8(coin.0, map), index);
+            append_plane(w.planes[2].as_mut_ptr(), vqtbl1q_u8(coin.1, map), index);
+            append_plane(w.planes[3].as_mut_ptr(), vqtbl1q_u8(coin.2, map), index);
+            append_plane(w.planes[4].as_mut_ptr(), vqtbl1q_u8(coin.3, map), index);
+            queued += added as u16;
+        }
     }
 }
 
@@ -136,17 +142,20 @@ unsafe fn scatter_leading_four(
     out: *mut i32,
     values: uint8x16x4_t,
 ) {
-    let rank = vmovl_u16(vld1_u16(ranks));
-    let active = vandq_u32(
-        vceqq_u32(ready, vdupq_n_u32(0)),
-        vcltq_u32(rank, vdupq_n_u32(16)),
-    );
-    // Little-endian AArch64: each u32 contains four increasing byte indices.
-    // The capacity check precedes register lookup; overflow keeps the old out.
-    let index = vaddq_u32(vmulq_n_u32(rank, 0x04040404), vdupq_n_u32(0x03020100));
-    let index = vbslq_u32(active, index, vdupq_n_u32(u32::MAX));
-    let value = vreinterpretq_s32_u8(vqtbl4q_u8(values, vreinterpretq_u8_u32(index)));
-    vst1q_s32(out, vbslq_s32(active, value, vld1q_s32(out)));
+    // SAFETY: Caller guarantees NEON, 4 readable `u16` at `ranks`, and 4 read/writable `i32` at `out`.
+    unsafe {
+        let rank = vmovl_u16(vld1_u16(ranks));
+        let active = vandq_u32(
+            vceqq_u32(ready, vdupq_n_u32(0)),
+            vcltq_u32(rank, vdupq_n_u32(16)),
+        );
+        // Little-endian AArch64: each u32 contains four increasing byte indices.
+        // The capacity check precedes register lookup; overflow keeps the old out.
+        let index = vaddq_u32(vmulq_n_u32(rank, 0x04040404), vdupq_n_u32(0x03020100));
+        let index = vbslq_u32(active, index, vdupq_n_u32(u32::MAX));
+        let value = vreinterpretq_s32_u8(vqtbl4q_u8(values, vreinterpretq_u8_u32(index)));
+        vst1q_s32(out, vbslq_s32(active, value, vld1q_s32(out)));
+    }
 }
 
 /// # Safety
@@ -157,42 +166,45 @@ unsafe fn scatter_leading_four(
 /// are accessed from each.
 #[inline(always)]
 unsafe fn scatter_leading_records(w: &Workspace, out: &mut [i32; 256]) {
-    let p = w.values.as_ptr().cast::<u8>();
-    let values = uint8x16x4_t(
-        vld1q_u8(p),
-        vld1q_u8(p.add(16)),
-        vld1q_u8(p.add(32)),
-        vld1q_u8(p.add(48)),
-    );
-    for batch in 0..16 {
-        let i = 16 * batch;
-        let ready = vld1q_u8(w.ready.as_ptr().add(i));
-        let lo = vmovl_u8(vget_low_u8(ready));
-        let hi = vmovl_high_u8(ready);
-        scatter_leading_four(
-            vmovl_u16(vget_low_u16(lo)),
-            w.ranks.as_ptr().add(i),
-            out.as_mut_ptr().add(i),
-            values,
+    // SAFETY: Caller guarantees NEON; all offsets stay within `w` and `out`.
+    unsafe {
+        let p = w.values.as_ptr().cast::<u8>();
+        let values = uint8x16x4_t(
+            vld1q_u8(p),
+            vld1q_u8(p.add(16)),
+            vld1q_u8(p.add(32)),
+            vld1q_u8(p.add(48)),
         );
-        scatter_leading_four(
-            vmovl_u16(vget_high_u16(lo)),
-            w.ranks.as_ptr().add(i + 4),
-            out.as_mut_ptr().add(i + 4),
-            values,
-        );
-        scatter_leading_four(
-            vmovl_u16(vget_low_u16(hi)),
-            w.ranks.as_ptr().add(i + 8),
-            out.as_mut_ptr().add(i + 8),
-            values,
-        );
-        scatter_leading_four(
-            vmovl_u16(vget_high_u16(hi)),
-            w.ranks.as_ptr().add(i + 12),
-            out.as_mut_ptr().add(i + 12),
-            values,
-        );
+        for batch in 0..16 {
+            let i = 16 * batch;
+            let ready = vld1q_u8(w.ready.as_ptr().add(i));
+            let lo = vmovl_u8(vget_low_u8(ready));
+            let hi = vmovl_high_u8(ready);
+            scatter_leading_four(
+                vmovl_u16(vget_low_u16(lo)),
+                w.ranks.as_ptr().add(i),
+                out.as_mut_ptr().add(i),
+                values,
+            );
+            scatter_leading_four(
+                vmovl_u16(vget_high_u16(lo)),
+                w.ranks.as_ptr().add(i + 4),
+                out.as_mut_ptr().add(i + 4),
+                values,
+            );
+            scatter_leading_four(
+                vmovl_u16(vget_low_u16(hi)),
+                w.ranks.as_ptr().add(i + 8),
+                out.as_mut_ptr().add(i + 8),
+                values,
+            );
+            scatter_leading_four(
+                vmovl_u16(vget_high_u16(hi)),
+                w.ranks.as_ptr().add(i + 12),
+                out.as_mut_ptr().add(i + 12),
+                values,
+            );
+        }
     }
 }
 

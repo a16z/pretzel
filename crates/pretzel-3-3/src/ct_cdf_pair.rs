@@ -12,22 +12,25 @@ unsafe fn exchange<const ASC: bool>(ap: *mut [u64; 4], bp: *mut [u64; 4]) {
     // records. All memory operands below have one of those public bases and
     // fixed offsets. Flags and every scratch register are declared clobbered.
     macro_rules! body {($cmp0:literal,$cmp1:literal,$cmp2:literal,$cmp3:literal)=>{
-        core::arch::asm!(
-            "ldp {a0}, {a1}, [{ap}]", "ldp {a2}, {a3}, [{ap}, #16]",
-            "ldp {b0}, {b1}, [{bp}]", "ldp {b2}, {b3}, [{bp}, #16]",
-            "and {ta}, {a3}, #1", "and {tb}, {b3}, #1",
-            $cmp0,$cmp1,$cmp2,$cmp3,
-            "mov {tmp}, {a0}","csel {a0}, {b0}, {a0}, lo","csel {b0}, {tmp}, {b0}, lo",
-            "mov {tmp}, {a1}","csel {a1}, {b1}, {a1}, lo","csel {b1}, {tmp}, {b1}, lo",
-            "mov {tmp}, {a2}","csel {a2}, {b2}, {a2}, lo","csel {b2}, {tmp}, {b2}, lo",
-            "mov {tmp}, {a3}","csel {a3}, {b3}, {a3}, lo","csel {b3}, {tmp}, {b3}, lo",
-            "stp {a0}, {a1}, [{ap}]", "stp {a2}, {a3}, [{ap}, #16]",
-            "stp {b0}, {b1}, [{bp}]", "stp {b2}, {b3}, [{bp}, #16]",
-            ap=in(reg) ap,bp=in(reg) bp,
-            a0=out(reg) _,a1=out(reg) _,a2=out(reg) _,a3=out(reg) _,
-            b0=out(reg) _,b1=out(reg) _,b2=out(reg) _,b3=out(reg) _,
-            ta=out(reg) _,tb=out(reg) _,tmp=out(reg) _,options(nostack)
-        );
+        // SAFETY: Caller guarantees `ap` and `bp` are valid, disjoint `[u64; 4]` pointers.
+        unsafe {
+            core::arch::asm!(
+                "ldp {a0}, {a1}, [{ap}]", "ldp {a2}, {a3}, [{ap}, #16]",
+                "ldp {b0}, {b1}, [{bp}]", "ldp {b2}, {b3}, [{bp}, #16]",
+                "and {ta}, {a3}, #1", "and {tb}, {b3}, #1",
+                $cmp0,$cmp1,$cmp2,$cmp3,
+                "mov {tmp}, {a0}","csel {a0}, {b0}, {a0}, lo","csel {b0}, {tmp}, {b0}, lo",
+                "mov {tmp}, {a1}","csel {a1}, {b1}, {a1}, lo","csel {b1}, {tmp}, {b1}, lo",
+                "mov {tmp}, {a2}","csel {a2}, {b2}, {a2}, lo","csel {b2}, {tmp}, {b2}, lo",
+                "mov {tmp}, {a3}","csel {a3}, {b3}, {a3}, lo","csel {b3}, {tmp}, {b3}, lo",
+                "stp {a0}, {a1}, [{ap}]", "stp {a2}, {a3}, [{ap}, #16]",
+                "stp {b0}, {b1}, [{bp}]", "stp {b2}, {b3}, [{bp}, #16]",
+                ap=in(reg) ap,bp=in(reg) bp,
+                a0=out(reg) _,a1=out(reg) _,a2=out(reg) _,a3=out(reg) _,
+                b0=out(reg) _,b1=out(reg) _,b2=out(reg) _,b3=out(reg) _,
+                ta=out(reg) _,tb=out(reg) _,tmp=out(reg) _,options(nostack)
+            );
+        }
     }}
     if ASC {
         body!(

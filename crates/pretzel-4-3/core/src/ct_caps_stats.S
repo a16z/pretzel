@@ -106,9 +106,9 @@ b.ne 1b
 addp d20, v20.2d
 addp d21, v21.2d
 umaxv s22, v22.4s
-fmov x7, d20
-fmov x8, d21
-fmov w6, s22
+umov x7, v20.d[0]
+umov x8, v21.d[0]
+umov w6, v22.s[0]
 sxtw x6, w6
 stp x7, x8, [x0]
 str x6, [x0, #16]

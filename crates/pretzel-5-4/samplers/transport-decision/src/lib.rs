@@ -1,3 +1,4 @@
+#![deny(unsafe_op_in_unsafe_fn)]
 //! Fine arithmetic decisions used by the high-precision transport component.
 //! This component alone establishes no emitted-code constant-time or erasure claim.
 //! Slot coin contract: 128 independent fresh six-limb 384-bit words (6144 bytes).
@@ -7,12 +8,34 @@
 // The derivative table stays a `const`: a `static` would change how the table is emitted and referenced.
 #![allow(clippy::large_const_arrays)]
 mod tables;
+use core::sync::atomic::{compiler_fence, Ordering};
 use tables::{DERIVATIVES, POWERS};
 pub type Word = [u64; 6];
 #[repr(C)]
 pub struct Prepared {
     b: u64,
     coefficients: [Word; 58],
+}
+fn wipe_u64s(slice: &mut [u64]) {
+    for word in slice {
+        // SAFETY: `word` is an exclusive mutable reference to an initialized `u64`.
+        unsafe {
+            core::ptr::write_volatile(word, 0);
+        }
+    }
+    compiler_fence(Ordering::SeqCst);
+}
+impl Drop for Prepared {
+    fn drop(&mut self) {
+        // SAFETY: `self.b` is an exclusive mutable reference to an initialized `u64`.
+        unsafe {
+            core::ptr::write_volatile(&mut self.b, 0);
+        }
+        for row in &mut self.coefficients {
+            wipe_u64s(row);
+        }
+        compiler_fence(Ordering::SeqCst);
+    }
 }
 // Identity value barrier.
 // SAFETY: comment-only assembly leaves its initialized register unchanged;
@@ -127,6 +150,9 @@ pub fn prepare(b: u64) -> Option<Prepared> {
         for i in 0..6 {
             coefficients[k][i] = (acc[k][i] >> 61) | (acc[k][i + 1] << 3);
         }
+    }
+    for row in &mut acc {
+        wipe_u64s(row);
     }
     Some(Prepared { b, coefficients })
 }

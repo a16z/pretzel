@@ -28,7 +28,7 @@ use zeroize::Zeroize;
 #[cfg(test)]
 use zeroize::Zeroizing;
 
-// SAFETY: these symbols are in `libinterval_transport.a`, which the build script compiles and
+// SAFETY: these symbols are in `libpretzel43_native.a`, which the build script compiles and
 // links. `pretzel44_interval_decision` is a C function of `interval-transport.c`. The other five
 // are routines of `interval-erased-wrapper.S`: each calls the function of the same name with the
 // suffix `_impl`, with the argument registers unchanged (`pretzel44_interval_coarse_step` also
@@ -77,7 +77,7 @@ extern "C" {
         raw: *const u64,
     );
 }
-#[derive(Debug, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
 pub(crate) struct DeferredChecks {
     queue: [[u64; 8]; 6],
     rank: u64,
@@ -110,6 +110,10 @@ impl Drop for Prepared {
 }
 impl Prepared {
     pub(crate) fn new(b: u64) -> Self {
+        assert!(
+            (100_380..=230_053).contains(&b),
+            "interval key energy out of table range"
+        );
         let mut value = Self {
             b,
             coeff: [[0; 3]; 35],

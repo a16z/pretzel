@@ -2,22 +2,20 @@
 //!
 //! Every function of this module forwards to the signer of `scheme::prepared_signer` or to the
 //! verifier `scheme::verifier::PreparedVerifier`. The names, the order of arguments and the
-//! error conventions are those of the Pretzel-(4,4) crate. Differences from that crate:
+//! error conventions are those of the Pretzel-(4,3) crate. Differences from that crate:
 //! `Ctx`, `Keypair`, `PreparedPk`, `PreparedSk` and `SigningScratch` are the types of this crate
-//! and not wrappers around them; there is no context confined to key generation; and signing
-//! from serialized key bytes prepares the key and then signs with it, each step under its own
-//! timing guard, where the Pretzel-(4,4) crate holds one guard around both steps.
+//! and not wrappers around them; and there is no context confined to key generation.
 //!
-//! Keys and signatures cross this interface as byte slices and vectors. Serialized keys carry a
-//! 14-byte format tag in front of the key body.
+//! Keys and signatures cross this interface as raw byte slices and vectors (externalized
+//! parameter-set identifier, as in FIPS 204).
 use crate::scheme::{prepared_signer, verifier::PreparedVerifier};
 use crate::{Ctx, Error, PreparedPk, PreparedSk};
 
-/// Length in bytes of a signature: a 32-byte salt, a 981-byte response and 147 bytes of hints.
+/// Length in bytes of a signature: a 32-byte salt, a 971-byte response and 132 bytes of hints.
 pub const SIGNATURE_BYTES: usize = prepared_signer::SIGNATURE_BYTES;
-/// Length in bytes of a serialized public key, the 14-byte format tag included.
+/// Length in bytes of a serialized raw public key.
 pub const PUBLIC_KEY_BYTES: usize = crate::params::PUBLIC_KEY_WIRE_BYTES;
-/// Length in bytes of a serialized secret key, the 14-byte format tag included.
+/// Length in bytes of a serialized raw secret key.
 pub const SECRET_KEY_BYTES: usize = crate::params::SECRET_KEY_WIRE_BYTES;
 const _: () = {
     assert!(SIGNATURE_BYTES == 1135);
@@ -46,14 +44,18 @@ pub fn sign_with_context(
     context: &[u8],
     message: &[u8],
 ) -> Result<Vec<u8>, Error> {
-    sign_prepared_with_context(ctx, &PreparedSk::new(sk)?, context, message)
+    let _timing_state = crate::timing_state::Guard::enter()?;
+    let prepared = PreparedSk::new(sk)?;
+    sign_prepared_with_context(ctx, &prepared, context, message)
 }
 
 /// As `sign`, and also returns the number of signing attempts used (1 when the first attempt
 /// is accepted). The count is public.
 #[inline]
 pub fn sign_with_stats(ctx: &Ctx, sk: &[u8], message: &[u8]) -> Result<(Vec<u8>, u32), Error> {
-    sign_prepared_with_stats(ctx, &PreparedSk::new(sk)?, message)
+    let _timing_state = crate::timing_state::Guard::enter()?;
+    let prepared = PreparedSk::new(sk)?;
+    sign_prepared_with_stats(ctx, &prepared, message)
 }
 
 /// Sign `message` with a prepared secret key and an empty application context.

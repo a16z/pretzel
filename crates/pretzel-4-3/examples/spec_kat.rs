@@ -2,7 +2,7 @@
 //! wrapper; never use these seeds or this binary for application keys.
 use pretzel_4_3::*;
 use std::{fmt::Write, fs, path::PathBuf};
-// SAFETY: the five symbols are defined in `tests/native/entropy.c`, which
+// SAFETY: the six symbols are defined in `tests/native/entropy.c`, which
 // `scripts/run_kat_replay.py` compiles and links into this program; the
 // signatures match the C definitions.
 unsafe extern "C" {
@@ -11,6 +11,18 @@ unsafe extern "C" {
     fn pretzel_test_tape_calls() -> u64;
     fn pretzel_test_tape_bytes() -> u64;
     fn pretzel_test_tape_suffix(out: *mut u8);
+    fn pretzel_test_logical_entropy(out: *mut u8, len: usize) -> i32;
+}
+struct CTestTape;
+impl EntropySource for CTestTape {
+    fn fill(&mut self, out: &mut [u8]) -> Result<(), EntropyError> {
+        // SAFETY: `out` is writable for `out.len()` bytes; `entropy.c` owns thread-local state.
+        match unsafe { pretzel_test_logical_entropy(out.as_mut_ptr(), out.len()) } {
+            0 => Ok(()),
+            1 => OsEntropy.fill(out),
+            _ => Err(EntropyError),
+        }
+    }
 }
 fn start(seed: u64) {
     // SAFETY: the separately linked fixture wrapper owns this thread's tape.
@@ -54,7 +66,7 @@ fn main() {
     for case in 0..3u64 {
         let key_seed = 0x505245545a454c00u64 + case;
         start(key_seed);
-        let pair = keygen(&ctx).expect("deterministic key generation");
+        let pair = keygen_with_entropy(&ctx, &mut CTestTape).expect("deterministic key generation");
         let key_tape = finish(key_seed);
         // seed_a, prf, and one or more CBD candidates (dither is derived deterministically from pk).
         assert!(key_tape.len() >= 96);
@@ -64,8 +76,14 @@ fn main() {
         let context = vec![0x80 | case as u8; [0, 1, 255][case as usize]];
         let sign_seed = 0x434f4e464f524d00u64 + case * 16 + case;
         start(sign_seed);
-        let (signature, attempts) = sign_prepared_with_context_and_stats(&ctx, &sk, &context, &message)
-            .expect("deterministic signing");
+        let (signature, attempts) = sign_prepared_with_context_and_stats_entropy(
+            &ctx,
+            &sk,
+            &context,
+            &message,
+            &mut CTestTape,
+        )
+        .expect("deterministic signing");
         let sign_tape = finish(sign_seed);
         assert_eq!(sign_tape.len(), 32 * attempts as usize);
         assert_eq!(pair.pk.len(), PUBLIC_KEY_BYTES);

@@ -253,7 +253,7 @@ Lpretzel_rqhelper_mac_Lloh7:
 	orr.16b	v20, v31, v20
 	orr.16b	v20, v21, v20
 	umaxv.4s	s20, v20
-	fmov	w8, s20
+	umov	w8, v20.s[0]
 	sub	w8, w8, #1
 	lsl	w9, w8, #3
 	dup.16b	v21, w9
@@ -274,7 +274,7 @@ Lpretzel_rqhelper_mac_Lloh9:
 	orr.16b	v30, v8, v30
 	orr.16b	v30, v31, v30
 	umaxv.4s	s30, v30
-	fmov	w9, s30
+	umov	w9, v30.s[0]
 	movi.4s	v30, #3
 	cmeq.4s	v31, v26, v30
 	and.16b	v31, v31, v29
@@ -288,7 +288,7 @@ Lpretzel_rqhelper_mac_Lloh9:
 	orr.16b	v30, v8, v30
 	orr.16b	v30, v31, v30
 	umaxv.4s	s30, v30
-	fmov	w10, s30
+	umov	w10, v30.s[0]
 	movi.4s	v30, #4
 	cmeq.4s	v31, v26, v30
 	and.16b	v31, v31, v29
@@ -302,7 +302,7 @@ Lpretzel_rqhelper_mac_Lloh9:
 	orr.16b	v30, v8, v30
 	orr.16b	v30, v31, v30
 	umaxv.4s	s30, v30
-	fmov	w11, s30
+	umov	w11, v30.s[0]
 	movi.4s	v30, #5
 	cmeq.4s	v31, v26, v30
 	and.16b	v31, v31, v29
@@ -321,7 +321,7 @@ Lpretzel_rqhelper_mac_Lloh9:
 	orr.16b	v8, v31, v8
 	dup.16b	v31, w12
 	umaxv.4s	s8, v8
-	fmov	w12, s8
+	umov	w12, v8.s[0]
 	movi.4s	v8, #6
 	cmeq.4s	v26, v26, v8
 	and.16b	v29, v26, v29
@@ -350,7 +350,7 @@ Lpretzel_rqhelper_mac_Lloh9:
 	orr.16b	v25, v28, v25
 	orr.16b	v24, v24, v25
 	umaxv.4s	s24, v24
-	fmov	w13, s24
+	umov	w13, v24.s[0]
 	sub	w13, w13, #1
 	lsl	w14, w13, #3
 	add.16b	v24, v29, v20
@@ -451,17 +451,17 @@ Lpretzel_rqhelper_mac_Lloh13:
 	orr.16b	v1, v1, v2
 	str	q1, [x0, #176]
 	orr.16b	v1, v17, v30
-	fmov	x8, d1
+	umov	x8, v1.d[0]
 	orr.16b	v1, v27, v26
-	fmov	x9, d1
+	umov	x9, v1.d[0]
 	orr.16b	v1, v25, v23
-	fmov	x10, d1
+	umov	x10, v1.d[0]
 	orr.16b	v1, v21, v22
-	fmov	x11, d1
+	umov	x11, v1.d[0]
 	orr.16b	v1, v19, v24
-	fmov	x12, d1
+	umov	x12, v1.d[0]
 	orr.16b	v0, v0, v16
-	fmov	x13, d0
+	umov	x13, v0.d[0]
 	ldr	x14, [x0]
 	orr	x8, x14, x8
 	str	x8, [x0]
@@ -789,7 +789,7 @@ Lpretzel_rqhelper_mac_LBB1_6:                                 ; =>This Inner Loo
 	csel	w27, wzr, w22, ne
 	add	x26, x26, x23, lsl #1
 	sub	x26, x26, #1
-	fmov	x28, d3
+	umov	x28, v3.d[0]
 	orr	x28, x28, x4
 	csinc	w27, w27, wzr, hs
 	orr	x26, x28, x26
@@ -1171,7 +1171,7 @@ Lpretzel_rqhelper_mac_LBB2_5:                                 ; =>This Inner Loo
 Lpretzel_rqhelper_mac_LBB2_6:
 	cmp	w5, #6
 	umaxv.4s	s0, v0
-	fmov	w8, s0
+	umov	w8, v0.s[0]
 	ccmp	w8, #0, #0, ls
 	cset	w8, ne
 	sbfx x0, x8, #0, #1

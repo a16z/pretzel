@@ -59,6 +59,7 @@ fn wipe(a: &mut [u8]) {
 }
 /// Plane-major result, public stage length. Bytes beyond planes*16 stay zero.
 /// invalid is a private aggregate bit; caller must OR it into whole-attempt abort.
+#[repr(C)]
 pub struct Lookup16 {
     pub bytes: [u8; 416],
     pub planes: usize,

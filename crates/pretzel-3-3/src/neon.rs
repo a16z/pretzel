@@ -25,7 +25,8 @@ use core::arch::aarch64::*;
 /// raw pointer.
 #[inline(always)]
 unsafe fn reduce_i32x4(x: int32x4_t) -> int32x4_t {
-    {
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe {
         // V=floor(2^31/q): 0 <= x/q-x*V/2^31 < x/2^31 < 1/4.
         // Thus the estimate is floor(x/q) or one less. The residual is in
         // [0,2q), and one conditional subtraction gives the unique residue.
@@ -48,7 +49,8 @@ unsafe fn reduce_i32x4(x: int32x4_t) -> int32x4_t {
 /// raw pointer.
 #[inline(always)]
 unsafe fn barrett16(a: int16x8_t) -> int16x8_t {
-    {
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe {
         // floor((floor(a*V/2^15)+2^10)/2^11)
         // = floor((a*V+2^25)/2^26), including negative a.
         // |a*V| < 2^29, so SQDMULH does not saturate.
@@ -219,13 +221,16 @@ fn ntt16_tables() -> &'static Ntt16Tables {
 #[cfg(test)]
 #[inline(always)]
 unsafe fn barrett16_reference(a: int16x8_t) -> int16x8_t {
-    let lo = vmovl_s16(vget_low_s16(a));
-    let hi = vmovl_high_s16(a);
-    let half = vdupq_n_s32(1 << 25);
-    let tlo = vshrq_n_s32::<26>(vaddq_s32(vmulq_n_s32(lo, BARRETT_V), half));
-    let thi = vshrq_n_s32::<26>(vaddq_s32(vmulq_n_s32(hi, BARRETT_V), half));
-    let t = vcombine_s16(vmovn_s32(tlo), vmovn_s32(thi));
-    vmlsq_s16(a, t, vdupq_n_s16(Q16))
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe {
+        let lo = vmovl_s16(vget_low_s16(a));
+        let hi = vmovl_high_s16(a);
+        let half = vdupq_n_s32(1 << 25);
+        let tlo = vshrq_n_s32::<26>(vaddq_s32(vmulq_n_s32(lo, BARRETT_V), half));
+        let thi = vshrq_n_s32::<26>(vaddq_s32(vmulq_n_s32(hi, BARRETT_V), half));
+        let t = vcombine_s16(vmovn_s32(tlo), vmovn_s32(thi));
+        vmlsq_s16(a, t, vdupq_n_s16(Q16))
+    }
 }
 
 /// [-q/2, q/2] -> [0, q).
@@ -238,8 +243,11 @@ unsafe fn barrett16_reference(a: int16x8_t) -> int16x8_t {
 /// raw pointer.
 #[inline(always)]
 unsafe fn canonical16(a: int16x8_t) -> int16x8_t {
-    let neg = vreinterpretq_s16_u16(vcltzq_s16(a));
-    vaddq_s16(a, vandq_s16(neg, vdupq_n_s16(Q16)))
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe {
+        let neg = vreinterpretq_s16_u16(vcltzq_s16(a));
+        vaddq_s16(a, vandq_s16(neg, vdupq_n_s16(Q16)))
+    }
 }
 
 /// # Safety
@@ -250,33 +258,36 @@ unsafe fn canonical16(a: int16x8_t) -> int16x8_t {
 /// raw pointer.
 #[inline(always)]
 unsafe fn transpose8(r: &mut [int16x8_t; 8]) {
-    let a0 = vtrn1q_s16(r[0], r[1]);
-    let a1 = vtrn2q_s16(r[0], r[1]);
-    let a2 = vtrn1q_s16(r[2], r[3]);
-    let a3 = vtrn2q_s16(r[2], r[3]);
-    let a4 = vtrn1q_s16(r[4], r[5]);
-    let a5 = vtrn2q_s16(r[4], r[5]);
-    let a6 = vtrn1q_s16(r[6], r[7]);
-    let a7 = vtrn2q_s16(r[6], r[7]);
-    let s = |x: int16x8_t| vreinterpretq_s32_s16(x);
-    let b0 = vtrn1q_s32(s(a0), s(a2));
-    let b2 = vtrn2q_s32(s(a0), s(a2));
-    let b1 = vtrn1q_s32(s(a1), s(a3));
-    let b3 = vtrn2q_s32(s(a1), s(a3));
-    let b4 = vtrn1q_s32(s(a4), s(a6));
-    let b6 = vtrn2q_s32(s(a4), s(a6));
-    let b5 = vtrn1q_s32(s(a5), s(a7));
-    let b7 = vtrn2q_s32(s(a5), s(a7));
-    let d = |x: int32x4_t| vreinterpretq_s64_s32(x);
-    let u = |x: int64x2_t| vreinterpretq_s16_s64(x);
-    r[0] = u(vtrn1q_s64(d(b0), d(b4)));
-    r[4] = u(vtrn2q_s64(d(b0), d(b4)));
-    r[1] = u(vtrn1q_s64(d(b1), d(b5)));
-    r[5] = u(vtrn2q_s64(d(b1), d(b5)));
-    r[2] = u(vtrn1q_s64(d(b2), d(b6)));
-    r[6] = u(vtrn2q_s64(d(b2), d(b6)));
-    r[3] = u(vtrn1q_s64(d(b3), d(b7)));
-    r[7] = u(vtrn2q_s64(d(b3), d(b7)));
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe {
+        let a0 = vtrn1q_s16(r[0], r[1]);
+        let a1 = vtrn2q_s16(r[0], r[1]);
+        let a2 = vtrn1q_s16(r[2], r[3]);
+        let a3 = vtrn2q_s16(r[2], r[3]);
+        let a4 = vtrn1q_s16(r[4], r[5]);
+        let a5 = vtrn2q_s16(r[4], r[5]);
+        let a6 = vtrn1q_s16(r[6], r[7]);
+        let a7 = vtrn2q_s16(r[6], r[7]);
+        let s = |x: int16x8_t| vreinterpretq_s32_s16(x);
+        let b0 = vtrn1q_s32(s(a0), s(a2));
+        let b2 = vtrn2q_s32(s(a0), s(a2));
+        let b1 = vtrn1q_s32(s(a1), s(a3));
+        let b3 = vtrn2q_s32(s(a1), s(a3));
+        let b4 = vtrn1q_s32(s(a4), s(a6));
+        let b6 = vtrn2q_s32(s(a4), s(a6));
+        let b5 = vtrn1q_s32(s(a5), s(a7));
+        let b7 = vtrn2q_s32(s(a5), s(a7));
+        let d = |x: int32x4_t| vreinterpretq_s64_s32(x);
+        let u = |x: int64x2_t| vreinterpretq_s16_s64(x);
+        r[0] = u(vtrn1q_s64(d(b0), d(b4)));
+        r[4] = u(vtrn2q_s64(d(b0), d(b4)));
+        r[1] = u(vtrn1q_s64(d(b1), d(b5)));
+        r[5] = u(vtrn2q_s64(d(b1), d(b5)));
+        r[2] = u(vtrn1q_s64(d(b2), d(b6)));
+        r[6] = u(vtrn2q_s64(d(b2), d(b6)));
+        r[3] = u(vtrn1q_s64(d(b3), d(b7)));
+        r[7] = u(vtrn2q_s64(d(b3), d(b7)));
+    }
 }
 
 /// # Safety
@@ -288,13 +299,16 @@ unsafe fn transpose8(r: &mut [int16x8_t; 8]) {
 /// exactly `N = 256` elements.
 #[inline(always)]
 unsafe fn load16(p: &Poly, buf: &mut [i16; N]) {
-    for i in (0..N).step_by(8) {
-        let lo = vld1q_s32(p.0.as_ptr().add(i));
-        let hi = vld1q_s32(p.0.as_ptr().add(i + 4));
-        vst1q_s16(
-            buf.as_mut_ptr().add(i),
-            vcombine_s16(vmovn_s32(lo), vmovn_s32(hi)),
-        );
+    // SAFETY: Caller guarantees NEON; all offsets stay within `N`.
+    unsafe {
+        for i in (0..N).step_by(8) {
+            let lo = vld1q_s32(p.0.as_ptr().add(i));
+            let hi = vld1q_s32(p.0.as_ptr().add(i + 4));
+            vst1q_s16(
+                buf.as_mut_ptr().add(i),
+                vcombine_s16(vmovn_s32(lo), vmovn_s32(hi)),
+            );
+        }
     }
 }
 
@@ -307,10 +321,13 @@ unsafe fn load16(p: &Poly, buf: &mut [i16; N]) {
 /// have exactly `N = 256` elements.
 #[inline(always)]
 unsafe fn store32(buf: &[i16; N], p: &mut Poly) {
-    for i in (0..N).step_by(8) {
-        let v = vld1q_s16(buf.as_ptr().add(i));
-        vst1q_s32(p.0.as_mut_ptr().add(i), vmovl_s16(vget_low_s16(v)));
-        vst1q_s32(p.0.as_mut_ptr().add(i + 4), vmovl_high_s16(v));
+    // SAFETY: Caller guarantees NEON; all offsets stay within `N`.
+    unsafe {
+        for i in (0..N).step_by(8) {
+            let v = vld1q_s16(buf.as_ptr().add(i));
+            vst1q_s32(p.0.as_mut_ptr().add(i), vmovl_s16(vget_low_s16(v)));
+            vst1q_s32(p.0.as_mut_ptr().add(i + 4), vmovl_high_s16(v));
+        }
     }
 }
 
@@ -322,9 +339,12 @@ unsafe fn store32(buf: &[i16; N], p: &mut Poly) {
 /// <= N` inside the `N`-element array behind the exclusive reference.
 #[inline(always)]
 unsafe fn barrett_all(buf: &mut [i16; N]) {
-    for i in (0..N).step_by(8) {
-        let p = buf.as_mut_ptr().add(i);
-        vst1q_s16(p, barrett16(vld1q_s16(p)));
+    // SAFETY: Caller guarantees NEON; all offsets stay within `N`.
+    unsafe {
+        for i in (0..N).step_by(8) {
+            let p = buf.as_mut_ptr().add(i);
+            vst1q_s16(p, barrett16(vld1q_s16(p)));
+        }
     }
 }
 
@@ -342,7 +362,8 @@ unsafe fn barrett_all(buf: &mut [i16; N]) {
 /// raw pointer.
 #[inline(always)]
 unsafe fn twiddle16(a: int16x8_t, z: int16x8_t, mu: int16x8_t) -> int16x8_t {
-    vmlsq_s16(vmulq_s16(a, z), vqrdmulhq_s16(a, mu), vdupq_n_s16(Q16))
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe { vmlsq_s16(vmulq_s16(a, z), vqrdmulhq_s16(a, mu), vdupq_n_s16(Q16)) }
 }
 
 /// # Safety
@@ -353,9 +374,12 @@ unsafe fn twiddle16(a: int16x8_t, z: int16x8_t, mu: int16x8_t) -> int16x8_t {
 /// raw pointer.
 #[inline(always)]
 unsafe fn ct_pair(c: &mut [int16x8_t; 8], i: usize, j: usize, zr: int16x8_t, zq: int16x8_t) {
-    let t = twiddle16(c[j], zr, zq);
-    c[j] = vsubq_s16(c[i], t);
-    c[i] = vaddq_s16(c[i], t);
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe {
+        let t = twiddle16(c[j], zr, zq);
+        c[j] = vsubq_s16(c[i], t);
+        c[i] = vaddq_s16(c[i], t);
+    }
 }
 
 /// # Safety
@@ -366,10 +390,13 @@ unsafe fn ct_pair(c: &mut [int16x8_t; 8], i: usize, j: usize, zr: int16x8_t, zq:
 /// raw pointer.
 #[inline(always)]
 unsafe fn gs_pair(c: &mut [int16x8_t; 8], i: usize, j: usize, zr: int16x8_t, zq: int16x8_t) {
-    let u = c[i];
-    let v = c[j];
-    c[i] = vaddq_s16(u, v);
-    c[j] = twiddle16(vsubq_s16(u, v), zr, zq);
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe {
+        let u = c[i];
+        let v = c[j];
+        c[i] = vaddq_s16(u, v);
+        c[j] = twiddle16(vsubq_s16(u, v), zr, zq);
+    }
 }
 
 /// Forward NTT, bit-identical to `ring::ntt_scalar`.
@@ -1463,17 +1490,20 @@ mod public_row_fusion_tests {
 /// raw pointer.
 #[inline(always)]
 unsafe fn public_compact_middle2(c: &mut [int16x8_t; 8], sb: usize, t: &Ntt16Tables) {
-    let pair = |c: &mut [int16x8_t; 8], a, b, k| {
-        ct_pair(c, a, b, vdupq_n_s16(t.zr[k]), vdupq_n_s16(t.zq[k]))
-    };
-    // len16: two32-coefficient groups, two vector pairs each.
-    pair(c, 0, 2, 8 + 2 * sb);
-    pair(c, 1, 3, 8 + 2 * sb);
-    pair(c, 4, 6, 9 + 2 * sb);
-    pair(c, 5, 7, 9 + 2 * sb);
-    // len8: four16-coefficient groups. No reduction at this boundary.
-    for r in 0..4 {
-        pair(c, 2 * r, 2 * r + 1, 16 + 4 * sb + r);
+    // SAFETY: Caller guarantees NEON; all table indices stay within `N`.
+    unsafe {
+        let pair = |c: &mut [int16x8_t; 8], a, b, k| {
+            ct_pair(c, a, b, vdupq_n_s16(t.zr[k]), vdupq_n_s16(t.zq[k]))
+        };
+        // len16: two32-coefficient groups, two vector pairs each.
+        pair(c, 0, 2, 8 + 2 * sb);
+        pair(c, 1, 3, 8 + 2 * sb);
+        pair(c, 4, 6, 9 + 2 * sb);
+        pair(c, 5, 7, 9 + 2 * sb);
+        // len8: four16-coefficient groups. No reduction at this boundary.
+        for r in 0..4 {
+            pair(c, 2 * r, 2 * r + 1, 16 + 4 * sb + r);
+        }
     }
 }
 
@@ -1481,22 +1511,25 @@ unsafe fn public_compact_middle2(c: &mut [int16x8_t; 8], sb: usize, t: &Ntt16Tab
 mod public_compact_suffix_fusion_tests {
     use super::*;
     unsafe fn reference_middle2(buf: &mut [i16; N]) {
-        let t = ntt16_tables();
-        let bp = buf.as_mut_ptr();
-        let mut k = 8;
-        for len in [16, 8] {
-            for start in (0..N).step_by(2 * len) {
-                for j in (start..start + len).step_by(8) {
-                    let a = vld1q_s16(bp.add(j));
-                    let b = vld1q_s16(bp.add(j + len));
-                    let v = twiddle16(b, vdupq_n_s16(t.zr[k]), vdupq_n_s16(t.zq[k]));
-                    vst1q_s16(bp.add(j), vaddq_s16(a, v));
-                    vst1q_s16(bp.add(j + len), vsubq_s16(a, v));
+        // SAFETY: Caller guarantees NEON; all offsets stay within `N`.
+        unsafe {
+            let t = ntt16_tables();
+            let bp = buf.as_mut_ptr();
+            let mut k = 8;
+            for len in [16, 8] {
+                for start in (0..N).step_by(2 * len) {
+                    for j in (start..start + len).step_by(8) {
+                        let a = vld1q_s16(bp.add(j));
+                        let b = vld1q_s16(bp.add(j + len));
+                        let v = twiddle16(b, vdupq_n_s16(t.zr[k]), vdupq_n_s16(t.zq[k]));
+                        vst1q_s16(bp.add(j), vaddq_s16(a, v));
+                        vst1q_s16(bp.add(j + len), vsubq_s16(a, v));
+                    }
+                    k += 1;
                 }
-                k += 1;
             }
+            assert_eq!(k, 32);
         }
-        assert_eq!(k, 32);
     }
     #[test]
     fn public_fused_middle2_exact_parent_intermediates_and_twiddles() {

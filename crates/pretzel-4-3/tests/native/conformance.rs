@@ -1,8 +1,9 @@
 //! Public deterministic fixtures and fault controls, never application entropy.
-//! The library is linked unchanged; the public test tape of `entropy.c` supplies its entropy.
+//! The library is linked unchanged; `CTestTape` passes the public test tape of `entropy.c`
+//! explicitly through `EntropySource` without altering `OsEntropy`.
 use pretzel_4_3::*;
 use std::{fs, path::PathBuf};
-// SAFETY: the five symbols are defined in `tests/native/entropy.c`, which
+// SAFETY: the six symbols are defined in `tests/native/entropy.c`, which
 // `scripts/run_kat_replay.py` compiles and links into this program; the
 // signatures match the C definitions.
 unsafe extern "C" {
@@ -11,6 +12,18 @@ unsafe extern "C" {
     fn pretzel_test_tape_calls() -> u64;
     fn pretzel_test_tape_bytes() -> u64;
     fn pretzel_test_tape_suffix(out: *mut u8);
+    fn pretzel_test_logical_entropy(out: *mut u8, len: usize) -> i32;
+}
+struct CTestTape;
+impl EntropySource for CTestTape {
+    fn fill(&mut self, out: &mut [u8]) -> Result<(), EntropyError> {
+        // SAFETY: `out` is writable for `out.len()` bytes; `entropy.c` owns thread-local state.
+        match unsafe { pretzel_test_logical_entropy(out.as_mut_ptr(), out.len()) } {
+            0 => Ok(()),
+            1 => OsEntropy.fill(out),
+            _ => Err(EntropyError),
+        }
+    }
 }
 fn dit() -> u64 {
     let value: u64;
@@ -50,7 +63,7 @@ fn main() {
     let mut max_attempts = 0;
     for key in 0..4u64 {
         start(0x505245545a454c00 + key, 0, false);
-        let pair = keygen(&ctx).unwrap();
+        let pair = keygen_with_entropy(&ctx, &mut CTestTape).unwrap();
         let key_tape = finish();
         assert!(key_tape.0 > 0, "entropy interposition did not run");
         assert_eq!(dit(), before);
@@ -66,8 +79,14 @@ fn main() {
             let context = vec![0x80 | case as u8; [0, 1, 255, 256][case as usize / 2]];
             let seed = 0x434f4e464f524d40 + key * 16 + case;
             start(seed, 0, false);
-            let (signature, attempts) =
-                sign_prepared_with_context_and_stats(&ctx, &sk, &context, &message).unwrap();
+            let (signature, attempts) = sign_prepared_with_context_and_stats_entropy(
+                &ctx,
+                &sk,
+                &context,
+                &message,
+                &mut CTestTape,
+            )
+            .unwrap();
             let tape = finish();
             assert_eq!(signature.len(), SIGNATURE_BYTES);
             assert_eq!(tape.0, u64::from(attempts));
@@ -89,13 +108,32 @@ fn main() {
             for variant in 0..3 {
                 start(seed, 0, false);
                 let actual = match variant {
-                    0 => sign_prepared_with_scratch(&ctx, &sk, &mut scratch, &context, &message)
-                        .map(|(s, n)| {
-                            assert_eq!(n, attempts);
-                            s
-                        }),
-                    1 => sign_with_context(&ctx, &pair.sk, &context, &message),
-                    _ => sign_prepared_with_context(&ctx, &sk, &context, &message),
+                    0 => sign_prepared_with_scratch_and_entropy(
+                        &ctx,
+                        &sk,
+                        &mut scratch,
+                        &context,
+                        &message,
+                        &mut CTestTape,
+                    )
+                    .map(|(s, n)| {
+                        assert_eq!(n, attempts);
+                        s
+                    }),
+                    1 => sign_with_context_and_entropy(
+                        &ctx,
+                        &pair.sk,
+                        &context,
+                        &message,
+                        &mut CTestTape,
+                    ),
+                    _ => sign_prepared_with_context_and_entropy(
+                        &ctx,
+                        &sk,
+                        &context,
+                        &message,
+                        &mut CTestTape,
+                    ),
                 }
                 .unwrap();
                 assert_eq!(finish(), tape);
@@ -109,9 +147,22 @@ fn main() {
                     for owned in [false, true] {
                         start(seed, at, partial);
                         let result = if owned {
-                            sign_prepared_with_scratch(&ctx, &sk, &mut scratch, &context, &message)
+                            sign_prepared_with_scratch_and_entropy(
+                                &ctx,
+                                &sk,
+                                &mut scratch,
+                                &context,
+                                &message,
+                                &mut CTestTape,
+                            )
                         } else {
-                            sign_prepared_with_context_and_stats(&ctx, &sk, &context, &message)
+                            sign_prepared_with_context_and_stats_entropy(
+                                &ctx,
+                                &sk,
+                                &context,
+                                &message,
+                                &mut CTestTape,
+                            )
                         };
                         let failed = finish();
                         assert!(matches!(result, Err(Error::RngFailure)));
@@ -123,7 +174,14 @@ fn main() {
             }
             start(seed, 0, false);
             assert_eq!(
-                sign_prepared_with_context_and_stats(&ctx, &sk, &context, &message).unwrap(),
+                sign_prepared_with_context_and_stats_entropy(
+                    &ctx,
+                    &sk,
+                    &context,
+                    &message,
+                    &mut CTestTape,
+                )
+                .unwrap(),
                 (signature.clone(), attempts)
             );
             assert_eq!(finish(), tape);

@@ -120,7 +120,8 @@ fn tables_reference() -> &'static Tables {
 /// function works on vector values only; it accesses no memory through a raw pointer.
 #[inline(always)]
 unsafe fn raw(a: int32x4_t, b: int32x4_t, m: int32x4_t) -> int32x4_t {
-    vmlsq_n_s32(vmulq_s32(a, b), vqrdmulhq_s32(a, m), P as i32)
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe { vmlsq_n_s32(vmulq_s32(a, b), vqrdmulhq_s32(a, m), P as i32) }
 }
 /// # Safety
 ///
@@ -129,14 +130,18 @@ unsafe fn raw(a: int32x4_t, b: int32x4_t, m: int32x4_t) -> int32x4_t {
 /// function works on vector values only; it accesses no memory through a raw pointer.
 #[inline(always)]
 unsafe fn center(a: int32x4_t) -> int32x4_t {
-    vmlsq_n_s32(a, vrshrq_n_s32::<28>(vqdmulhq_n_s32(a, R)), P as i32)
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe { vmlsq_n_s32(a, vrshrq_n_s32::<28>(vqdmulhq_n_s32(a, R)), P as i32) }
 }
 #[cfg(test)]
 #[inline(always)]
 unsafe fn center_all(buf: &mut [i32; N]) {
-    for j in (0..N).step_by(4) {
-        let p = buf.as_mut_ptr().add(j);
-        vst1q_s32(p, center(vld1q_s32(p)));
+    // SAFETY: Caller guarantees NEON; `j` runs in steps of 4 below `N`.
+    unsafe {
+        for j in (0..N).step_by(4) {
+            let p = buf.as_mut_ptr().add(j);
+            vst1q_s32(p, center(vld1q_s32(p)));
+        }
     }
 }
 #[repr(C, align(8))]

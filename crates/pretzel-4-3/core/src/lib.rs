@@ -1,4 +1,4 @@
-//! Backend of Pretzel-(4,4) (research implementation).
+//! Backend of Pretzel-(4,3) (research implementation).
 
 #![deny(unsafe_op_in_unsafe_fn)]
 // Index loops stay explicit in fixed-time arithmetic so that the access pattern is visible to review.
@@ -107,6 +107,8 @@ pub mod transport;
 pub use entropy::{EntropyError, EntropySource, OsEntropy};
 pub use scratch::SigningScratch;
 pub use secret::SecretKey;
+#[doc(hidden)]
+pub use zeroize;
 
 pub use scheme::{keygen, keygen_with_entropy, Ctx, Error, Keypair, PreparedPk, PreparedSk};
 

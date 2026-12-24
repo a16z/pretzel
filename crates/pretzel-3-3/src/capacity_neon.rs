@@ -8,7 +8,8 @@ use core::arch::aarch64::*;
 /// function works on vector values only; it accesses no memory through a raw pointer.
 #[inline(always)]
 unsafe fn splat(x: i32) -> int32x4_t {
-    vdupq_n_s32(x)
+    // SAFETY: Caller guarantees NEON.
+    unsafe { vdupq_n_s32(x) }
 }
 /// # Safety
 ///
@@ -17,10 +18,13 @@ unsafe fn splat(x: i32) -> int32x4_t {
 /// function works on vector values only; it accesses no memory through a raw pointer.
 #[inline(always)]
 unsafe fn mulhi(x: uint32x4_t, m: u32) -> uint32x4_t {
-    vcombine_u32(
-        vshrn_n_u64::<32>(vmull_n_u32(vget_low_u32(x), m)),
-        vshrn_n_u64::<32>(vmull_n_u32(vget_high_u32(x), m)),
-    )
+    // SAFETY: Caller guarantees NEON.
+    unsafe {
+        vcombine_u32(
+            vshrn_n_u64::<32>(vmull_n_u32(vget_low_u32(x), m)),
+            vshrn_n_u64::<32>(vmull_n_u32(vget_high_u32(x), m)),
+        )
+    }
 }
 const fn center_plane(shift: u32) -> [u8; 48] {
     let mut out = [0; 48];
@@ -63,16 +67,19 @@ static HIGH: [u8; 48] = center_plane(8);
 #[inline(always)]
 unsafe fn c(j: int32x4_t, lo: uint8x16x3_t, hi: uint8x16x3_t) -> int32x4_t {
     // All tables are in registers. The byte index is data, never an address.
-    let index = vreinterpretq_u8_s32(j);
-    let low = vandq_u32(
-        vreinterpretq_u32_u8(vqtbl3q_u8(lo, index)),
-        vdupq_n_u32(255),
-    );
-    let high = vandq_u32(
-        vreinterpretq_u32_u8(vqtbl3q_u8(hi, index)),
-        vdupq_n_u32(255),
-    );
-    vreinterpretq_s32_u32(vorrq_u32(low, vshlq_n_u32::<8>(high)))
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe {
+        let index = vreinterpretq_u8_s32(j);
+        let low = vandq_u32(
+            vreinterpretq_u32_u8(vqtbl3q_u8(lo, index)),
+            vdupq_n_u32(255),
+        );
+        let high = vandq_u32(
+            vreinterpretq_u32_u8(vqtbl3q_u8(hi, index)),
+            vdupq_n_u32(255),
+        );
+        vreinterpretq_s32_u32(vorrq_u32(low, vshlq_n_u32::<8>(high)))
+    }
 }
 /// # Safety
 ///
@@ -81,13 +88,16 @@ unsafe fn c(j: int32x4_t, lo: uint8x16x3_t, hi: uint8x16x3_t) -> int32x4_t {
 /// function works on vector values only; it accesses no memory through a raw pointer.
 #[inline(always)]
 unsafe fn modulo(x: int32x4_t, q: i32) -> int32x4_t {
-    vsubq_s32(
-        vaddq_s32(
-            x,
-            vreinterpretq_s32_u32(vandq_u32(vcltq_s32(x, splat(0)), vdupq_n_u32(q as u32))),
-        ),
-        vreinterpretq_s32_u32(vandq_u32(vcgeq_s32(x, splat(q)), vdupq_n_u32(q as u32))),
-    )
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe {
+        vsubq_s32(
+            vaddq_s32(
+                x,
+                vreinterpretq_s32_u32(vandq_u32(vcltq_s32(x, splat(0)), vdupq_n_u32(q as u32))),
+            ),
+            vreinterpretq_s32_u32(vandq_u32(vcgeq_s32(x, splat(q)), vdupq_n_u32(q as u32))),
+        )
+    }
 }
 /// The caller supplies canonical labels and centered native residuals. The one
 /// division, by q, is a multiplication by the reciprocal 559168, exact on its
@@ -106,78 +116,82 @@ pub(super) unsafe fn scan(
     residual: &[i32; 768],
     local: &mut [i32; 768],
 ) -> (u64, u64) {
-    let lo = uint8x16x3_t(
-        vld1q_u8(LOW.as_ptr()),
-        vld1q_u8(LOW.as_ptr().add(16)),
-        vld1q_u8(LOW.as_ptr().add(32)),
-    );
-    let hi = uint8x16x3_t(
-        vld1q_u8(HIGH.as_ptr()),
-        vld1q_u8(HIGH.as_ptr().add(16)),
-        vld1q_u8(HIGH.as_ptr().add(32)),
-    );
-    let ml = uint8x16x3_t(
-        vld1q_u8(MID_LOW.as_ptr()),
-        vld1q_u8(MID_LOW.as_ptr().add(16)),
-        vld1q_u8(MID_LOW.as_ptr().add(32)),
-    );
-    let mh = uint8x16x3_t(
-        vld1q_u8(MID_HIGH.as_ptr()),
-        vld1q_u8(MID_HIGH.as_ptr().add(16)),
-        vld1q_u8(MID_HIGH.as_ptr().add(32)),
-    );
-    let mut bad = vdupq_n_u32(0);
-    let mut count = vdupq_n_u32(0);
-    for i in (0..768).step_by(4) {
-        let u = vld1q_s32(labels.as_ptr().add(i));
-        let r = vld1q_s32(residual.as_ptr().add(i));
-        let x = modulo(vsubq_s32(c(u, lo, hi), r), 7681);
-        let j = vreinterpretq_s32_u32(mulhi(vreinterpretq_u32_s32(vmulq_n_s32(x, 34)), 559168));
-        let s = vsubq_s32(
-            splat(1),
-            vreinterpretq_s32_u32(vandq_u32(
-                vcleq_s32(vaddq_s32(x, x), c(j, ml, mh)),
-                vdupq_n_u32(2),
-            )),
+    // SAFETY: Caller guarantees NEON; table loads cover the 48-byte static tables and the loop
+    // steps by 4 across the 768-element input/output arrays.
+    unsafe {
+        let lo = uint8x16x3_t(
+            vld1q_u8(LOW.as_ptr()),
+            vld1q_u8(LOW.as_ptr().add(16)),
+            vld1q_u8(LOW.as_ptr().add(32)),
         );
-        let difference = vsubq_s32(u, j);
-        let distance = vsubq_s32(
-            vaddq_s32(
-                difference,
+        let hi = uint8x16x3_t(
+            vld1q_u8(HIGH.as_ptr()),
+            vld1q_u8(HIGH.as_ptr().add(16)),
+            vld1q_u8(HIGH.as_ptr().add(32)),
+        );
+        let ml = uint8x16x3_t(
+            vld1q_u8(MID_LOW.as_ptr()),
+            vld1q_u8(MID_LOW.as_ptr().add(16)),
+            vld1q_u8(MID_LOW.as_ptr().add(32)),
+        );
+        let mh = uint8x16x3_t(
+            vld1q_u8(MID_HIGH.as_ptr()),
+            vld1q_u8(MID_HIGH.as_ptr().add(16)),
+            vld1q_u8(MID_HIGH.as_ptr().add(32)),
+        );
+        let mut bad = vdupq_n_u32(0);
+        let mut count = vdupq_n_u32(0);
+        for i in (0..768).step_by(4) {
+            let u = vld1q_s32(labels.as_ptr().add(i));
+            let r = vld1q_s32(residual.as_ptr().add(i));
+            let x = modulo(vsubq_s32(c(u, lo, hi), r), 7681);
+            let j = vreinterpretq_s32_u32(mulhi(vreinterpretq_u32_s32(vmulq_n_s32(x, 34)), 559168));
+            let s = vsubq_s32(
+                splat(1),
                 vreinterpretq_s32_u32(vandq_u32(
-                    vcltq_s32(difference, splat(-17)),
-                    vdupq_n_u32(34),
+                    vcleq_s32(vaddq_s32(x, x), c(j, ml, mh)),
+                    vdupq_n_u32(2),
                 )),
-            ),
-            vreinterpretq_s32_u32(vandq_u32(vcgeq_s32(difference, splat(17)), vdupq_n_u32(34))),
-        );
-        let directed = vmulq_s32(distance, s);
-        let a = vceqq_s32(directed, splat(0));
-        let b = vceqq_s32(directed, splat(1));
-        let d = vceqq_s32(directed, splat(-1));
-        let e = vceqq_s32(directed, splat(2));
-        let k = vaddq_u32(
-            vaddq_u32(vandq_u32(b, vdupq_n_u32(1)), vandq_u32(d, vdupq_n_u32(2))),
-            vandq_u32(e, vdupq_n_u32(3)),
-        );
-        vst1q_s32(local.as_mut_ptr().add(i), vreinterpretq_s32_u32(k));
-        count = vaddq_u32(
-            count,
-            vandq_u32(vcgeq_u32(k, vdupq_n_u32(2)), vdupq_n_u32(1)),
-        );
-        bad = vorrq_u32(bad, vmvnq_u32(vorrq_u32(vorrq_u32(a, b), vorrq_u32(d, e))));
-        bad = vorrq_u32(
-            bad,
-            vcgtq_u32(
-                vreinterpretq_u32_s32(vabsq_s32(r)),
-                vdupq_n_u32(FORMAT_RES_LIMIT as u32),
-            ),
-        );
+            );
+            let difference = vsubq_s32(u, j);
+            let distance = vsubq_s32(
+                vaddq_s32(
+                    difference,
+                    vreinterpretq_s32_u32(vandq_u32(
+                        vcltq_s32(difference, splat(-17)),
+                        vdupq_n_u32(34),
+                    )),
+                ),
+                vreinterpretq_s32_u32(vandq_u32(vcgeq_s32(difference, splat(17)), vdupq_n_u32(34))),
+            );
+            let directed = vmulq_s32(distance, s);
+            let a = vceqq_s32(directed, splat(0));
+            let b = vceqq_s32(directed, splat(1));
+            let d = vceqq_s32(directed, splat(-1));
+            let e = vceqq_s32(directed, splat(2));
+            let k = vaddq_u32(
+                vaddq_u32(vandq_u32(b, vdupq_n_u32(1)), vandq_u32(d, vdupq_n_u32(2))),
+                vandq_u32(e, vdupq_n_u32(3)),
+            );
+            vst1q_s32(local.as_mut_ptr().add(i), vreinterpretq_s32_u32(k));
+            count = vaddq_u32(
+                count,
+                vandq_u32(vcgeq_u32(k, vdupq_n_u32(2)), vdupq_n_u32(1)),
+            );
+            bad = vorrq_u32(bad, vmvnq_u32(vorrq_u32(vorrq_u32(a, b), vorrq_u32(d, e))));
+            bad = vorrq_u32(
+                bad,
+                vcgtq_u32(
+                    vreinterpretq_u32_s32(vabsq_s32(r)),
+                    vdupq_n_u32(FORMAT_RES_LIMIT as u32),
+                ),
+            );
+        }
+        (
+            0u64.wrapping_sub(u64::from(vmaxvq_u32(bad) != 0)),
+            u64::from(vaddvq_u32(count)),
+        )
     }
-    (
-        0u64.wrapping_sub(u64::from(vmaxvq_u32(bad) != 0)),
-        u64::from(vaddvq_u32(count)),
-    )
 }
 #[cfg(test)]
 mod tests {

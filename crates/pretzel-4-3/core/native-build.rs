@@ -29,9 +29,9 @@ fn main(){
  c.arg("-fno-omit-frame-pointer");assert!(c.status().unwrap().success());println!("cargo:rerun-if-changed={}",file);
  }
  println!("cargo:rerun-if-changed=src/reservoir-main.c");println!("cargo:rerun-if-changed=src/reservoir-full.c");
- let mut archive=native_tool("AR", "llvm-ar-19", "ar"); archive.arg("crs").arg(out.join("libinterval_transport.a")).arg(out.join("interval-transport.o")).arg(out.join("wrapper.o")).arg(out.join("reservoir.o")).arg(out.join("warm-tail192.o")).arg(out.join("warm-tail-wrapper425.o")).arg(out.join("all-warm-gathers425.o")).arg(out.join("reservoir-tables.o")).arg(out.join("reservoir-wrapper.o"));
+ let mut archive=native_tool("AR", "llvm-ar-19", "ar"); archive.arg("crs").arg(out.join("libpretzel43_native.a")).arg(out.join("interval-transport.o")).arg(out.join("wrapper.o")).arg(out.join("reservoir.o")).arg(out.join("warm-tail192.o")).arg(out.join("warm-tail-wrapper425.o")).arg(out.join("all-warm-gathers425.o")).arg(out.join("reservoir-tables.o")).arg(out.join("reservoir-wrapper.o"));
  {archive.arg(out.join("transport-tables.o"));}
  assert!(archive.status().unwrap().success());
- println!("cargo:rustc-link-search=native={}",out.display());println!("cargo:rustc-link-lib=static=interval_transport");
+ println!("cargo:rustc-link-search=native={}",out.display());println!("cargo:rustc-link-lib=static=pretzel43_native");
  println!("cargo:rerun-if-changed=src/interval-erased-wrapper.S");println!("cargo:rerun-if-changed=src/interval-transport.c");println!("cargo:rerun-if-changed=src/interval-centered7-prepare.h");println!("cargo:rerun-if-changed=src/interval-geometric.c");println!("cargo:rerun-if-changed=src/interval-geometric-prepare.c");
 }

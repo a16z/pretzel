@@ -387,14 +387,17 @@ unsafe fn append_major_reference(
     count: u16,
     n: u8,
 ) {
-    for seg in 0..4 {
-        let ix = append_index::<64>(count, n, seg);
-        for p in 0..5 {
-            append_plane(
-                queue[p].as_mut_ptr().add(16 * seg),
-                vqtbl1q_u8(payload[p], map),
-                ix,
-            );
+    // SAFETY: Caller guarantees NEON; `16 * seg` stays inside each 64-byte queue row.
+    unsafe {
+        for seg in 0..4 {
+            let ix = append_index::<64>(count, n, seg);
+            for p in 0..5 {
+                append_plane(
+                    queue[p].as_mut_ptr().add(16 * seg),
+                    vqtbl1q_u8(payload[p], map),
+                    ix,
+                );
+            }
         }
     }
 }
@@ -411,18 +414,21 @@ unsafe fn append_major_tbx(
     map: uint8x16_t,
     count: u16,
 ) {
-    let offsets = [0u8, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
-    let offset = vld1q_u8(offsets.as_ptr());
-    // Essential overflow guard: count can exceed 255, but never 2560.
-    let dead = vdupq_n_u8(opaque_mask(0u64.wrapping_sub((count >= 64) as u64)) as u8);
-    for seg in 0..4 {
-        let pos = vaddq_u8(offset, vdupq_n_u8((16 * seg) as u8));
-        let relative = vsubq_u8(pos, vdupq_n_u8(count as u8));
-        // map[n..] is 255. TBX, unlike TBL, also keeps 255 for relative>=16.
-        let source = vorrq_u8(vqtbx1q_u8(vdupq_n_u8(255), map, relative), dead);
-        for p in 0..5 {
-            let dst = queue[p].as_mut_ptr().add(16 * seg);
-            vst1q_u8(dst, vqtbx1q_u8(vld1q_u8(dst), payload[p], source));
+    // SAFETY: Caller guarantees NEON; `16 * seg` stays inside each 64-byte queue row.
+    unsafe {
+        let offsets = [0u8, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+        let offset = vld1q_u8(offsets.as_ptr());
+        // Essential overflow guard: count can exceed 255, but never 2560.
+        let dead = vdupq_n_u8(opaque_mask(0u64.wrapping_sub((count >= 64) as u64)) as u8);
+        for seg in 0..4 {
+            let pos = vaddq_u8(offset, vdupq_n_u8((16 * seg) as u8));
+            let relative = vsubq_u8(pos, vdupq_n_u8(count as u8));
+            // map[n..] is 255. TBX, unlike TBL, also keeps 255 for relative>=16.
+            let source = vorrq_u8(vqtbx1q_u8(vdupq_n_u8(255), map, relative), dead);
+            for p in 0..5 {
+                let dst = queue[p].as_mut_ptr().add(16 * seg);
+                vst1q_u8(dst, vqtbx1q_u8(vld1q_u8(dst), payload[p], source));
+            }
         }
     }
 }
@@ -435,29 +441,32 @@ mod proposal_append_tests {
     /// The CPU must have NEON (every AArch64 target of this crate has it). There is no other
     /// requirement: all loads read local 16-byte arrays.
     unsafe fn check(mask: u16, count: u16, seed: &mut u64) {
-        let pending: [u8; 16] = core::array::from_fn(|i| ((mask >> i) & 1) as u8);
-        let (map, n) = compact_indices(vld1q_u8(pending.as_ptr()));
-        let mut next = || {
-            *seed ^= *seed << 13;
-            *seed ^= *seed >> 7;
-            *seed ^= *seed << 17;
-            *seed as u8
-        };
-        let bytes: [[u8; 16]; 5] = core::array::from_fn(|_| core::array::from_fn(|_| next()));
-        let payload = core::array::from_fn(|p| vld1q_u8(bytes[p].as_ptr()));
-        let mut a: [[u8; 64]; 5] = core::array::from_fn(|_| {
-            core::array::from_fn(|i| {
-                if i < usize::from(count).min(64) {
-                    next()
-                } else {
-                    0
-                }
-            })
-        });
-        let mut b = a;
-        append_major_reference(&mut a, payload, map, count, n);
-        append_major_tbx(&mut b, payload, map, count);
-        assert_eq!(a, b, "mask={mask} count={count}");
+        // SAFETY: Caller guarantees NEON; all loads/stores stay in local arrays.
+        unsafe {
+            let pending: [u8; 16] = core::array::from_fn(|i| ((mask >> i) & 1) as u8);
+            let (map, n) = compact_indices(vld1q_u8(pending.as_ptr()));
+            let mut next = || {
+                *seed ^= *seed << 13;
+                *seed ^= *seed >> 7;
+                *seed ^= *seed << 17;
+                *seed as u8
+            };
+            let bytes: [[u8; 16]; 5] = core::array::from_fn(|_| core::array::from_fn(|_| next()));
+            let payload = core::array::from_fn(|p| vld1q_u8(bytes[p].as_ptr()));
+            let mut a: [[u8; 64]; 5] = core::array::from_fn(|_| {
+                core::array::from_fn(|i| {
+                    if i < usize::from(count).min(64) {
+                        next()
+                    } else {
+                        0
+                    }
+                })
+            });
+            let mut b = a;
+            append_major_reference(&mut a, payload, map, count, n);
+            append_major_tbx(&mut b, payload, map, count);
+            assert_eq!(a, b, "mask={mask} count={count}");
+        }
     }
     #[test]
     fn proposal_append_all_masks_boundaries_and_random() {

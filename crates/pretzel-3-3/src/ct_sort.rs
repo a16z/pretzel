@@ -75,55 +75,58 @@ pub(crate) fn sort_u32(words: &mut [u32]) {
 #[target_feature(enable = "neon")]
 unsafe fn sort_u32_neon(words: &mut [u32]) {
     use core::arch::aarch64::*;
-    let ptr = words.as_mut_ptr();
-    let n = words.len();
-    let mut width = 2;
-    while width <= n {
-        let mut distance = width / 2;
-        while distance != 0 {
-            if distance >= 4 {
-                for base in (0..n).step_by(2 * distance) {
-                    for offset in (0..distance).step_by(4) {
-                        let i = base + offset;
-                        let j = i + distance;
+    // SAFETY: Caller guarantees NEON and power-of-two length >= 4.
+    unsafe {
+        let ptr = words.as_mut_ptr();
+        let n = words.len();
+        let mut width = 2;
+        while width <= n {
+            let mut distance = width / 2;
+            while distance != 0 {
+                if distance >= 4 {
+                    for base in (0..n).step_by(2 * distance) {
+                        for offset in (0..distance).step_by(4) {
+                            let i = base + offset;
+                            let j = i + distance;
+                            let a = vld1q_u32(ptr.add(i));
+                            let b = vld1q_u32(ptr.add(j));
+                            let lo = vminq_u32(a, b);
+                            let hi = vmaxq_u32(a, b);
+                            let (x, y) = if i & width == 0 { (lo, hi) } else { (hi, lo) };
+                            vst1q_u32(ptr.add(i), x);
+                            vst1q_u32(ptr.add(j), y);
+                        }
+                    }
+                } else {
+                    let lanes = if width == 2 {
+                        [u32::MAX, 0, 0, u32::MAX]
+                    } else if distance == 1 {
+                        [u32::MAX, 0, u32::MAX, 0]
+                    } else {
+                        [u32::MAX, u32::MAX, 0, 0]
+                    };
+                    let mask = vld1q_u32(lanes.as_ptr());
+                    for i in (0..n).step_by(4) {
                         let a = vld1q_u32(ptr.add(i));
-                        let b = vld1q_u32(ptr.add(j));
+                        let b = if distance == 1 {
+                            vrev64q_u32(a)
+                        } else {
+                            vextq_u32::<2>(a, a)
+                        };
                         let lo = vminq_u32(a, b);
                         let hi = vmaxq_u32(a, b);
-                        let (x, y) = if i & width == 0 { (lo, hi) } else { (hi, lo) };
-                        vst1q_u32(ptr.add(i), x);
-                        vst1q_u32(ptr.add(j), y);
+                        let mask = if i & width == 0 {
+                            mask
+                        } else {
+                            vmvnq_u32(mask)
+                        };
+                        vst1q_u32(ptr.add(i), vbslq_u32(mask, lo, hi));
                     }
                 }
-            } else {
-                let lanes = if width == 2 {
-                    [u32::MAX, 0, 0, u32::MAX]
-                } else if distance == 1 {
-                    [u32::MAX, 0, u32::MAX, 0]
-                } else {
-                    [u32::MAX, u32::MAX, 0, 0]
-                };
-                let mask = vld1q_u32(lanes.as_ptr());
-                for i in (0..n).step_by(4) {
-                    let a = vld1q_u32(ptr.add(i));
-                    let b = if distance == 1 {
-                        vrev64q_u32(a)
-                    } else {
-                        vextq_u32::<2>(a, a)
-                    };
-                    let lo = vminq_u32(a, b);
-                    let hi = vmaxq_u32(a, b);
-                    let mask = if i & width == 0 {
-                        mask
-                    } else {
-                        vmvnq_u32(mask)
-                    };
-                    vst1q_u32(ptr.add(i), vbslq_u32(mask, lo, hi));
-                }
+                distance /= 2;
             }
-            distance /= 2;
+            width *= 2;
         }
-        width *= 2;
     }
 }
 

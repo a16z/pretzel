@@ -1,3 +1,4 @@
+#![deny(unsafe_op_in_unsafe_fn)]
 //! Pretzel-(3,3) signature scheme (research candidate).
 
 // Index loops stay explicit in fixed-time arithmetic so that the access pattern is visible to review.
@@ -93,7 +94,7 @@ pub mod transport;
 
 // The public interface of the crate: Pretzel-(3,3) with 1135-byte signatures.
 // Everything else that is still `pub` is hidden from the documentation and is not an interface,
-// except `scheme::fixed_profile_key`, the interface for the 1312-byte public-key body.
+// except `scheme::fixed_profile_key`, the interface for the 1280-byte raw public key.
 mod api;
 
 pub use api::{
@@ -173,7 +174,7 @@ mod direct_ntt_profile;
 mod dither_setup;
 mod signature_codec;
 
-// The test file `public_preparation_wire_tests.rs`, shared with the Pretzel-(4,4) backend, names
+// The test file `public_preparation_wire_tests.rs`, shared with the Pretzel-(4,3) backend, names
 // the codec module as that crate does.
 #[cfg(test)]
 use crate::signature_codec as rice_codec;

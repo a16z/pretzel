@@ -1,3 +1,4 @@
+#![deny(unsafe_op_in_unsafe_fn)]
 //! Proposal sampling for the high-precision signer.
 //! `conditional_initial` supplies its initial proposal.
 // Index loops stay explicit in fixed-time arithmetic so that the access pattern is visible to review.

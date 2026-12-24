@@ -84,21 +84,24 @@ fn private_saturating_sub(value: u32, amount: u32) -> u32 {
 /// reads of 256 bytes; the four unaligned 64-byte table loads cover exactly that range.
 #[inline(always)]
 unsafe fn lookup(row: *const u8, col: uint8x16_t) -> uint8x16_t {
-    let mut out = vdupq_n_u8(0);
-    for b in 0..4 {
-        let p = row.add(64 * b);
-        let t = uint8x16x4_t(
-            vld1q_u8(p),
-            vld1q_u8(p.add(16)),
-            vld1q_u8(p.add(32)),
-            vld1q_u8(p.add(48)),
-        );
-        out = vorrq_u8(
-            out,
-            vqtbl4q_u8(t, vsubq_u8(col, vdupq_n_u8((64 * b) as u8))),
-        );
+    // SAFETY: Caller guarantees NEON and 256 readable bytes at `row`.
+    unsafe {
+        let mut out = vdupq_n_u8(0);
+        for b in 0..4 {
+            let p = row.add(64 * b);
+            let t = uint8x16x4_t(
+                vld1q_u8(p),
+                vld1q_u8(p.add(16)),
+                vld1q_u8(p.add(32)),
+                vld1q_u8(p.add(48)),
+            );
+            out = vorrq_u8(
+                out,
+                vqtbl4q_u8(t, vsubq_u8(col, vdupq_n_u8((64 * b) as u8))),
+            );
+        }
+        out
     }
-    out
 }
 /// cursor<=512, so byte indices plus offsets are at most 127, never wrap.
 ///
@@ -109,27 +112,30 @@ unsafe fn lookup(row: *const u8, col: uint8x16_t) -> uint8x16_t {
 /// and `cursor` only selects bytes inside registers.
 #[inline(never)]
 unsafe fn window(record: &[u8; 64], cursor: u16, out: &mut [u8; 64]) {
-    let p = record.as_ptr();
-    let table = uint8x16x4_t(
-        vld1q_u8(p),
-        vld1q_u8(p.add(16)),
-        vld1q_u8(p.add(32)),
-        vld1q_u8(p.add(48)),
-    );
-    let ix = [0u8, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
-    let base = vaddq_u8(vld1q_u8(ix.as_ptr()), vdupq_n_u8((cursor / 8) as u8));
-    let mut blocks = [vdupq_n_u8(0); 5];
-    for j in 0..4 {
-        blocks[j] = vqtbl4q_u8(table, vaddq_u8(base, vdupq_n_u8((16 * j) as u8)));
-    }
-    let shift = (cursor % 8) as i8;
-    for j in 0..4 {
-        let next = vextq_u8::<1>(blocks[j], blocks[j + 1]);
-        let x = vorrq_u8(
-            vshlq_u8(blocks[j], vdupq_n_s8(shift)),
-            vshlq_u8(next, vdupq_n_s8(shift - 8)),
+    // SAFETY: Caller guarantees NEON; all loads/stores stay within the 64-byte arrays.
+    unsafe {
+        let p = record.as_ptr();
+        let table = uint8x16x4_t(
+            vld1q_u8(p),
+            vld1q_u8(p.add(16)),
+            vld1q_u8(p.add(32)),
+            vld1q_u8(p.add(48)),
         );
-        vst1q_u8(out.as_mut_ptr().add(16 * j), x);
+        let ix = [0u8, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+        let base = vaddq_u8(vld1q_u8(ix.as_ptr()), vdupq_n_u8((cursor / 8) as u8));
+        let mut blocks = [vdupq_n_u8(0); 5];
+        for j in 0..4 {
+            blocks[j] = vqtbl4q_u8(table, vaddq_u8(base, vdupq_n_u8((16 * j) as u8)));
+        }
+        let shift = (cursor % 8) as i8;
+        for j in 0..4 {
+            let next = vextq_u8::<1>(blocks[j], blocks[j + 1]);
+            let x = vorrq_u8(
+                vshlq_u8(blocks[j], vdupq_n_s8(shift)),
+                vshlq_u8(next, vdupq_n_s8(shift - 8)),
+            );
+            vst1q_u8(out.as_mut_ptr().add(16 * j), x);
+        }
     }
 }
 /// All eight physical records run; padded lanes never load nonexistent records.

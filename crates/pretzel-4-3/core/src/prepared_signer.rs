@@ -54,6 +54,46 @@ pub fn sign_prepared_with_context_and_stats(
     sign_prepared_cached_using(ctx, psk, context, msg, &mut OsEntropy)
 }
 
+#[cfg(feature = "conformance")]
+#[doc(hidden)]
+pub fn sign_with_context_and_entropy(
+    ctx: &Ctx,
+    sk: &[u8],
+    context: &[u8],
+    msg: &[u8],
+    rng: &mut impl EntropySource,
+) -> Result<(Vec<u8>, u32), Error> {
+    super::with_signing_guard(|| {
+        let prepared = PreparedSk::new(sk)?;
+        sign_prepared_cached_using(ctx, &prepared, context, msg, rng)
+    })
+}
+
+#[cfg(feature = "conformance")]
+#[doc(hidden)]
+pub fn sign_prepared_with_context_and_stats_entropy(
+    ctx: &Ctx,
+    psk: &PreparedSk,
+    context: &[u8],
+    msg: &[u8],
+    rng: &mut impl EntropySource,
+) -> Result<(Vec<u8>, u32), Error> {
+    sign_prepared_cached_using(ctx, psk, context, msg, rng)
+}
+
+#[cfg(feature = "conformance")]
+#[doc(hidden)]
+pub fn sign_prepared_with_scratch_and_entropy(
+    ctx: &Ctx,
+    psk: &PreparedSk,
+    scratch: &mut SigningScratch,
+    context: &[u8],
+    msg: &[u8],
+    rng: &mut impl EntropySource,
+) -> Result<(Vec<u8>, u32), Error> {
+    sign_rice_prepared_using_scratch(ctx, psk, context, msg, rng, scratch)
+}
+
 // Only erased allocation capacity crosses calls. No key, entropy, transcript,
 // stream cursor or signature is cached. Taking ownership ends the TLS borrow
 // before signing or allocation. A cold, nested or unavailable-TLS call falls
@@ -390,7 +430,7 @@ fn sign_rice_attempt(
     } = buffers;
 
     let mat = &ppk.mat;
-    let rho = randomness.rho;
+    let rho = &randomness.rho;
     // The dither is the public vector of the prepared key.
 
     let delta = ppk.static_dither();
@@ -444,7 +484,7 @@ fn sign_rice_attempt(
             ub[j] = label as u8;
         }
     }
-    let c = stage!(4, challenge::fold(&ppk.challenge_bytes(mu, &rho, ub)));
+    let c = stage!(4, challenge::fold(&ppk.challenge_bytes(mu, rho, ub)));
     // fixed-round transport over dense rotations; the sign is mask-selected.
     let mut correlations = crate::correlation::State::empty();
     stage!(18, key.correlations.start_into(&z, &mut correlations));
@@ -563,7 +603,7 @@ fn sign_rice_attempt(
     // mask, so the packing runs only on an admitted attempt. The single
     // abort bit per attempt is the public attempt outcome.
     let sig = &mut sig[..RICE_SIGNATURE_BYTES];
-    sig[..SALT_BYTES].copy_from_slice(&rho);
+    sig[..SALT_BYTES].copy_from_slice(&rho[..]);
     {
         let (resp, hint) = sig[SALT_BYTES..].split_at_mut(RICE_RESPONSE_BYTES);
         {

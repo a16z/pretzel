@@ -13,7 +13,7 @@ fn main() {
             &env::var("CARGO_CFG_TARGET_OS").unwrap(),
             &env::var("CARGO_CFG_TARGET_ENDIAN").unwrap()
         ),
-        "unsupported target: PRETZEL (5,5) requires macOS AArch64"
+        "unsupported target: PRETZEL (5,4) requires macOS AArch64"
     );
     require_dot_product();
     println!("cargo:rerun-if-changed=src/interval-key256-table.h");
@@ -61,13 +61,13 @@ fn main() {
     let mut archive = native_tool("AR", "llvm-ar-19", "ar");
     archive
         .arg("crs")
-        .arg(out.join("libinterval_transport.a"))
+        .arg(out.join("libpretzel54_native.a"))
         .arg(out.join("interval-transport.o"))
         .arg(out.join("wrapper.o"))
         .arg(out.join("reservoir-wrapper.o"));
     assert!(archive.status().unwrap().success());
     println!("cargo:rustc-link-search=native={}", out.display());
-    println!("cargo:rustc-link-lib=static=interval_transport");
+    println!("cargo:rustc-link-lib=static=pretzel54_native");
     println!("cargo:rerun-if-changed=src/interval-erased-wrapper.S");
     println!("cargo:rerun-if-changed=src/interval-transport.c");
     println!("cargo:rerun-if-changed=src/interval-centered10-prepare.h");
