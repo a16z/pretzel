@@ -5,10 +5,10 @@ Run: python3 crates/pretzel-4-3/core/generators/check_sampler_bounds.py --check
 
 `core/src/aux32_initial.rs` states a bound on the weighted product of a mask
 with a key that rests on four figures: a mask coefficient of an output is at
-most 739 (secret block) or 937 (error block) in magnitude, and a value held
-in an aborted attempt is at most 744 or 946. `core/src/params.rs` adds 108
-for the leading block. This program derives the figures from the tables and
-compares them with the two source files.
+most 650 (secret block) or 826 (error block) in magnitude, and a value held
+in an aborted attempt is at most 662 or 836. `core/src/params.rs` adds 94
+(96 held) for the leading block. This program derives the figures from the
+tables and compares them with the two source files.
 
 What is computed. The Gaussian boundaries are reconstructed from `params.rs`
 and `fixed.rs` at 240 and 320 decimal digits (`scripts/spec_sampler.py`); the
@@ -24,9 +24,9 @@ and a draw equal to a prefix or not below the normalizer aborts the attempt.
 - A draw equal to a prefix b[j] selects the count of prefixes <= b[j].
 
 The program also recomputes the two products of the comment: the largest
-value of 196 * a * n_s + 121 * b * n_e over 0 <= n_s, n_e <= 1024 with
-196 * n_s + 121 * n_e <= SHELL_HI - W0, for (a, b) = (744, 946) and for the
-table maxima (1064, 1355).
+value of 196 * a * n_s + 121 * b * n_e over 0 <= n_s <= 1024, 0 <= n_e <= 768
+with 196 * n_s + 121 * n_e <= SHELL_HI - W0, for (a, b) = (662, 836) and for
+the table maxima (938, 1194).
 
 What is not computed. That the alias, tree and queue routines of the signer
 select the same count as the reference classifier for every draw is the

@@ -66,7 +66,7 @@ by default and eight with the feature. Two of them, `spec-domains` and `dit`,
 each start a nested release build of `core` in a temporary target directory
 and run backend tests there; the backend command below runs those tests too.
 
-The library of `core` has 315 tests in both configurations, and CI runs all
+The library of `core` has 306 tests in both configurations, and CI runs all
 of them. The command:
 
 ```sh
@@ -103,7 +103,7 @@ See [tests/native](tests/native/README.md).
 `kat/gen_spec_tables.py --check` regenerates `kat/spec_domains_table.tex`, the
 table of hash domain strings that the test `spec-domains` compares with the
 source. [core/generators](core/generators/README.md)
-regenerates 43 table files and one assembly file byte for byte.
+regenerates 33 table files and one assembly file byte for byte.
 
 ## Secret data and timing protection
 
@@ -197,8 +197,8 @@ signs through `sign_prepared_with_scratch` and `sign_prepared_with_stats` and
 requires every word from 1024 to 73728 bytes below the calling frame to be
 zero and the pattern beyond the extent to be intact;
 `key_import_erases_the_stack_below_its_entry` imports valid keys and five
-invalid encodings of each (an empty key, a truncated key, a changed format
-tag, a secret coefficient code that is not allowed, a changed public-key
+invalid encodings of each (an empty key, a truncated key, a changed matrix
+seed, a secret coefficient code that is not allowed, a changed public-key
 hash) and requires the same from 4096 to 393216 bytes. Without the feature
 these two tests are not compiled.
 

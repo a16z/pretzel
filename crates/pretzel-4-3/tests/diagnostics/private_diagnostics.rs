@@ -2,7 +2,7 @@
 #![allow(dead_code, unexpected_cfgs)]
 
 mod params {
-    // The upper key-shell bound of Pretzel-(4,4); no secret key is used by these controls.
+    // Synthetic upper key-shell bound (above Pretzel-(4,3)'s 178_555); no secret key is used by these controls.
     pub const SHELL_HI: u64 = 193_391;
 }
 #[path = "../../core/src/ct_gram_registers.rs"]

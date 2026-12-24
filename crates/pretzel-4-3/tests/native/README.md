@@ -1,4 +1,4 @@
-# Known-answer executables of Pretzel-(4,4)
+# Known-answer executables of Pretzel-(4,3)
 
 `scripts/run_kat_replay.py` builds the library with the `conformance` feature
 and links it with the files of this directory. See the crate README for the

@@ -30,18 +30,23 @@
     loop;
 - the dependency policy: licences, advisories and sources (`deny.toml`);
 - that the files with a generator are reproduced byte for byte: the hash
-  domain table of Pretzel-(4,3), 43 table files of `crates/pretzel-4-3/core`
-  and `crates/pretzel-5-4`, and one assembly file (the
+  domain table of Pretzel-(4,3), 33 table files of `crates/pretzel-4-3/core`
+  and `crates/pretzel-5-4`, one assembly file (the
   [generators README](../crates/pretzel-4-3/core/generators/README.md) lists
-  them and the files without a generator). No file of `crates/pretzel-3-3`
-  is among them;
+  them and the files without a generator), and the six proposal-sampler
+  fixture sets of `crates/pretzel-5-4`
+  (`crates/pretzel-5-4/samplers/generators/gen_proposal_fixtures.py --check`).
+  No file of `crates/pretzel-3-3` is among them;
 - that the largest values the sampler tables of Pretzel-(4,3) can produce,
   recomputed from the tables, are the figures that the sources state
   (`crates/pretzel-4-3/core/generators/check_sampler_bounds.py`);
 - with the feature `stack-wipe`: the stack depth of Pretzel-(5,4) key
-  generation against the extent that key generation then erases;
+  generation against the extent that key generation then erases, plus the
+  pure-Python self-tests of the stack-depth analyzer
+  (`crates/pretzel-5-4/scripts/test_stack_depth*.py`);
 - with the feature `stack-wipe`: the stack that the key import erases, at the
-  three parameter sets, and the stack that signing with a prepared key
+  three parameter sets (including the `level5-import-scrub` job for
+  Pretzel-(5,4)), and the stack that signing with a prepared key
   erases, at Pretzel-(3,3) and Pretzel-(4,3) only, each observed on a painted
   stack (an observation of the test builds, not a bound on the depth of
   either). No test paints the stack around signing at Pretzel-(5,4), or

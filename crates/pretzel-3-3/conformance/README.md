@@ -8,9 +8,9 @@ seeds and their outputs, never keys that may be used.
 ## `known-answer.txt`
 
 The output of the `rank3_golden` executable (`known_answer.rs`; the replay itself is
-`known_answer_replay.rs`): 169093 bytes, a header line, four public keys and 64
+`known_answer_replay.rs`): 165525 bytes, a header line, four public keys and 64
 signatures of 1135 bytes, with attempt counts and entropy continuation. Its
-SHA-256 is `6f6ed860caf01c76fd7bbe7d4362016ee67a04bf233f7663d7def2a30ac613a0`.
+SHA-256 is `795a56eab3f9fcb49046c29aee092b87fdcbda85d774b3c5e7c0bf76ec099d38`.
 `run_native_checks.py golden` runs the executable in two processes and
 requires both outputs to equal the file byte for byte. The executable also
 checks prepared and scalar verification, malformed inputs and the erasure of
@@ -23,7 +23,7 @@ the little-endian seed.
 ## `keygen-digests.json`
 
 For the seeds 0 to 15 of the `rank3_key_bytes` executable (`key_bytes.rs`):
-the SHA-256 of the 1326-byte public key and of the 526-byte secret key, and
+the SHA-256 of the 1280-byte public key and of the 480-byte secret key, and
 the entropy record (the lengths of the entropy requests of key generation and
 the next 64 bytes of the test tape). `run_native_checks.py keys` runs the
 executable in two processes, requires identical outputs, and compares every
@@ -40,5 +40,5 @@ The library tests by full name. `required` maps each test to the status it
 must report (`ok` or `ignored`); `excluded` would list tests that are skipped,
 each with its reason, and is empty. `run_native_checks.py tests` fails when
 the test executable contains a test that is in neither list, when a listed
-test is missing, and when a result differs. Expected: 282 passed, 0 ignored,
+test is missing, and when a result differs. Expected: 278 passed, 0 ignored,
 0 excluded.

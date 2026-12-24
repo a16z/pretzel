@@ -12,7 +12,7 @@ source. It is not a review of the emitted machine code.
 | Secret and error spectra | `s0_ntt: Zeroizing<[CompactPoly; ELL]>` and `e_ntt: Zeroizing<[CompactPoly; M]>` in `scheme.rs`; erased when they leave scope, on return, error and unwinding. |
 | Public vector $b = A_0 s_0 + e$ | computed directly in the NTT domain by `neon::dot_compact_plus_e_into` into `b_hat: [[i16; N]; M]`; intermediate products remain in NEON registers and $A_0 s_0$ is never materialized in memory. |
 | Packed coefficients | `packed: [u64; (ELL + M) * 8]` wrapped in `ct_erase::StackByteGuard` (384 bytes) in `scheme.rs`. `pack_cbd1_trits_from_words` writes each byte directly from `raw` and `StackByteGuard::drop` erases the backing words. |
-| Serialized secret key | `sk: Zeroizing<Vec<u8>>`, allocated once with `Vec::with_capacity(14 + SK_BYTES)` including the profile tag, so appending never reallocates. |
+| Serialized secret key | `sk: Zeroizing<Vec<u8>>`, allocated once with `Vec::with_capacity(SK_BYTES)`, so appending never reallocates. |
 | Returned secret key | wrapped in `GuardedDrop`, whose destructor erases the vector with the timing guard held, also on unwinding. |
 | Seeds and PRF key | `Zeroizing` buffers; the matrix seed is also public-key data. |
 

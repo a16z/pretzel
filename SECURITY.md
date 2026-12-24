@@ -12,8 +12,8 @@ If that is unavailable, email both maintainers:
 - Alberto Centelles <[zk_albi@proton.me](mailto:zk_albi@proton.me)>
 - Justin Thaler <[justin.r.thaler@gmail.com](mailto:justin.r.thaler@gmail.com)>
 
-Include the affected commit, the parameter set (Pretzel-(3,3), Pretzel-(4,4) or
-Pretzel-(5,5)), reproduction steps or a reproducer, expected and observed
+Include the affected commit, the parameter set (Pretzel-(3,3), Pretzel-(4,3) or
+Pretzel-(5,4)), reproduction steps or a reproducer, expected and observed
 outcomes, and the potential impact.
 
 Keep sensitive details in the private report, not in public issues or

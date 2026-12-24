@@ -1,10 +1,10 @@
-//! End-to-end use of the crate-root interface of Pretzel-(5,5): key generation from a fixed
+//! End-to-end use of the crate-root interface of Pretzel-(5,4): key generation from a fixed
 //! public test seed, signing, verification and rejection of changed inputs.
 use pretzel_5_4::*;
 use sha3::digest::{ExtendableOutput, Update, XofReader};
 use sha3::{Shake256, Shake256Reader};
 
-// The stack test of the key import of the Pretzel-(4,4) crate, compiled against this crate's
+// The stack test of the key import of the Pretzel-(4,3) crate, compiled against this crate's
 // interface. It exists only with the Cargo feature `stack-wipe`: without it nothing zeroes a
 // range of stack and there is nothing for it to require. It is compiled for optimized builds
 // only: the extent that the import erases is chosen for the frames of optimized images.
