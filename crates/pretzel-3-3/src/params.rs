@@ -90,11 +90,11 @@ pub const HINT_FIELD_BYTES: usize = 113;
 pub const SIG_BYTES: usize = SALT_BYTES + RESP_FIELD_BYTES + HINT_FIELD_BYTES;
 pub const PK_B_BYTES: usize = M * N * 13 / 8; // 1248; no padding bits
 pub const CORE_PK_BYTES: usize = 32 + PK_B_BYTES; // 1280
-pub const PK_BYTES: usize = CORE_PK_BYTES + 32; // selected dither seed
+pub const PK_BYTES: usize = CORE_PK_BYTES; // deterministic dither (no stored dither seed)
 pub const TRIT_COUNT: usize = (ELL + M) * N;
 pub const TRIT_BYTES: usize = TRIT_COUNT / 4;
-pub const CORE_SK_BYTES: usize = 32 + TRIT_BYTES + 32 + 32; // seed_A + trits + prf + augmented pk hash
-pub const SK_BYTES: usize = CORE_SK_BYTES + 32; // selected public dither seed
+pub const CORE_SK_BYTES: usize = 32 + TRIT_BYTES + 32 + 32; // seed_A + trits + prf + pk hash
+pub const SK_BYTES: usize = CORE_SK_BYTES; // deterministic dither (no stored dither seed)
 
 /// Signing gives up after this many attempts (paper, Appendix H.1).
 pub const MAX_ATTEMPTS: u32 = 512;
@@ -114,6 +114,6 @@ pub const DOM_MASK_ERR: &[u8] = b"LILT-RQ40-LM-1:mask-error";
 pub const DOM_TRANSPORT: &[u8] = b"LILT-AC-3:transport";
 pub const DOM_DUMMY: &[u8] = b"LILT-AC-3:dummy";
 
-/// Exported key envelope sizes; PK_BYTES/SK_BYTES remain canonical body sizes.
-pub const PUBLIC_KEY_WIRE_BYTES: usize = 14 + PK_BYTES;
-pub const SECRET_KEY_WIRE_BYTES: usize = 14 + SK_BYTES;
+/// Exported key wire sizes (externalized parameter-set ID, deterministic dither).
+pub const PUBLIC_KEY_WIRE_BYTES: usize = PK_BYTES;
+pub const SECRET_KEY_WIRE_BYTES: usize = SK_BYTES;

@@ -148,7 +148,7 @@ pub use entropy::{EntropyError, EntropySource, OsEntropy};
 
 mod ct_gram_registers;
 
-#[path = "../../pretzel-4-4/core/src/ct_grouped_cdf.rs"]
+#[path = "../../pretzel-4-3/core/src/ct_grouped_cdf.rs"]
 mod ct_grouped_cdf;
 
 mod ct_cdf_tree;

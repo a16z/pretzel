@@ -320,23 +320,15 @@ pub fn keygen_with_entropy(_ctx: &Ctx, rng: &mut impl EntropySource) -> Result<K
         for r in 0..M {
             crate::neon::dot_compact_plus_e_into(&a0_rows[r], &s0_ntt, &e_ntt[r], &mut b_hat[r]);
         }
-        let mut pk = Vec::with_capacity(14 + PK_BYTES);
-        pk.extend_from_slice(crate::direct_ntt_profile::PROFILE);
+        let mut pk = Vec::with_capacity(PK_BYTES);
         pk.extend_from_slice(&seed_a[..]);
         let mut b_packed = [0u8; PK_B_BYTES];
         pack13_b_into(&b_hat, &mut b_packed);
         pk.extend_from_slice(&b_packed);
-        // The core is fixed. Setup failure returns without resampling it.
-        // One draw: the first candidate seed. It is the last entropy request.
-        let candidate_start = random32(rng)?;
-        let (selected_seed, pk_hash) = crate::shake2::common_prefix::keygen_dither_and_pk_hash(
-            &pk[14..14 + CORE_PK_BYTES],
-            &candidate_start,
-        )
-        .map_err(|_| Error::DitherSetupFailed)?;
-        pk.extend_from_slice(&selected_seed);
-        let mut sk = Zeroizing::new(Vec::with_capacity(14 + SK_BYTES));
-        sk.extend_from_slice(crate::direct_ntt_profile::PROFILE);
+        // Deterministic dither expansion check overlapped with pk_hash = SHAKE256_32(pk).
+        let pk_hash = crate::shake2::common_prefix::keygen_dither_and_pk_hash(&pk)
+            .map_err(|_| Error::DitherSetupFailed)?;
+        let mut sk = Zeroizing::new(Vec::with_capacity(SK_BYTES));
         sk.extend_from_slice(&seed_a[..]);
         let mut packed = [0u64; (ELL + M) * 8];
         {
@@ -346,7 +338,6 @@ pub fn keygen_with_entropy(_ctx: &Ctx, rng: &mut impl EntropySource) -> Result<K
         }
         sk.extend_from_slice(&prf[..]);
         sk.extend_from_slice(&pk_hash);
-        sk.extend_from_slice(&selected_seed);
         return Ok(Keypair {
             pk,
             sk: SecretKey(crate::guarded_drop::GuardedDrop::new(sk)),
@@ -388,7 +379,6 @@ fn parse_sk(sk: &[u8]) -> Result<(ParsedSk, MatrixAh), Error> {
         Zeroizing::new(encode::unpack_trits(&sk[32..32 + TRIT_BYTES]).ok_or(Error::KeyFormat)?);
     let prf = Zeroizing::new(<[u8; 32]>::try_from(&sk[32 + TRIT_BYTES..64 + TRIT_BYTES]).unwrap());
     let pk_hash: [u8; 32] = sk[64 + TRIT_BYTES..96 + TRIT_BYTES].try_into().unwrap();
-    let selected_seed: [u8; 32] = sk[CORE_SK_BYTES..SK_BYTES].try_into().unwrap();
     let a0_ntt = crate::direct_ntt_profile::PublicMatrixNtt::expand(&seed_a);
     let mut s_flat = Zeroizing::new([0i32; DIM]);
     s_flat[0] = 1;
@@ -432,7 +422,6 @@ fn parse_sk(sk: &[u8]) -> Result<(ParsedSk, MatrixAh), Error> {
     let mut pk_bytes = Vec::with_capacity(PK_BYTES);
     pk_bytes.extend_from_slice(&seed_a);
     pk_bytes.extend_from_slice(&encode::encode_b(&digits));
-    pk_bytes.extend_from_slice(&selected_seed);
     if hashes::shake256_32(&pk_bytes) != pk_hash {
         return Err(Error::KeyFormat);
     }
@@ -889,8 +878,8 @@ mod keygen_contract_tests {
                 Ok(())
             }
         }
-        // The public conformance tape for seed zero reaches setup after three draws.
-        // The fourth request is the only dither-selection draw and the last request.
+        // The public conformance tape for seed zero reaches setup after three draws
+        // (seed_a, prf, key_seed). Deterministic dither requires no fourth entropy draw.
         let tape = |fail_from| {
             let mut state = sha3::Shake256::default();
             state.update(b"PRETZEL33-IMPORT-PUBLIC-KEY-BYTES-v1");
@@ -901,16 +890,16 @@ mod keygen_contract_tests {
                 fail_from,
             }
         };
-        let mut rng = tape(4);
+        let mut rng = tape(3);
         assert!(matches!(
             keygen_with_entropy(&Ctx::new(), &mut rng),
             Err(Error::RngFailure)
         ));
-        assert_eq!(rng.calls, [32, 32, 32, 32]);
-        // Control: a fifth request would fail, and key generation never makes it.
-        let mut rng = tape(5);
+        assert_eq!(rng.calls, [32, 32, 32]);
+        // Control: a fourth request would fail, and key generation never makes it.
+        let mut rng = tape(4);
         keygen_with_entropy(&Ctx::new(), &mut rng).unwrap();
-        assert_eq!(rng.calls, [32, 32, 32, 32]);
+        assert_eq!(rng.calls, [32, 32, 32]);
     }
 }
 
@@ -1118,27 +1107,18 @@ mod direct_ntt_profile_tests {
             }
             let tagged = crate::direct_ntt_profile::tag_public(&vec![0; PK_BYTES]);
             let secret = crate::direct_ntt_profile::tag_secret(&vec![0; SK_BYTES]);
-            for i in 0..14 {
-                let mut bad = tagged.clone();
-                bad[i] ^= 1;
-                assert!(PreparedPk::new(&bad).is_err());
-                let mut bad = secret.to_vec();
-                bad[i] ^= 1;
-                assert!(PreparedSk::new(&bad).is_err());
-            }
-            for len in [0, 1, 13, 14, 15, 14 + PK_BYTES - 1, 14 + PK_BYTES + 1] {
+            for len in [0, 1, 13, 14, 15, PK_BYTES - 1, PK_BYTES + 1, 14 + PK_BYTES] {
                 let mut bad = tagged.clone();
                 bad.resize(len, 0);
                 assert!(PreparedPk::new(&bad).is_err());
             }
-            for len in [0, 1, 13, 14, 15, 14 + SK_BYTES - 1, 14 + SK_BYTES + 1] {
+            for len in [0, 1, 13, 14, 15, SK_BYTES - 1, SK_BYTES + 1, 14 + SK_BYTES] {
                 let mut bad = secret.to_vec();
                 bad.resize(len, 0);
                 assert!(PreparedSk::new(&bad).is_err());
             }
         });
         assert!(PreparedSk::new(&vec![0; SK_BYTES]).is_err());
-        assert!(PreparedPk::new(&vec![0; PK_BYTES]).is_err());
     }
 }
 
@@ -1296,23 +1276,9 @@ mod common_public_preparation_tests {
                 || assert!(PreparedPk::new(&bad).is_err()),
             );
         }
-        for len in [0, 13, 14, 14 + PK_BYTES - 1, 14 + PK_BYTES + 1] {
+        for len in [0, 13, 14, PK_BYTES - 1, PK_BYTES + 1, 14 + PK_BYTES] {
             let mut bad = tagged.clone();
             bad.resize(len, 0);
-            crate::direct_ntt_profile::without_expansion(
-                || assert!(PreparedPk::new(&bad).is_err()),
-            );
-        }
-        for i in 0..14 {
-            let mut bad = tagged.clone();
-            bad[i] ^= 1;
-            crate::direct_ntt_profile::without_expansion(
-                || assert!(PreparedPk::new(&bad).is_err()),
-            );
-        }
-        for tag in [b"pretzel-nb13v2", b"pretzel-nt13v2"] {
-            let mut bad = tagged.clone();
-            bad[..14].copy_from_slice(tag);
             crate::direct_ntt_profile::without_expansion(
                 || assert!(PreparedPk::new(&bad).is_err()),
             );
@@ -1361,11 +1327,11 @@ fn public_matrix_storage() -> Box<MatrixAh> {
 }
 
 #[cfg(test)]
-#[path = "../../pretzel-4-4/core/src/prepk_direct_tests.rs"]
+#[path = "../../pretzel-4-3/core/src/prepk_direct_tests.rs"]
 mod prepk_direct_tests;
 
 #[cfg(test)]
-#[path = "../../pretzel-4-4/core/src/public_preparation_wire_tests.rs"]
+#[path = "../../pretzel-4-3/core/src/public_preparation_wire_tests.rs"]
 mod preparation_wire_tests;
 
 // The test file above is shared with the Pretzel-(4,4) backend and names the verifier as that

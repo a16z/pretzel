@@ -10,8 +10,8 @@ impl DitherCheck {
         }
         Ok(Self { common: PublicState::common(core) })
     }
-    pub(crate) fn check(&self, seed: &[u8; 32]) -> Result<(), FrameError> {
-        let mut state = self.common.clone().branch(DD, seed);
+    pub(crate) fn check(&self) -> Result<(), FrameError> {
+        let mut state = self.common.clone().branch(DD);
         state.pad();
         count_dither(|block| {
             #[cfg(test)] completion_test::note_dither_permutation();
@@ -51,11 +51,8 @@ mod keygen_public_dither_tests {
             let core: Vec<u8> = (0..crate::params::CORE_PK_BYTES)
                 .map(|i| (i as u8).wrapping_mul(37).wrapping_add(case)).collect();
             let checker = DitherCheck::new(&core).unwrap();
-            for retry in 0..4u8 {
-                let seed = [case.wrapping_add(retry); 32];
-                let mut out = [0; DITHER_COEFFICIENTS];
-                assert_eq!(checker.check(&seed), dither(&core, &seed, &mut out));
-            }
+            let mut out = [0; DITHER_COEFFICIENTS];
+            assert_eq!(checker.check(), dither(&core, &mut out));
         }
         // Last acceptance at each possible location, including immediately
         // beyond the bounded prefix. Compare with the storing decoder.

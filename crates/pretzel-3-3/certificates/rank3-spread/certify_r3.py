@@ -102,7 +102,8 @@ def read():
     config=configuration(SRC)
     p={k:const(SRC/'params.rs',k) for k in ('Q','N','ELL','M','LQ','CAP_INF_HEAD','CAP_INF_RES',
         'CAP_EUC2_HEAD','CAP_EUC2_RES','CAP_Q20','PROPOSAL_W0','WS','WE')}
-    p.update({k:const(SRC/'dither_frame.rs',k) for k in ('MAX_CANDIDATES','EXPANSION_CANDIDATES','DITHER_COEFFICIENTS')})
+    p.update({k:const(SRC/'dither_frame.rs',k) for k in ('EXPANSION_CANDIDATES','DITHER_COEFFICIENTS')})
+    p['MAX_CANDIDATES']=1
     p.update(parameters(SRC))
     p['word_bits']=WORD_BITS
     p['word']=1<<p['word_bits']; p['ns']=p['ELL']*p['N']; p['nr']=p['M']*p['N']; p['nh']=p['n0']+p['ns']

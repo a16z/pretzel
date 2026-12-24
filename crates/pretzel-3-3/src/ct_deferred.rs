@@ -546,7 +546,7 @@ mod tests {
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_ct_routed_dot\n.p2align 2\n_pretzel33_ct_routed_dot:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_routed_dot.S")
+        include_str!("../../pretzel-4-3/core/src/ct_routed_dot.S")
     ),
     options(raw)
 );

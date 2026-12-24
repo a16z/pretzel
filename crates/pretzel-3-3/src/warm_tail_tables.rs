@@ -15,86 +15,86 @@ unsafe impl Sync for WarmTail{}
 // `n`. It saves and restores d8 to d15 on 64 bytes of stack, keeps no pointer and has no global
 // state. This one reads 16 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_sec_0(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_SEC_0:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_sec_0.bin");
+static WARM_TREE_SEC_0:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_sec_0.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 160 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_sec_1(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_SEC_1:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_sec_1.bin");
+static WARM_TREE_SEC_1:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_sec_1.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 160 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_sec_2(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_SEC_2:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_sec_2.bin");
+static WARM_TREE_SEC_2:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_sec_2.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 160 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_sec_3(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_SEC_3:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_sec_3.bin");
+static WARM_TREE_SEC_3:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_sec_3.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 160 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_sec_4(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_SEC_4:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_sec_4.bin");
+static WARM_TREE_SEC_4:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_sec_4.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 176 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_sec_5(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_SEC_5:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_sec_5.bin");
+static WARM_TREE_SEC_5:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_sec_5.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 352 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_sec_6(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_SEC_6:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_sec_6.bin");
+static WARM_TREE_SEC_6:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_sec_6.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 704 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_sec_7(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_SEC_7:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_sec_7.bin");
+static WARM_TREE_SEC_7:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_sec_7.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 1408 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_sec_8(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_SEC_8:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_sec_8.bin");
+static WARM_TREE_SEC_8:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_sec_8.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 800 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_sec_tags(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_SEC_TAGS:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_sec_tags.bin");
+static WARM_TREE_SEC_TAGS:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_sec_tags.bin");
 pub(crate) static WARM_TREE_SEC:WarmTail=WarmTail{levels:9,low:[WARM_TREE_SEC_0.as_ptr(),WARM_TREE_SEC_1.as_ptr(),WARM_TREE_SEC_2.as_ptr(),WARM_TREE_SEC_3.as_ptr(),WARM_TREE_SEC_4.as_ptr(),WARM_TREE_SEC_5.as_ptr(),WARM_TREE_SEC_6.as_ptr(),WARM_TREE_SEC_7.as_ptr(),WARM_TREE_SEC_8.as_ptr(),WARM_TREE_SEC_8.as_ptr()],high:[core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null()],gather_low:[pretzel33_warm_tree_sec_0,pretzel33_warm_tree_sec_1,pretzel33_warm_tree_sec_2,pretzel33_warm_tree_sec_3,pretzel33_warm_tree_sec_4,pretzel33_warm_tree_sec_5,pretzel33_warm_tree_sec_6,pretzel33_warm_tree_sec_7,pretzel33_warm_tree_sec_8,pretzel33_warm_tree_sec_8],gather_high:[None,None,None,None,None,None,None,None,None,None],tags:WARM_TREE_SEC_TAGS.as_ptr(),gather_tags:pretzel33_warm_tree_sec_tags};
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 224 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_err_0(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_ERR_0:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_err_0.bin");
+static WARM_TREE_ERR_0:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_err_0.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 240 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_err_1(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_ERR_1:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_err_1.bin");
+static WARM_TREE_ERR_1:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_err_1.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 240 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_err_2(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_ERR_2:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_err_2.bin");
+static WARM_TREE_ERR_2:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_err_2.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 240 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_err_3(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_ERR_3:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_err_3.bin");
+static WARM_TREE_ERR_3:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_err_3.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 240 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_err_4(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_ERR_4:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_err_4.bin");
+static WARM_TREE_ERR_4:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_err_4.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 464 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_err_5(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_ERR_5:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_err_5.bin");
+static WARM_TREE_ERR_5:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_err_5.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 928 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_err_6(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_ERR_6:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_err_6.bin");
+static WARM_TREE_ERR_6:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_err_6.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 1632 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_err_7(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_ERR_7:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_err_7.bin");
+static WARM_TREE_ERR_7:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_err_7.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 3024 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_err_8(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_ERR_8:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_err_8.bin");
+static WARM_TREE_ERR_8:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_err_8.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 5808 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_err_9(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_ERR_9:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_err_9.bin");
+static WARM_TREE_ERR_9:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_err_9.bin");
 // SAFETY: warm gather with the contract stated at `pretzel33_warm_tree_sec_0` above; this one reads
 // 1120 table bytes.
 unsafe extern "C"{fn pretzel33_warm_tree_err_tags(o:*mut u64,t:*const u8,n:usize,i:*const u8);}
-static WARM_TREE_ERR_TAGS:&[u8]=include_bytes!("../../pretzel-4-4/core/src/warm_tree_err_tags.bin");
+static WARM_TREE_ERR_TAGS:&[u8]=include_bytes!("../../pretzel-4-3/core/src/warm_tree_err_tags.bin");
 pub(crate) static WARM_TREE_ERR:WarmTail=WarmTail{levels:10,low:[WARM_TREE_ERR_0.as_ptr(),WARM_TREE_ERR_1.as_ptr(),WARM_TREE_ERR_2.as_ptr(),WARM_TREE_ERR_3.as_ptr(),WARM_TREE_ERR_4.as_ptr(),WARM_TREE_ERR_5.as_ptr(),WARM_TREE_ERR_6.as_ptr(),WARM_TREE_ERR_7.as_ptr(),WARM_TREE_ERR_8.as_ptr(),WARM_TREE_ERR_9.as_ptr()],high:[core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null(),core::ptr::null()],gather_low:[pretzel33_warm_tree_err_0,pretzel33_warm_tree_err_1,pretzel33_warm_tree_err_2,pretzel33_warm_tree_err_3,pretzel33_warm_tree_err_4,pretzel33_warm_tree_err_5,pretzel33_warm_tree_err_6,pretzel33_warm_tree_err_7,pretzel33_warm_tree_err_8,pretzel33_warm_tree_err_9],gather_high:[None,None,None,None,None,None,None,None,None,None],tags:WARM_TREE_ERR_TAGS.as_ptr(),gather_tags:pretzel33_warm_tree_err_tags};

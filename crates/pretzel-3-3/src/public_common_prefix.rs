@@ -1,5 +1,5 @@
 //! profile33 public preparation. Never an exposed sponge-state oracle.
-#[path = "../../pretzel-4-4/core/src/public_dither_destination.rs"]
+#[path = "../../pretzel-4-3/core/src/public_dither_destination.rs"]
 pub(crate) mod dither_destination;
 use super::FastSponge;
 use crate::direct_ntt_profile::matrix13::Cursor;
@@ -16,7 +16,7 @@ const _: () = assert!(
         && N == 256
         && Q == 7681
         && crate::params::CORE_PK_BYTES == 1280
-        && crate::params::PK_BYTES == 1312
+        && crate::params::PK_BYTES == 1280
 );
 type Rows = [[CompactPoly; ELL + 1]; M];
 const DD: &[u8] = b"LILT-DITH-KEY-v1";
@@ -74,15 +74,9 @@ impl PublicState {
         assert_eq!(s.pos, 86);
         s
     }
-    fn branch(mut self, domain: &[u8], seed: &[u8]) -> Self {
-        assert_eq!(seed.len(), 32);
+    fn branch(mut self, domain: &[u8]) -> Self {
         assert!([DD, DM, DC].contains(&domain));
         self.absorb(domain);
-        if domain == DD {
-            self.part(seed)
-        } else {
-            self.absorb(seed)
-        };
         self
     }
     fn owner(&self) -> FastSponge {
@@ -106,22 +100,19 @@ impl Drop for PublicState {
 }
 #[cfg(test)]
 std::thread_local! {static ERASE_EVENTS:core::cell::Cell<usize>=const{core::cell::Cell::new(0)};}
-fn split(body: &[u8]) -> (&[u8], &[u8]) {
-    assert_eq!(body.len(), 1312);
-    body.split_at(1280)
+fn check_body(body: &[u8]) -> &[u8] {
+    assert_eq!(body.len(), 1280);
+    body
 }
 pub(crate) fn prefix(domain: &[u8], body: &[u8]) -> FastSponge {
-    let (core, seed) = split(body);
-    PublicState::common(core).branch(domain, seed).owner()
+    let core = check_body(body);
+    PublicState::common(core).branch(domain).owner()
 }
 #[cfg(test)]
 pub(crate) fn prefixes(body: &[u8]) -> [FastSponge; 2] {
-    let (core, seed) = split(body);
+    let core = check_body(body);
     let c = PublicState::common(core);
-    [
-        c.clone().branch(DM, seed).owner(),
-        c.branch(DC, seed).owner(),
-    ]
+    [c.clone().branch(DM).owner(), c.branch(DC).owner()]
 }
 pub(crate) fn hash<const L: usize>(domain: &[u8], body: &[u8], parts: &[&[u8]]) -> [u8; L] {
     prefix(domain, body).hash(parts)
@@ -200,15 +191,11 @@ fn decode_into(
     Err(FrameError::DitherExhausted)
 }
 #[cfg(test)]
-pub(crate) fn dither(
-    core: &[u8],
-    seed: &[u8; 32],
-    out: &mut [i32; DITHER_COEFFICIENTS],
-) -> Result<(), FrameError> {
+pub(crate) fn dither(core: &[u8], out: &mut [i32; DITHER_COEFFICIENTS]) -> Result<(), FrameError> {
     if core.len() != 1280 {
         return Err(FrameError::KeyLength);
     }
-    let mut s = PublicState::common(core).branch(DD, seed);
+    let mut s = PublicState::common(core).branch(DD);
     s.pad();
     decode_into(
         |block| {
@@ -224,13 +211,10 @@ pub(crate) fn without_matrix(
     body: &[u8],
     out: &mut [i32; DITHER_COEFFICIENTS],
 ) -> Result<[FastSponge; 2], FrameError> {
-    let (core, seed) = split(body);
+    let core = check_body(body);
     let c = PublicState::common(core);
-    let owners = [
-        c.clone().branch(DM, seed).owner(),
-        c.clone().branch(DC, seed).owner(),
-    ];
-    let mut d = c.branch(DD, seed);
+    let owners = [c.clone().branch(DM).owner(), c.clone().branch(DC).owner()];
+    let mut d = c.branch(DD);
     d.pad();
     decode_into(
         |block| {
@@ -272,7 +256,7 @@ pub(crate) fn fill(
     if super::available() {
         return scheduled(body, rows, out, super::permute);
     }
-    let (core, _) = split(body);
+    let core = check_body(body);
     let seed: &[u8; 32] = core[..32].try_into().unwrap();
     let mut pair = Zeroizing::new([0u64; 50]);
     let mut scratch = matrix_state(seed, 0);
@@ -298,11 +282,10 @@ fn scheduled(
     out: &mut impl dither_destination::Destination,
     mut permute: impl FnMut(&mut [u64; 50]),
 ) -> Result<[FastSponge; 2], FrameError> {
-    let (core, seed) = split(body);
+    let core = check_body(body);
     let matrix_seed: &[u8; 32] = core[..32].try_into().unwrap();
     let pl = 14u64.to_le_bytes();
     let cl = 1280u64.to_le_bytes();
-    let sl = 32u64.to_le_bytes();
     let mut common = Bytes::new([
         &pl[..],
         crate::direct_ntt_profile::PROFILE.as_slice(),
@@ -322,26 +305,24 @@ fn scheduled(
     assert!(!cursors[0].complete(0));
     common.xor(&mut pair, 0, 0, 86);
     let matrix0 = state(&pair, 1, 0);
-    // Both public branches fit in the common prefix's pending rate block.
+    // All three branches (DM, DC, DD) fit inside the pending rate block (pos 86 + <=16 = 102 < 136).
     for i in 0..25 {
         pair[2 * i + 1] = pair[2 * i];
     }
-    Bytes::new([DM, seed]).xor(&mut pair, 1, 86, 45);
-    let message = FastSponge::from_public_pair(&pair, 1, 131);
+    Bytes::new([DM]).xor(&mut pair, 1, 86, DM.len());
+    let message = FastSponge::from_public_pair(&pair, 1, 86 + DM.len());
     for i in 0..25 {
         pair[2 * i + 1] = pair[2 * i];
     }
-    Bytes::new([DC, seed]).xor(&mut pair, 1, 86, 46);
-    let challenge = FastSponge::from_public_pair(&pair, 1, 132);
-    let mut d = Bytes::new([DD, &sl[..], seed]);
+    Bytes::new([DC]).xor(&mut pair, 1, 86, DC.len());
+    let challenge = FastSponge::from_public_pair(&pair, 1, 86 + DC.len());
+    let mut d = Bytes::new([DD]);
     reset_matrix(&mut scratch, matrix_seed, 1);
     put(&mut pair, 1, &scratch);
-    // Dither crosses once and ends at six; advance matrix lane one alongside it.
-    d.xor(&mut pair, 0, 86, 50);
-    permute(&mut pair);
-    cursors[1].feed_pair(1, 1, &pair, rows);
-    d.xor(&mut pair, 0, 0, 6);
-    pair[0] ^= 0x1fu64 << 48;
+    // Dither ends at byte 102 (< 136): no extra absorb block needed!
+    d.xor(&mut pair, 0, 86, DD.len());
+    let dpos = 86 + DD.len();
+    pair[2 * (dpos / 8)] ^= 0x1fu64 << (8 * (dpos % 8));
     pair[32] ^= 0x80u64 << 56;
     dither_destination::decode_words::<50, 2>(
         &mut pair,
@@ -387,13 +368,12 @@ mod schedule_tests {
     fn prefix_matches_framed_reference() {
         for domain in [DM, DC] {
             for size in [0usize, 1, 135, 136, 137] {
-                let body = [37u8; 1312];
+                let body = [37u8; 1280];
                 let input = vec![19u8; size];
                 let mut h = Shake256::default();
                 part(&mut h, crate::direct_ntt_profile::PROFILE);
-                part(&mut h, &body[..1280]);
+                part(&mut h, &body);
                 h.update(domain);
-                h.update(&body[1280..]);
                 part(&mut h, &input);
                 let mut expected = [0u8; 64];
                 h.finalize_xof().read(&mut expected);
@@ -617,11 +597,10 @@ fn scheduled_reference(
     out: &mut [i32; DITHER_COEFFICIENTS],
     mut permute: impl FnMut(&mut [u64; 50]),
 ) -> Result<[FastSponge; 2], FrameError> {
-    let (core, seed) = split(body);
+    let core = check_body(body);
     let matrix_seed: &[u8; 32] = core[..32].try_into().unwrap();
     let pl = 14u64.to_le_bytes();
     let cl = 1280u64.to_le_bytes();
-    let sl = 32u64.to_le_bytes();
     let mut common = Bytes::new([
         &pl[..],
         crate::direct_ntt_profile::PROFILE.as_slice(),
@@ -644,19 +623,12 @@ fn scheduled_reference(
     common.xor(&mut pair, 0, 0, 86);
     let c = state(&pair, 0, 86);
     let matrix0 = state(&pair, 1, 0);
-    // Message/challenge branches end at 131/132, without crossing the rate.
-    let message = c.clone().branch(DM, seed).owner();
-    let challenge = c.clone().branch(DC, seed).owner();
-    let mut d = Bytes::new([DD, &sl[..], seed]);
+    let message = c.clone().branch(DM).owner();
+    let challenge = c.clone().branch(DC).owner();
+    let mut d = Bytes::new([DD]);
     put(&mut pair, 1, &matrix_state(matrix_seed, 1));
-    // Dither crosses once and ends at six; advance matrix lane one alongside it.
-    d.xor(&mut pair, 0, 86, 50);
-    permute(&mut pair);
-    lane_rate(&pair, 1, &mut block[..]);
-    cursors[1].feed(1, &block, rows);
-    block.zeroize();
-    d.xor(&mut pair, 0, 0, 6);
-    let mut dstate = state(&pair, 0, 6);
+    d.xor(&mut pair, 0, 86, DD.len());
+    let mut dstate = state(&pair, 0, 86 + DD.len());
     dstate.pad();
     put(&mut pair, 0, &dstate);
     decode_public_reference(
@@ -699,7 +671,7 @@ pub(crate) fn fill_reference(
     if super::available() {
         return scheduled_reference(body, rows, out, super::permute);
     }
-    let (core, _) = split(body);
+    let core = check_body(body);
     let seed: &[u8; 32] = core[..32].try_into().unwrap();
     let mut pair = Zeroizing::new([0u64; 50]);
     put(&mut pair, 0, &matrix_state(seed, 0));
@@ -725,13 +697,10 @@ fn without_matrix_public(
     body: &[u8],
     out: &mut impl dither_destination::Destination,
 ) -> Result<[FastSponge; 2], FrameError> {
-    let (core, seed) = split(body);
+    let core = check_body(body);
     let c = PublicState::common(core);
-    let owners = [
-        c.clone().branch(DM, seed).owner(),
-        c.clone().branch(DC, seed).owner(),
-    ];
-    let mut d = c.branch(DD, seed);
+    let owners = [c.clone().branch(DM).owner(), c.clone().branch(DC).owner()];
+    let mut d = c.branch(DD);
     d.pad();
     dither_destination::decode_words::<25, 1>(
         &mut d.words,
@@ -772,13 +741,10 @@ fn without_matrix_public_reference(
     body: &[u8],
     out: &mut [i32; DITHER_COEFFICIENTS],
 ) -> Result<[FastSponge; 2], FrameError> {
-    let (core, seed) = split(body);
+    let core = check_body(body);
     let c = PublicState::common(core);
-    let owners = [
-        c.clone().branch(DM, seed).owner(),
-        c.clone().branch(DC, seed).owner(),
-    ];
-    let mut d = c.branch(DD, seed);
+    let owners = [c.clone().branch(DM).owner(), c.clone().branch(DC).owner()];
+    let mut d = c.branch(DD);
     d.pad();
     decode_public_reference(
         |block| {
@@ -807,7 +773,7 @@ fn decode_public_reference(
 }
 
 #[cfg(test)]
-#[path = "../../pretzel-4-4/core/src/public_preparation_reference_tests.rs"]
+#[path = "../../pretzel-4-3/core/src/public_preparation_reference_tests.rs"]
 mod preparation_reference_tests;
 
 /// Count accepted 13-bit values (`< Q`) across the first `n_u16` little-endian
@@ -851,34 +817,28 @@ fn count_rate_words(words: &[u64; 17], n_u16: usize) -> usize {
     total
 }
 
-/// Paired 2-way dither expansion check + public-key digest for key generation.
-/// Lane 0 runs the bounded dither expansion count on `(core, start)`.
-/// Lane 1 runs raw `SHAKE256_32(core || start)` in parallel during absorb.
-pub(crate) fn keygen_dither_and_pk_hash(
-    core: &[u8],
-    start: &[u8; 32],
-) -> Result<([u8; 32], [u8; 32]), FrameError> {
+/// Paired 2-way deterministic dither expansion check + public-key digest for key generation.
+/// Lane 0 runs the bounded dither expansion count on `core`.
+/// Lane 1 runs raw `SHAKE256_32(core)` in parallel during absorb.
+pub(crate) fn keygen_dither_and_pk_hash(core: &[u8]) -> Result<[u8; 32], FrameError> {
     if core.len() != crate::params::CORE_PK_BYTES {
         return Err(FrameError::KeyLength);
     }
     let pl = 14u64.to_le_bytes();
     let cl = (crate::params::CORE_PK_BYTES as u64).to_le_bytes();
-    let sl = 32u64.to_le_bytes();
     let mut dither_in = Bytes::new([
         &pl[..],
         crate::direct_ntt_profile::PROFILE.as_slice(),
         &cl[..],
         core,
         DD,
-        &sl[..],
-        start.as_slice(),
     ]);
-    let mut pk_in = Bytes::new([core, start.as_slice()]);
+    let mut pk_in = Bytes::new([core]);
     let pk_full = crate::params::PK_BYTES / RATE;
     let pk_rem = crate::params::PK_BYTES % RATE;
-    let dither_len = 8 + 14 + 8 + crate::params::CORE_PK_BYTES + 16 + 8 + 32;
+    let dither_len = 8 + 14 + 8 + crate::params::CORE_PK_BYTES + DD.len();
     let dither_rem = dither_len % RATE;
-    debug_assert_eq!(dither_len / RATE, pk_full + 1);
+    debug_assert_eq!(dither_len / RATE, pk_full);
 
     let mut pair = [0u64; 50];
     for _ in 0..pk_full {
@@ -886,7 +846,9 @@ pub(crate) fn keygen_dither_and_pk_hash(
         pk_in.xor(&mut pair, 1, 0, RATE);
         super::permute(&mut pair);
     }
-    dither_in.xor(&mut pair, 0, 0, RATE);
+    dither_in.xor(&mut pair, 0, 0, dither_rem);
+    pair[2 * (dither_rem / 8)] ^= 0x1fu64 << (8 * (dither_rem % 8));
+    pair[2 * 16] ^= 0x80u64 << 56;
     pk_in.xor(&mut pair, 1, 0, pk_rem);
     pair[2 * (pk_rem / 8) + 1] ^= 0x1fu64 << (8 * (pk_rem % 8));
     pair[2 * 16 + 1] ^= 0x80u64 << 56;
@@ -898,54 +860,21 @@ pub(crate) fn keygen_dither_and_pk_hash(
     }
 
     let mut state: [u64; 25] = core::array::from_fn(|i| pair[2 * i]);
-    let mut pos = 0usize;
-    while pos + 8 <= dither_rem {
-        state[pos / 8] ^= dither_in.word();
-        pos += 8;
-    }
-    while pos < dither_rem {
-        state[pos / 8] ^= (dither_in.byte() as u64) << (8 * (pos % 8));
-        pos += 1;
-    }
-    state[dither_rem / 8] ^= 0x1fu64 << (8 * (dither_rem % 8));
-    state[16] ^= 0x80u64 << 56;
-
     let mut used = 0usize;
     let mut remaining = EXPANSION_CANDIDATES;
-    while remaining != 0 {
-        super::sponge_permute(&mut state);
+    loop {
         let words = remaining.min(RATE / 2);
         let rate_words: &[u64; 17] = state[..17].try_into().unwrap();
         used += count_rate_words(rate_words, words);
         if used >= DITHER_COEFFICIENTS {
-            return Ok((*start, pk_hash));
+            return Ok(pk_hash);
         }
         remaining -= words;
-    }
-
-    let common = PublicState::common(core);
-    for candidate in 1..crate::dither_frame::MAX_CANDIDATES {
-        let seed = crate::dither_frame::candidate_seed(start, candidate)?;
-        let mut s = common.clone().branch(DD, &seed);
-        s.pad();
-        let mut used = 0usize;
-        let mut remaining = EXPANSION_CANDIDATES;
-        while remaining != 0 {
-            super::sponge_permute(&mut s.words);
-            let words = remaining.min(RATE / 2);
-            let rate_words: &[u64; 17] = s.words[..17].try_into().unwrap();
-            used += count_rate_words(rate_words, words);
-            if used >= DITHER_COEFFICIENTS {
-                let mut pk = [0u8; crate::params::PK_BYTES];
-                pk[..crate::params::CORE_PK_BYTES].copy_from_slice(core);
-                pk[crate::params::CORE_PK_BYTES..].copy_from_slice(&seed);
-                let hash = crate::hashes::shake256_32(&pk);
-                return Ok((seed, hash));
-            }
-            remaining -= words;
+        if remaining == 0 {
+            return Err(FrameError::DitherExhausted);
         }
+        super::sponge_permute(&mut state);
     }
-    Err(FrameError::DitherExhausted)
 }
 
 #[cfg(test)]
@@ -963,11 +892,9 @@ mod keygen_paired_tests {
                 .map(|i| ((case as usize * 97 + i * 31) % Q as usize) as i32)
                 .collect();
             core[32..].copy_from_slice(&crate::encode::encode_b(&digits));
-            let start: [u8; 32] =
-                core::array::from_fn(|i| case.wrapping_mul(17).wrapping_add((i * 3) as u8));
-            let (seed, pk_hash) = keygen_dither_and_pk_hash(&core, &start).unwrap();
-            let encoded = crate::dither_setup::prepare(&core, &start).unwrap();
-            assert_eq!(seed.as_slice(), &encoded[crate::params::CORE_PK_BYTES..]);
+            let pk_hash = keygen_dither_and_pk_hash(&core).unwrap();
+            let encoded = crate::dither_setup::prepare(&core).unwrap();
+            assert_eq!(encoded.as_slice(), &core);
             assert_eq!(pk_hash, crate::hashes::shake256_32(&encoded));
         }
     }

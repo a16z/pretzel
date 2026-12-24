@@ -1,10 +1,10 @@
-include!("../pretzel-4-4/core/native-tools.rs");
+include!("../pretzel-4-3/core/native-tools.rs");
 
 use std::{env, path::PathBuf};
 fn main() {
     // The public sponge is assembled by a `global_asm!` item of `shake2.rs`.
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/src/public_sponge_blocks.S");
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/native-tools.rs");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/public_sponge_blocks.S");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/native-tools.rs");
     assert!(
         env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("aarch64")
             && env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos")
@@ -17,14 +17,14 @@ fn main() {
     println!("cargo:rerun-if-changed=src/hint-context-cost.c");
     println!("cargo:rerun-if-changed=src/interval-key256-table.h");
     println!("cargo:rerun-if-changed=src/symbol-prefix.h");
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/src/warm-gathers.S");
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/src/hint-context-cost.c");
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/src/reservoir-main.c");
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/src/reservoir-mid-four.c");
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/src/reservoir-tables.S");
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/src/reservoir-wrapper.S");
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/src/interval-erased-wrapper.S");
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/src/warm-tail-wrapper.S");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/warm-gathers.S");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/hint-context-cost.c");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/reservoir-main.c");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/reservoir-mid-four.c");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/reservoir-tables.S");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/reservoir-wrapper.S");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/interval-erased-wrapper.S");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/warm-tail-wrapper.S");
     let out = PathBuf::from(env::var("OUT_DIR").unwrap());
     let mut cmd = native_tool("CC", "clang-19", "clang");
     cmd.args([
@@ -85,9 +85,9 @@ fn main() {
         assert!(c.status().unwrap().success());
         println!("cargo:rerun-if-changed={}", file);
     }
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/src/warm-tail192.c");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/warm-tail192.c");
     println!("cargo:rerun-if-changed=src/reservoir-mid-four.c");
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/src/interval-queue-geometric-tile.h");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/interval-queue-geometric-tile.h");
     println!("cargo:rerun-if-changed=src/interval-finish-pair.h");
     println!("cargo:rerun-if-changed=src/reservoir-main.c");
     println!("cargo:rerun-if-changed=src/reservoir-full.c");
@@ -110,7 +110,7 @@ fn main() {
     println!("cargo:rustc-link-lib=static=interval_transport");
     println!("cargo:rerun-if-changed=src/interval-erased-wrapper.S");
     println!("cargo:rerun-if-changed=src/interval-transport.c");
-    println!("cargo:rerun-if-changed=../pretzel-4-4/core/src/interval-centered7-prepare.h");
+    println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/interval-centered7-prepare.h");
     println!("cargo:rerun-if-changed=src/interval-geometric.c");
     println!("cargo:rerun-if-changed=src/interval-geometric-prepare.c");
 }

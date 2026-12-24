@@ -671,7 +671,7 @@ fn decode(row: [u64; 4], u: [u64; 4], k: u32) -> [u64; 2] {
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_ct_alias_sixteen\n.p2align 2\n_pretzel33_ct_alias_sixteen:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_alias_sixteen.S")
+        include_str!("../../pretzel-4-3/core/src/ct_alias_sixteen.S")
     ),
     options(raw)
 );
@@ -731,7 +731,7 @@ pub(crate) mod tests {
         core::array::from_fn(|i| u64::from_str_radix(&s[16 * i..16 * i + 16], 16).unwrap())
     }
     pub(crate) fn check_original_bounds(name: &str, bounds: &[[u64; 3]], z: [u64; 3]) {
-        let mut lines = include_str!("../../pretzel-4-4/core/src/ct_alias_fixtures.txt").lines();
+        let mut lines = include_str!("../../pretzel-4-3/core/src/ct_alias_fixtures.txt").lines();
         while let Some(line) = lines.next() {
             let a: Vec<_> = line.split_whitespace().collect();
             if a[0] == "T" && a[1] == name {
@@ -751,7 +751,7 @@ pub(crate) mod tests {
     }
     #[test]
     fn exact_public_rows_and_native_outputs_against_original_cdf_coupling() {
-        let mut lines = include_str!("../../pretzel-4-4/core/src/ct_alias_fixtures.txt").lines();
+        let mut lines = include_str!("../../pretzel-4-3/core/src/ct_alias_fixtures.txt").lines();
         let mut tables = 0;
         while let Some(line) = lines.next() {
             let a: Vec<_> = line.split_whitespace().collect();

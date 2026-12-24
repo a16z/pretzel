@@ -1,16 +1,18 @@
 # Pretzel-(3,3)
 
-This crate implements the rank-three parameter set: 1135-byte signatures,
-1326-byte public keys and 526-byte secret keys. It is research code, not
+This crate implements the Pretzel-(3,3) parameter set: 1135-byte signatures,
+1280-byte public keys and 480-byte secret keys. It is research code, not
 audited. The Cargo package is named `pretzel-3-3`.
 
 ## Entry points
 
-The crate root exports the interface for the self-identifying formats;
-`src/api.rs` holds it with the contract of each item.
+The crate root exports the interface for the raw key formats (externalized
+parameter-set identifier, as in FIPS 204); `src/api.rs` holds it with the
+contract of each item.
 
-- Sizes: `SIGNATURE_BYTES` (1135), `PUBLIC_KEY_BYTES` (1326) and
-  `SECRET_KEY_BYTES` (526). Serialized keys include a 14-byte format tag.
+- Sizes: `SIGNATURE_BYTES` (1135), `PUBLIC_KEY_BYTES` (1280) and
+  `SECRET_KEY_BYTES` (480). Serialized keys use raw format with no inline
+  format tag.
 - Types: `Ctx` (public tables, built once), `Keypair`, `PreparedPk`,
   `PreparedSk`, `SigningScratch`, `SecretKey`, `Error`, and the entropy
   interface `EntropySource`, `EntropyError`, `OsEntropy`.
@@ -24,16 +26,14 @@ The crate root exports the interface for the self-identifying formats;
   key, `verify_prepared` and `verify_prepared_with_context` with a
   `PreparedPk`.
 
-The names and the order of arguments are those of the Pretzel-(4,4) crate.
+The names and the order of arguments are those of the Pretzel-(4,3) crate.
 These entries forward to
 `scheme::prepared_signer::sign_prepared_with_context_and_stats`,
 `scheme::prepared_signer::sign_prepared_with_scratch` and
 `scheme::verifier::PreparedVerifier`. The modules below the crate root are
 hidden from the documentation and are not an interface, with one exception:
-`scheme::fixed_profile_key::TypedPublicKey` accepts the 1312-byte public-key
-body without the 14-byte format tag, for a protocol that selects Pretzel-(3,3)
-externally. It rebuilds the tag and builds the same `PreparedPk` as the
-1326-byte format, so hash inputs are unchanged. This crate has no
+`scheme::fixed_profile_key::TypedPublicKey` wraps the 1280-byte raw public key
+and builds the same `PreparedPk`. This crate has no
 `tests/dit.rs`: its DIT lifetime checks are the library tests of
 `src/dit_lifetime_tests.rs`.
 
@@ -44,16 +44,16 @@ enabled in an application. `stack-wipe` zeroes a fixed range of stack after
 the import of a stored secret key and after signing; see "Stack-range wipes"
 below.
 
-Several source files are read from `../pretzel-4-4/core/src` through
+Several source files are read from `../pretzel-4-3/core/src` through
 relative paths, including the native C and assembly code.
 
 ## Key generation
 
-After fixing the public core, key generation makes one 32-byte entropy request,
-the first candidate dither seed, which is its last request. It selects the
-first of at most 2048 candidates, visited in increasing order modulo $2^{256}$,
-whose bounded expansion succeeds. Exhausted expansion skips a candidate; any
-other error aborts. No public row is generated or tested.
+After fixing the public core, key generation derives the public dither
+deterministically from the raw public key $(\rho_A, \widehat b)$ via
+bounded-read SHAKE256 (reading at most 1536 candidate words for 768
+coefficients; no dither seed is stored in the public key). Exhausted
+expansion aborts key generation. No public row is generated or tested.
 
 The [spread certificate](certificates/rank3-spread/README.md) bounds the
 probability that a row fails, under a condition on the public matrix that is

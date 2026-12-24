@@ -12,9 +12,9 @@ its three parameter sets. The scheme is specified in the paper
 
 | Parameter set | Crate | Signature | Public key | ML-DSA counterpart (signature, public key) |
 |---|---|---|---|---|
-| Pretzel-(3,3) | [`crates/pretzel-3-3`](crates/pretzel-3-3) | 1135 bytes | 1326 bytes | ML-DSA-44: 2420, 1312 bytes |
-| Pretzel-(4,4) | [`crates/pretzel-4-4`](crates/pretzel-4-4) | 1326 bytes | 1742 bytes | ML-DSA-65: 3309, 1952 bytes |
-| Pretzel-(5,5) | [`crates/pretzel-5-5`](crates/pretzel-5-5) | 1870 bytes | 2158 bytes | ML-DSA-87: 4627, 2592 bytes |
+| Pretzel-(3,3) | [`crates/pretzel-3-3`](crates/pretzel-3-3) | 1135 bytes | 1280 bytes | ML-DSA-44: 2420, 1312 bytes |
+| Pretzel-(4,3) | [`crates/pretzel-4-3`](crates/pretzel-4-3) | 1287 bytes | 1280 bytes | ML-DSA-65: 3309, 1952 bytes |
+| Pretzel-(5,4) | [`crates/pretzel-5-4`](crates/pretzel-5-4) | 1804 bytes | 1696 bytes | ML-DSA-87: 4627, 2592 bytes |
 
 Each crate provides key generation, signing and verification for one
 parameter set; its README describes the entry points.
@@ -28,19 +28,19 @@ Rust 1.90.0). Run the commands from the repository root.
 ```sh
 export MACOSX_DEPLOYMENT_TARGET=15.2
 
-cargo build --locked --release --manifest-path crates/pretzel-4-4/Cargo.toml --lib
+cargo build --locked --release --manifest-path crates/pretzel-4-3/Cargo.toml --lib
 cargo build --locked --release --manifest-path crates/pretzel-3-3/Cargo.toml --lib
-cargo build --locked --release --manifest-path crates/pretzel-5-5/Cargo.toml --lib
+cargo build --locked --release --manifest-path crates/pretzel-5-4/Cargo.toml --lib
 
 export RUSTFLAGS='-C target-feature=+sha3,+dotprod'
 
-cargo test --locked --release --manifest-path crates/pretzel-4-4/Cargo.toml -- --test-threads=1
-cargo test --locked --release --manifest-path crates/pretzel-5-5/Cargo.toml -- --test-threads=1
-cargo test --locked --release --manifest-path crates/pretzel-5-5/samplers/proposal/Cargo.toml --lib -- --test-threads=1
+cargo test --locked --release --manifest-path crates/pretzel-4-3/Cargo.toml -- --test-threads=1
+cargo test --locked --release --manifest-path crates/pretzel-5-4/Cargo.toml -- --test-threads=1
+cargo test --locked --release --manifest-path crates/pretzel-5-4/samplers/proposal/Cargo.toml --lib -- --test-threads=1
 ```
 
 The library tests and known-answer replays of Pretzel-(3,3) and the
-stack-depth check of Pretzel-(5,5) run in GitHub Actions only.
+stack-depth check of Pretzel-(5,4) run in GitHub Actions only.
 
 | Topic | Where |
 |---|---|
@@ -53,7 +53,7 @@ Both features exist in each of the three crates and are off by default.
 
 | Feature | Effect |
 |---|---|
-| `stack-wipe` | Zeroes a fixed range of stack after the import of a stored secret key, after signing and, at Pretzel-(4,4) and Pretzel-(5,5), after key generation. |
+| `stack-wipe` | Zeroes a fixed range of stack after the import of a stored secret key, after signing and, at Pretzel-(4,3) and Pretzel-(5,4), after key generation. |
 | `conformance` | Used only by the known-answer programs, which run on public test entropy. Never enable it in an application. |
 
 ## Comparison with ML-DSA
@@ -61,13 +61,13 @@ Both features exist in each of the three crates and are off by default.
 Mean thread CPU time of Pretzel divided by that of ML-DSA from AWS-LC, in one
 run on Apple silicon with the default build; below 1, Pretzel took less time.
 
-| Operation | Pretzel-(3,3) / ML-DSA-44 | Pretzel-(4,4) / ML-DSA-65 | Pretzel-(5,5) / ML-DSA-87 |
+| Operation | Pretzel-(3,3) / ML-DSA-44 | Pretzel-(4,3) / ML-DSA-65 | Pretzel-(5,4) / ML-DSA-87 |
 |---|---|---|---|
-| Sign (prepared secret key) | 0.9164 | 0.8920 | 0.9353 |
-| Prepared verify | 0.8444 | 0.8967 | 0.8460 |
-| Verify with preparation | 0.7101 | 0.5817 | 0.5003 |
-| Prepare public key | 0.6296 | 0.5089 | 0.4347 |
-| Key generation | 0.7925 | 0.6491 | 0.5700 |
+| Sign (prepared secret key) | 0.9069 | 0.7881 | 0.8868 |
+| Prepared verify | 0.9041 | 0.8236 | 0.7476 |
+| Verify with preparation | 0.7991 | 0.5270 | 0.4668 |
+| Prepare public key | 0.7328 | 0.4469 | 0.4019 |
+| Key generation | 0.8539 | 0.5789 | 0.5257 |
 
 To reproduce: `python3 -B bench/mldsa-comparison/compare.py`. The method, the
 95% intervals, the figures with `stack-wipe` and what the ML-DSA rows call

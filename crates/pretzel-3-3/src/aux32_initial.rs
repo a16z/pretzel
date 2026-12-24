@@ -64,7 +64,7 @@ struct Tables {
     fwd: [[[i32; 4]; 6]; 16],
     inv: [[[i32; 4]; 6]; 16],
 }
-include!("../../pretzel-4-4/core/src/aux32_static_tables.rs");
+include!("../../pretzel-4-3/core/src/aux32_static_tables.rs");
 fn tables() -> &'static Tables {
     &STATIC_TABLES
 }
