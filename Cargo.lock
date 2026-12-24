@@ -94,14 +94,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "pretzel-4-4"
+name = "pretzel-4-3"
 version = "0.5.0"
 dependencies = [
- "pretzel-4-4-core",
+ "pretzel-4-3-core",
 ]
 
 [[package]]
-name = "pretzel-4-4-core"
+name = "pretzel-4-3-core"
 version = "0.4.0"
 dependencies = [
  "getrandom",
@@ -112,29 +112,29 @@ dependencies = [
 ]
 
 [[package]]
-name = "pretzel-5-5"
+name = "pretzel-5-4"
 version = "0.4.0"
 dependencies = [
  "getrandom",
  "keccak",
  "libc",
- "pretzel-5-5-proposal",
- "pretzel-5-5-transport-decision",
- "pretzel-5-5-transport-locator",
+ "pretzel-5-4-proposal",
+ "pretzel-5-4-transport-decision",
+ "pretzel-5-4-transport-locator",
  "sha3",
  "zeroize",
 ]
 
 [[package]]
-name = "pretzel-5-5-proposal"
+name = "pretzel-5-4-proposal"
 version = "0.0.0"
 
 [[package]]
-name = "pretzel-5-5-transport-decision"
+name = "pretzel-5-4-transport-decision"
 version = "0.0.0"
 
 [[package]]
-name = "pretzel-5-5-transport-locator"
+name = "pretzel-5-4-transport-locator"
 version = "0.1.0"
 
 [[package]]

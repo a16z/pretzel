@@ -71,8 +71,8 @@ DISPATCH_CHECKS = {
 
 LEVELS = {
     '3': dict(name='Pretzel-(3,3)', package='pretzel-3-3', path='crates/pretzel-3-3', mldsa=44),
-    '4': dict(name='Pretzel-(4,4)', package='pretzel-4-4', path='crates/pretzel-4-4', mldsa=65),
-    '5': dict(name='Pretzel-(5,5)', package='pretzel-5-5', path='crates/pretzel-5-5', mldsa=87),
+    '4': dict(name='Pretzel-(4,3)', package='pretzel-4-3', path='crates/pretzel-4-3', mldsa=65),
+    '5': dict(name='Pretzel-(5,4)', package='pretzel-5-4', path='crates/pretzel-5-4', mldsa=87),
 }
 # Operation name of the drivers and row name of the table.
 ROWS = (
@@ -317,7 +317,7 @@ def base_env(channel):
     for name in ('RUSTFLAGS', 'CARGO_ENCODED_RUSTFLAGS', 'CARGO_BUILD_TARGET', 'CARGO_TARGET_DIR',
                  'CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS', 'CFLAGS', 'CXXFLAGS', 'CPPFLAGS', 'LDFLAGS'):
         env.pop(name, None)
-    # The build script of crates/pretzel-4-4/core reads every CARGO_FEATURE_*
+    # The build script of crates/pretzel-4-3/core reads every CARGO_FEATURE_*
     # variable of its environment and stops the build on a name it does not
     # know. Cargo sets these itself; an inherited one is refused here, before
     # any build, with the name in the message.
@@ -687,15 +687,15 @@ def self_test():
     check(bench == dict(operation='sign', calls=2000, cpu=57000.0, wall=57500.0, median=48000, least=41000,
                         attempts=1.21), 'summary line: %r' % (bench,))
     check(parse_bench('bench\tsign\t2000\n') is None and parse_bench('') is None, 'malformed line')
-    manifest = driver_manifest('pretzel-4-4', Path('/tmp/x/crates/pretzel-4-4'))
-    check('scheme = { package = "pretzel-4-4", path = "/tmp/x/crates/pretzel-4-4" }' in manifest, 'manifest')
+    manifest = driver_manifest('pretzel-4-3', Path('/tmp/x/crates/pretzel-4-3'))
+    check('scheme = { package = "pretzel-4-3", path = "/tmp/x/crates/pretzel-4-3" }' in manifest, 'manifest')
     check('features' not in manifest, 'the driver of the default build enables no feature')
-    check(manifest == driver_manifest('pretzel-4-4', Path('/tmp/x/crates/pretzel-4-4'), features_of(DEFAULT_ARM)),
+    check(manifest == driver_manifest('pretzel-4-3', Path('/tmp/x/crates/pretzel-4-3'), features_of(DEFAULT_ARM)),
           'manifest of the default arm')
-    wiped = driver_manifest('pretzel-4-4', Path('/tmp/x/crates/pretzel-4-4'), features_of(WIPE_ARM))
-    check('scheme = { package = "pretzel-4-4", path = "/tmp/x/crates/pretzel-4-4", features = ["stack-wipe"] }'
+    wiped = driver_manifest('pretzel-4-3', Path('/tmp/x/crates/pretzel-4-3'), features_of(WIPE_ARM))
+    check('scheme = { package = "pretzel-4-3", path = "/tmp/x/crates/pretzel-4-3", features = ["stack-wipe"] }'
           in wiped and wiped.count('features') == 1, 'manifest of the build with stack-wipe')
-    check(wiped == driver_manifest('pretzel-4-4', Path('/tmp/x/crates/pretzel-4-4'), features_of(WIPE_ARM +
+    check(wiped == driver_manifest('pretzel-4-3', Path('/tmp/x/crates/pretzel-4-3'), features_of(WIPE_ARM +
           NULL_SUFFIX)), 'the null control has the manifest of its first build')
     root_profile = tomllib.loads((REPO / 'Cargo.toml').read_text())['profile']['release']
     for text, features in ((manifest, None), (wiped, ['stack-wipe'])):
@@ -763,7 +763,7 @@ def self_test():
           row['stack_wipe_over_default'] == paired(cpu[WIPE_ARM], cpu[DEFAULT_ARM]) and
           row['null'] == paired(cpu[WIPE_ARM + NULL_SUFFIX], cpu[WIPE_ARM]), 'arms of the ratios')
     text = render('4', table, [])
-    check('Pretzel-(4,4) against ML-DSA-65' in text and text.count('\n') == 23, 'tables: %r' % text)
+    check('Pretzel-(4,3) against ML-DSA-65' in text and text.count('\n') == 23, 'tables: %r' % text)
     # The report names the build of each arm, and its columns.
     check('Pretzel stack-wipe: the crate built with the feature stack-wipe.\n' in text and
           'Pretzel default: the crate built with the default features.\n' in text, 'builds in the report: %r' % text)
@@ -847,7 +847,7 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--level', choices=sorted(LEVELS) + ['all'], default='all',
-                        help='3, 4 or 5 for Pretzel-(3,3), (4,4) or (5,5); default: all three')
+                        help='3, 4 or 5 for Pretzel-(3,3), (4,3) or (5,4); default: all three')
     parser.add_argument('--rounds', type=int, default=ROUNDS, help='rounds per parameter set (default %d)' % ROUNDS)
     parser.add_argument('--budget-seconds', type=int, default=BUDGET_SECONDS,
                         help='no new round starts after this time, per parameter set (default %d)' % BUDGET_SECONDS)

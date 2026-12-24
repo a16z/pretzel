@@ -1,4 +1,4 @@
-// Copy of crates/pretzel-4-4/core/src/ct_alias_sixteen_runs.S, which the generator gen_assembly.py of that crate reproduces; this line is the only difference.
+// Copy of crates/pretzel-4-3/core/src/ct_alias_sixteen_runs.S, which the generator gen_assembly.py of that crate reproduces; this line is the only difference.
 // Sixteen queries over a byte-plane alias table. x0 output (16 x [count, tie]),
 // x1 public planes (region A: row bytes 0..15 = threshold limbs 0,1, 256 bytes per public
 // block of 16 rows; region B: row bytes 16..29, 224 bytes per block), x2 positive

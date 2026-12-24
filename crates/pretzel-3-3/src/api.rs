@@ -1,4 +1,4 @@
-//! Public entry points of Pretzel-(3,3) with 1160-byte signatures.
+//! Public entry points of Pretzel-(3,3) with 1135-byte signatures.
 //!
 //! Every function of this module forwards to the signer of `scheme::prepared_signer` or to the
 //! verifier `scheme::verifier::PreparedVerifier`. The names, the order of arguments and the
@@ -20,9 +20,9 @@ pub const PUBLIC_KEY_BYTES: usize = crate::params::PUBLIC_KEY_WIRE_BYTES;
 /// Length in bytes of a serialized secret key, the 14-byte format tag included.
 pub const SECRET_KEY_BYTES: usize = crate::params::SECRET_KEY_WIRE_BYTES;
 const _: () = {
-    assert!(SIGNATURE_BYTES == 1160);
-    assert!(PUBLIC_KEY_BYTES == 1326);
-    assert!(SECRET_KEY_BYTES == 526);
+    assert!(SIGNATURE_BYTES == 1135);
+    assert!(PUBLIC_KEY_BYTES == 1280);
+    assert!(SECRET_KEY_BYTES == 480);
 };
 
 /// Sign `message` with the serialized secret key `sk` and an empty application context.

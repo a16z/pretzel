@@ -11,7 +11,7 @@
 #define union64 pretzel33_interval_union64
 #include "interval-geometric-prepare.c"
 typedef struct {uint64_t a,b,c;} Q192;
-#include "../../pretzel-4-4/core/src/interval-centered7-prepare.h"
+#include "../../pretzel-4-3/core/src/interval-centered7-prepare.h"
 static inline Q192 add192(Q192 a,Q192 b){
  W z=(W)a.a+b.a;uint64_t x=z;z=(z>>64)+(W)a.b+b.b;uint64_t y=z;z=(z>>64)+(W)a.c+b.c;return(Q192){x,y,(uint64_t)z};
 }
@@ -42,7 +42,7 @@ __attribute__((noinline)) void pretzel33_interval_decision(uint64_t out[3],const
 }
 /* Stride-eight view borrows the erased slot records, avoiding a
  * second 6144-byte raw-coin owner. All slot and queue addresses are fixed. */
-#include "../../pretzel-4-4/core/src/interval-queue-geometric-tile.h"
+#include "../../pretzel-4-3/core/src/interval-queue-geometric-tile.h"
 __attribute__((noinline)) uint64_t pretzel33_interval_prepare_slots_reference(const uint64_t *raw,int64_t out[128]){
  uint64_t q[8][6]={{0}},rank=0;uint8_t rare[128];int64_t nearest[8]={0};
  for(unsigned tile=0;tile<128;tile+=16){
@@ -93,7 +93,7 @@ __attribute__((noinline)) void pretzel33_interval_coarse_step(uint64_t out[3],co
  int64_t h=coeff[5];for(unsigned j=6;j<12;j++)h=coeff[j]+(int64_t)(((I)h*u_center)>>62);
  h=(int64_t)((uint64_t)h&-inside);
  uint64_t u=(uint64_t)(((W)raw[5]*65544)>>18);
- int64_t delta=(int64_t)u+h-(INT64_C(1)<<62),radius=(INT64_C(1)<<28)+32;
+ int64_t delta=(int64_t)u+h-(INT64_C(1)<<62),radius=(INT64_C(1)<<30)+32;
  uint64_t mark=(uint64_t)((delta>=-radius)&(delta<=radius))&(active&1);
  /* Rust owns disjoint raw slot and queue arrays. Fixed vector accesses
   * preserve all six slot updates and every original word, including ranks

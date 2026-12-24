@@ -34,8 +34,8 @@ static inline result finish_log(Norm v,int64_t x,int64_t logc,int32_t p){
  I base=((I)(385-bitlen)*ln2_q62)-h-lnm_q62;
  W low=((W)base)&(((W)1<<62)-1);
  I quotient=(base-(I)low)/((I)1<<62);
- I l=base*834803+quotient*(I)UINT64_C(1152921601281761902)
-       +(I)((low*(W)UINT64_C(1152921601281761902))>>62);
+ I l=base*649149+quotient*(I)UINT64_C(2367154490194591676)
+       +(I)((low*(W)UINT64_C(2367154490194591676))>>62);
  int64_t nearest=(int64_t)((l+((I)1<<61))>>62);
  I dist=l-(I)nearest*((I)1<<62);I neg=dist>>127;dist=(dist^neg)-neg;
  uint64_t nz=-(uint64_t)(bitlen!=0);

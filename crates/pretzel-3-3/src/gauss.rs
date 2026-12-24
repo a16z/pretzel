@@ -801,7 +801,7 @@ mod tests {
         let mean = s / n as f64;
         let var = s2 / n as f64;
         assert!(mean.abs() < 1.5, "mean {mean}");
-        assert!((var / 2129.600127551074 - 1.0).abs() < 0.05, "var {var}");
+        assert!((var / 1655.9936563643066 - 1.0).abs() < 0.05, "var {var}");
     }
 
     #[test]
@@ -910,7 +910,7 @@ mod tests {
         // Warm accepted scalar secret-cell variance.
         let (mean, var, _) = stats(WS, false, 40_000);
         assert!(mean.abs() < 1.5, "mean {mean}");
-        assert!((var / 2129.600127551074 - 1.0).abs() < 0.05, "var {var}");
+        assert!((var / 1655.9936563643066 - 1.0).abs() < 0.05, "var {var}");
     }
 
     #[test]
@@ -918,7 +918,7 @@ mod tests {
         // Warm accepted scalar error-cell variance.
         let (mean, var, _) = stats(WE, false, 40_000);
         assert!(mean.abs() < 2.0, "mean {mean}");
-        assert!((var / 3449.600206611657 - 1.0).abs() < 0.05, "var {var}");
+        assert!((var / 2682.436005350447 - 1.0).abs() < 0.05, "var {var}");
     }
 
     #[test]
@@ -928,7 +928,7 @@ mod tests {
         assert_eq!(odd, 0, "even table must emit even values");
         assert!(mean.abs() < 0.2, "mean {mean}");
         // Directed finite-cell variance target, a statistical sanity check.
-        assert!((var / 45.29097493489697 - 1.0).abs() < 0.05, "var {var}");
+        assert!((var / 35.21861508760895 - 1.0).abs() < 0.05, "var {var}");
     }
 
     #[test]
@@ -937,7 +937,7 @@ mod tests {
         let c = Cdt::new(&ctx, WS, false);
         let max = c.values.iter().cloned().max().unwrap();
         // Broad support-extent sanity interval for the warm constructor.
-        assert!((1000..1100).contains(&max), "support max {max}");
+        assert!((900..1000).contains(&max), "support max {max}");
     }
 }
 
@@ -984,12 +984,12 @@ mod grouped_cdf_controls {
         for (cdt, groups, capacity, draws) in [
             (
                 Cdt::new(&theta, crate::params::PROPOSAL_W0, true),
-                55,
+                49,
                 512,
                 256,
             ),
-            (Cdt::new(&theta, crate::params::WS, false), 744, 2048, 1024),
-            (Cdt::new(&theta, crate::params::WE, false), 945, 2048, 1024),
+            (Cdt::new(&theta, crate::params::WS, false), 657, 2048, 1024),
+            (Cdt::new(&theta, crate::params::WE, false), 833, 2048, 1024),
         ] {
             assert_eq!(cdt.grouped.len(), groups);
             assert_eq!((groups + draws).next_power_of_two(), capacity);
@@ -1313,7 +1313,7 @@ mod recycled_prefix_tests {
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_ct_recycle_prefix\n.p2align 2\n_pretzel33_ct_recycle_prefix:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_recycle_prefix.S")
+        include_str!("../../pretzel-4-3/core/src/ct_recycle_prefix.S")
     ),
     options(raw)
 );
