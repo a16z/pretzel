@@ -38,10 +38,10 @@ compile_error!("unsupported target: Pretzel-(3,3) requires AArch64 macOS (Apple 
 mod guarded_drop;
 mod timing_state;
 
-#[doc(hidden)]
-pub mod challenge;
-#[doc(hidden)]
-pub mod ct;
+#[allow(dead_code)]
+pub(crate) mod challenge;
+#[allow(dead_code)]
+pub(crate) mod ct;
 mod ct_alias;
 mod ct_erase;
 // Sorting networks of the reference classifier `ct_grouped_cdf::classify`, which is compiled for
@@ -56,41 +56,42 @@ mod ct_cdf_pair;
 mod ct_compact;
 pub(crate) mod ct_deferred;
 
-#[doc(hidden)]
-pub mod correlation;
+#[allow(dead_code)]
+pub(crate) mod correlation;
 mod ct_dither;
 mod ct_lookup;
 mod ct_slots;
 mod ct_stream_schedule;
-#[doc(hidden)]
-pub mod encode;
+#[allow(dead_code)]
+pub(crate) mod encode;
 mod entropy;
-#[doc(hidden)]
-pub mod fixed;
-#[doc(hidden)]
-pub mod gauss;
-#[doc(hidden)]
-pub mod hashes;
-#[doc(hidden)]
-pub mod neon;
-#[doc(hidden)]
-pub mod params;
-#[doc(hidden)]
-pub mod params_tables;
-#[doc(hidden)]
-pub mod quantize;
+#[allow(dead_code, clippy::wrong_self_convention)]
+pub(crate) mod fixed;
+#[allow(dead_code)]
+pub(crate) mod gauss;
+#[allow(dead_code)]
+pub(crate) mod hashes;
+#[allow(dead_code)]
+pub(crate) mod neon;
+#[allow(dead_code)]
+pub(crate) mod params;
+#[allow(dead_code)]
+pub(crate) mod params_tables;
+#[allow(dead_code)]
+pub(crate) mod quantize;
 mod randomness;
-#[doc(hidden)]
-pub mod ring;
+#[allow(dead_code)]
+pub(crate) mod ring;
+#[allow(dead_code)]
 #[doc(hidden)]
 pub mod scheme;
 mod scratch;
 mod secret;
 mod shake2;
-#[doc(hidden)]
-pub mod theta;
-#[doc(hidden)]
-pub mod transport;
+#[allow(dead_code)]
+pub(crate) mod theta;
+#[allow(dead_code)]
+pub(crate) mod transport;
 
 // The public interface of the crate: Pretzel-(3,3) with 1135-byte signatures.
 // Everything else that is still `pub` is hidden from the documentation and is not an interface,
@@ -146,6 +147,12 @@ pub use secret::SecretKey;
 /// Source of secret randomness for key generation, its error, and the source backed by the
 /// operating system.
 pub use entropy::{EntropyError, EntropySource, OsEntropy};
+
+#[cfg(feature = "conformance")]
+#[doc(hidden)]
+pub fn write_known_answer_replay(out: &mut impl std::io::Write) {
+    scheme::prepared_signer::write_known_answer_replay(out);
+}
 
 mod ct_gram_registers;
 

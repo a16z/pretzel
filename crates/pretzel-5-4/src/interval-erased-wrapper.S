@@ -10,11 +10,15 @@
 .p2align 2
 .global SYM(pretzel55_interval_prepare_key)
 SYM(pretzel55_interval_prepare_key):
-sub sp, sp, #16
-str x30, [sp, #8]
-str xzr, [sp]
+.cfi_startproc
+stp x29, x30, [sp, #-16]!
+.cfi_def_cfa_offset 16
+.cfi_offset x29, -16
+.cfi_offset x30, -8
+mov x29, sp
 bl SYM(pretzel55_interval_prepare_key_impl)
 sub sp, sp, #4096
+.cfi_def_cfa_offset 4112
 mov x16, sp
 mov x17, #256
 1:
@@ -22,6 +26,7 @@ stp xzr, xzr, [x16], #16
 subs x17, x17, #1
 b.ne 1b
 add sp, sp, #4096
+.cfi_def_cfa_offset 16
 mov x0, #0
 mov x1, #0
 mov x2, #0
@@ -73,7 +78,11 @@ mov v13.d[1], xzr
 mov v14.d[1], xzr
 mov v15.d[1], xzr
 msr nzcv, xzr
-ldr x30, [sp, #8]
+ldp x29, x30, [sp]
+.cfi_restore x30
+.cfi_restore x29
 stp xzr, xzr, [sp]
 add sp, sp, #16
+.cfi_def_cfa_offset 0
 ret
+.cfi_endproc

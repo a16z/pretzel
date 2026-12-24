@@ -174,6 +174,11 @@ unsafe extern "C" {
 // Stack-range wipes, compiled only with the Cargo feature `stack-wipe`. Without it
 // none of the items from here to the end of the included file exists.
 //
+// 128 KiB below the frame of `keygen_with_entropy`, which holds the scrub of key
+// generation (matching Pretzel-(4,3) and Pretzel-(5,4)'s 128 KiB scrub extent).
+#[cfg(feature = "stack-wipe")]
+pub(crate) const KEYGEN_SCRUB_WORDS: usize = 16384;
+
 // 72 KiB below the frame that calls the retry loop of the signer. The signing
 // body (the retry loop, one attempt and their callees) was measured 29440 bytes
 // deep below that frame in an optimized program and 37600 bytes in the optimized

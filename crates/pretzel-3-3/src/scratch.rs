@@ -80,7 +80,7 @@ impl Zeroize for Buffers {
 
 /// Caller-owned signing workspace, reusable across keys and messages.
 ///
-/// One fixed-size heap allocation, no Clone or Debug. Signing requires an
+/// One fixed-size heap allocation, no Clone, redacted Debug. Signing requires an
 /// exclusive mutable borrow, so safe Rust cannot sign concurrently or
 /// reentrantly using this workspace. Use a separate workspace per concurrent
 /// operation. Ctx and prepared keys remain immutable and shareable.
@@ -105,10 +105,16 @@ pub struct SigningScratch {
     /// Prefix storage of the six scheduled tape streams (per call, not per attempt).
     pool: crate::guarded_drop::GuardedDrop<crate::ct_stream_schedule::PrefixPool>,
 }
+impl core::fmt::Debug for SigningScratch {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("SigningScratch").finish_non_exhaustive()
+    }
+}
 impl SigningScratch {
     /// Heap payload of the fixed-size block, excluding allocator metadata, the
     /// owning pointer and the scheduled prefix pool.
     pub const PAYLOAD_BYTES: usize = std::mem::size_of::<Storage>();
+    #[must_use]
     pub fn new() -> Self {
         Self {
             storage: zeroed_storage(),

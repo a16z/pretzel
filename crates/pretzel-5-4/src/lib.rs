@@ -16,48 +16,48 @@ mod timing_state;
 
 mod guarded_drop;
 
-#[doc(hidden)]
-pub mod challenge;
-#[doc(hidden)]
-pub mod ct;
+#[allow(dead_code)]
+pub(crate) mod challenge;
+#[allow(dead_code)]
+pub(crate) mod ct;
 pub(crate) mod ct_deferred;
 mod ct_erase;
 
-#[doc(hidden)]
-pub mod correlation;
+#[allow(dead_code)]
+pub(crate) mod correlation;
 mod ct_dither;
 #[cfg(test)]
 mod ct_lookup;
 mod ct_slots;
-#[doc(hidden)]
-pub mod encode;
+#[allow(dead_code)]
+pub(crate) mod encode;
 mod entropy;
-#[doc(hidden)]
-pub mod fixed;
-#[doc(hidden)]
-pub mod gauss;
-#[doc(hidden)]
-pub mod hashes;
-#[doc(hidden)]
-pub mod neon;
-#[doc(hidden)]
-pub mod params;
-#[doc(hidden)]
-pub mod params_tables;
-#[doc(hidden)]
-pub mod quantize;
-#[doc(hidden)]
-pub mod ring;
-#[doc(hidden)]
-pub mod scheme;
+#[allow(dead_code, clippy::wrong_self_convention)]
+pub(crate) mod fixed;
+#[allow(dead_code)]
+pub(crate) mod gauss;
+#[allow(dead_code)]
+pub(crate) mod hashes;
+#[allow(dead_code)]
+pub(crate) mod neon;
+#[allow(dead_code)]
+pub(crate) mod params;
+#[allow(dead_code)]
+pub(crate) mod params_tables;
+#[allow(dead_code)]
+pub(crate) mod quantize;
+#[allow(dead_code)]
+pub(crate) mod ring;
+#[allow(dead_code)]
+pub(crate) mod scheme;
 mod scratch;
 #[path = "../../pretzel-4-3/core/src/secret.rs"]
 mod secret;
 mod shake2;
-#[doc(hidden)]
-pub mod theta;
-#[doc(hidden)]
-pub mod transport;
+#[allow(dead_code)]
+pub(crate) mod theta;
+#[allow(dead_code)]
+pub(crate) mod transport;
 
 // The public interface of the crate: Pretzel-(5,4) with 1804-byte signatures.
 // Everything else that is still `pub` is hidden from the documentation and is not an interface.
@@ -113,6 +113,12 @@ pub use secret::SecretKey;
 /// operating system.
 pub use entropy::{EntropyError, EntropySource, OsEntropy};
 
+#[cfg(feature = "conformance")]
+#[doc(hidden)]
+pub fn run_conformance_replay() {
+    scheme::prepared_signer::conformance_replay::run();
+}
+
 mod ct_gram_registers;
 
 mod ct_interval_transport;
@@ -140,6 +146,7 @@ mod dither_certificate_tests;
 mod dither_setup;
 #[cfg(test)]
 mod keygen_fixture_tests;
+#[allow(dead_code)]
 mod signature_codec;
 // The verification files compiled into this crate from the Pretzel-(4,3) backend by `#[path]`
 // call the codec module `rice_codec`, its name in that crate, where the coding is Rice coding.

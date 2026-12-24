@@ -21,6 +21,7 @@ const _: () = {
 /// Precomputed public tables shared by key generation, signing and verification.
 pub struct Ctx(native::Ctx);
 impl Ctx {
+    #[must_use]
     pub fn new() -> Self {
         Self(native::Ctx::new())
     }
@@ -30,6 +31,11 @@ impl Default for Ctx {
         Self::new()
     }
 }
+impl core::fmt::Debug for Ctx {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("Ctx").finish_non_exhaustive()
+    }
+}
 
 /// Serialized public key and an owned, erased-on-drop secret key.
 pub struct Keypair {
@@ -37,6 +43,14 @@ pub struct Keypair {
     pub sk: SecretKey,
 }
 impl native::zeroize::ZeroizeOnDrop for Keypair {}
+impl core::fmt::Debug for Keypair {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("Keypair")
+            .field("pk_len", &self.pk.len())
+            .field("sk", &"[REDACTED]")
+            .finish()
+    }
+}
 
 /// A validated public key, prepared for verification.
 pub struct PreparedPk(native::PreparedPk);
@@ -45,16 +59,29 @@ impl PreparedPk {
         native::PreparedPk::new(raw).map(Self)
     }
 }
+impl core::fmt::Debug for PreparedPk {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("PreparedPk").finish_non_exhaustive()
+    }
+}
 
 /// A validated secret key and its per-key precomputation.
 pub struct PreparedSk(native::PreparedSk);
 impl native::zeroize::ZeroizeOnDrop for PreparedSk {}
+impl core::fmt::Debug for PreparedSk {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("PreparedSk")
+            .field("pk_len", &self.0.public_key().len())
+            .finish_non_exhaustive()
+    }
+}
 impl PreparedSk {
     /// Secret state is allocated under DIT. Returning or moving this owner
     /// copies only a heap pointer and public fields.
     pub fn new(raw: &[u8]) -> Result<Self, Error> {
         native::PreparedSk::new(raw).map(Self)
     }
+    #[must_use]
     pub fn public_key(&self) -> &[u8] {
         self.0.public_key()
     }
@@ -68,7 +95,13 @@ impl native::zeroize::Zeroize for SigningScratch {
     }
 }
 impl native::zeroize::ZeroizeOnDrop for SigningScratch {}
+impl core::fmt::Debug for SigningScratch {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("SigningScratch").finish_non_exhaustive()
+    }
+}
 impl SigningScratch {
+    #[must_use]
     pub fn new() -> Self {
         Self(native::SigningScratch::new())
     }
@@ -250,6 +283,7 @@ pub fn verify_prepared_with_context(
 /// A context confined to key generation; signing uses `Ctx`.
 pub struct KeygenCtx(native::scheme::keygen_context::KeygenCtx);
 impl KeygenCtx {
+    #[must_use]
     pub fn new() -> Self {
         Self(native::scheme::keygen_context::KeygenCtx::new())
     }
@@ -257,6 +291,11 @@ impl KeygenCtx {
 impl Default for KeygenCtx {
     fn default() -> Self {
         Self::new()
+    }
+}
+impl core::fmt::Debug for KeygenCtx {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("KeygenCtx").finish_non_exhaustive()
     }
 }
 pub fn keygen_only_with_entropy(

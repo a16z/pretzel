@@ -6,6 +6,6 @@
 use std::io::Write;
 fn main() {
     let mut out = std::io::stdout().lock();
-    pretzel_3_3::scheme::prepared_signer::write_known_answer_replay(&mut out);
+    pretzel_3_3::write_known_answer_replay(&mut out);
     out.flush().expect("stdout");
 }

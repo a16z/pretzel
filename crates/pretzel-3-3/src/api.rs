@@ -113,8 +113,8 @@ pub use prepared_signer::sign_prepared_with_scratch;
 /// application context.
 ///
 /// All inputs are public. Returns `Ok(())` only for a valid signature. Fails with
-/// `Error::KeyFormat` on a malformed key, `Error::SignatureLength` when the signature does not
-/// hold `SIGNATURE_BYTES` bytes, `Error::Decode` on a non-canonical encoding,
+/// `Error::SignatureLength` when the signature does not hold `SIGNATURE_BYTES` bytes,
+/// `Error::KeyFormat` on a malformed key, `Error::Decode` on a non-canonical encoding,
 /// `Error::CapExceeded` when a norm bound is exceeded and `Error::ChallengeMismatch` otherwise.
 #[inline]
 pub fn verify(ctx: &Ctx, pk: &[u8], message: &[u8], signature: &[u8]) -> Result<(), Error> {
