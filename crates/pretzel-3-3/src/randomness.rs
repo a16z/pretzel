@@ -21,18 +21,22 @@ pub(crate) const CT_TAPE_DOMAIN: &[u8] = b"ct-schedule-v17-t28-lo120000-hmix192-
 /// exact transcript of `AttemptRandomness::new`; only the per-attempt work of
 /// six pk-sized absorptions is saved. Secret-derived: erased on drop.
 pub(crate) struct StreamPrefixes {
-    scheduled: crate::ct_stream_schedule::Prefixes,
-    salt: Shake256,
-    lead: Shake256,
-    secret: Shake256,
-    error: Shake256,
-    transport: Shake256,
-    dummy: Shake256,
-    mask_pair: crate::shake2::Prefixes,
+    scheduled: Option<crate::ct_stream_schedule::Prefixes>,
+    fallback: Option<FallbackPrefixes>,
 }
 
-impl StreamPrefixes {
-    pub(crate) fn new(key: &[u8; 32], pk: &[u8]) -> Self {
+struct FallbackPrefixes {
+    salt: Shake256,
+    lead: Shake256,
+    secret: Option<Shake256>,
+    error: Option<Shake256>,
+    transport: Shake256,
+    dummy: Shake256,
+    mask_pair: Option<crate::shake2::Prefixes>,
+}
+
+impl FallbackPrefixes {
+    fn new(key: &[u8; 32], pk: &[u8]) -> Self {
         let prefix = |domain: &[u8]| {
             let mut h = Shake256::default();
             h.update(domain);
@@ -42,15 +46,30 @@ impl StreamPrefixes {
             Xof::absorb_part(&mut h, pk);
             h
         };
+        let paired = crate::shake2::available();
         Self {
-            scheduled: crate::ct_stream_schedule::Prefixes::new(key, pk),
             salt: prefix(DOM_SALT),
             lead: prefix(DOM_MASK_LEAD),
-            secret: prefix(DOM_MASK_SEC),
-            error: prefix(DOM_MASK_ERR),
+            secret: (!paired).then(|| prefix(DOM_MASK_SEC)),
+            error: (!paired).then(|| prefix(DOM_MASK_ERR)),
             transport: prefix(DOM_TRANSPORT),
             dummy: prefix(DOM_DUMMY),
-            mask_pair: crate::shake2::Prefixes::new(key, pk),
+            mask_pair: paired.then(|| crate::shake2::Prefixes::new(key, pk)),
+        }
+    }
+}
+
+impl StreamPrefixes {
+    pub(crate) fn new(key: &[u8; 32], pk: &[u8]) -> Self {
+        if crate::shake2::available() {
+            return Self {
+                scheduled: Some(crate::ct_stream_schedule::Prefixes::new(key, pk)),
+                fallback: None,
+            };
+        }
+        Self {
+            scheduled: None,
+            fallback: Some(FallbackPrefixes::new(key, pk)),
         }
     }
     fn continue_with(h: &Shake256, mu: &[u8; 64], retry: &[u8; 4], entropy: &[u8; 32]) -> Xof {
@@ -84,8 +103,11 @@ impl AttemptRandomness {
     ) -> Self {
         if crate::shake2::available() {
             let retry = retry.to_le_bytes();
-            let [mut salt, lead, secret, error, transport, dummy] =
-                p.scheduled.expand_pooled(mu, &retry, entropy, pool);
+            let [mut salt, lead, secret, error, transport, dummy] = p
+                .scheduled
+                .as_ref()
+                .expect("public SHA3 selection")
+                .expand_pooled(mu, &retry, entropy, pool);
             let rho = Zeroizing::new(salt.bytes());
             if let Some(w) = salt.take_scheduled_prefix() {
                 pool.recycle(0, w);
@@ -128,8 +150,11 @@ impl AttemptRandomness {
     ) -> Self {
         let retry = retry.to_le_bytes();
         if crate::shake2::available() {
-            let [mut salt, lead, secret, error, transport, dummy] =
-                p.scheduled.expand(mu, &retry, entropy);
+            let [mut salt, lead, secret, error, transport, dummy] = p
+                .scheduled
+                .as_ref()
+                .expect("public SHA3 selection")
+                .expand(mu, &retry, entropy);
             return Self {
                 rho: Zeroizing::new(salt.bytes()),
                 lead,
@@ -139,13 +164,29 @@ impl AttemptRandomness {
                 dummy,
             };
         }
+        let p = p.fallback.as_ref().expect("public fallback selection");
         // Reached only when `shake2::available()` was false above, so `pair` is `None` and the
         // secret and error streams continue as scalar sponges.
-        let pair = crate::shake2::available().then(|| p.mask_pair.expand(mu, &retry, entropy));
+        let pair = crate::shake2::available().then(|| {
+            p.mask_pair
+                .as_ref()
+                .expect("public paired selection")
+                .expand(mu, &retry, entropy)
+        });
         let (secret, error) = pair.unwrap_or_else(|| {
             (
-                StreamPrefixes::continue_with(&p.secret, mu, &retry, entropy),
-                StreamPrefixes::continue_with(&p.error, mu, &retry, entropy),
+                StreamPrefixes::continue_with(
+                    p.secret.as_ref().expect("public scalar selection"),
+                    mu,
+                    &retry,
+                    entropy,
+                ),
+                StreamPrefixes::continue_with(
+                    p.error.as_ref().expect("public scalar selection"),
+                    mu,
+                    &retry,
+                    entropy,
+                ),
             )
         });
         let rho =

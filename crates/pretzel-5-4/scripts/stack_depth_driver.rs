@@ -13,7 +13,7 @@ compile_error!("This driver requires Apple silicon macOS");
 fn sign(ctx: &Ctx, sk: &PreparedSk, scratch: &mut SigningScratch, msg: &[u8])
     -> Result<(Vec<u8>, u32), scheme::Error>
 {
-    scheme::scheme::prepared_signer::sign_prepared_with_scratch(ctx, sk, scratch, b"", msg)
+    scheme::sign_prepared_with_scratch(ctx, sk, scratch, b"", msg)
 }
 
 fn main() {
@@ -28,12 +28,11 @@ fn main() {
     let pk = PreparedPk::new(&pair.pk).expect("public key preparation failed");
     let mut scratch = SigningScratch::new();
     let msg = [43u8; 32];
-    let verifier = scheme::scheme::verifier::PreparedVerifier::new(&ctx).unwrap();
     let verify = |pk: &PreparedPk, message: &[u8], sig: &[u8]| {
-        verifier.verify(pk, b"", message, sig)
+        scheme::verify_prepared(&ctx, pk, message, sig)
     };
     let verify_raw = |raw: &[u8], message: &[u8], sig: &[u8]| {
-        verifier.verify_serialized_complete(raw, b"", message, sig)
+        scheme::verify(&ctx, raw, message, sig)
     };
     let (fixture, _) = sign(&ctx, &sk, &mut scratch, &msg).expect("sign guard failed");
     assert_eq!(fixture.len(), scheme::SIGNATURE_BYTES);

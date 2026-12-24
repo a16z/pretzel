@@ -17,6 +17,7 @@ use crate::transport::{self, Vector, ERR, SEC};
 use crate::{EntropySource, OsEntropy, SecretKey, SigningScratch};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
+#[non_exhaustive]
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Error {
     KeyFormat,
@@ -24,7 +25,6 @@ pub enum Error {
     SignatureLength,
     Decode,
     CapExceeded,
-    FiberMismatch,
     ChallengeMismatch,
     RngFailure,
     KeygenFailed,
@@ -80,6 +80,7 @@ impl Ctx {
         Ok(())
     }
 
+    #[must_use]
     pub fn new() -> Ctx {
         let theta = ThetaCtx::new();
         let cdt_lead = Cdt::new(&theta, PROPOSAL_W0, true);
@@ -97,6 +98,12 @@ impl Ctx {
 impl Default for Ctx {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl core::fmt::Debug for Ctx {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("Ctx").finish_non_exhaustive()
     }
 }
 
@@ -156,6 +163,14 @@ pub struct Keypair {
     pub sk: SecretKey,
 }
 impl ZeroizeOnDrop for Keypair {}
+impl core::fmt::Debug for Keypair {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("Keypair")
+            .field("pk_len", &self.pk.len())
+            .field("sk", &"[REDACTED]")
+            .finish()
+    }
+}
 
 fn random32(rng: &mut impl EntropySource) -> Result<Zeroizing<[u8; 32]>, Error> {
     let mut b = Zeroizing::new([0u8; 32]);
@@ -245,8 +260,16 @@ fn pack13_b_into(b_hat: &[[i16; N]; M], out: &mut [u8]) {
 
 /// Custom entropy integration. The source MUST satisfy `EntropySource`'s contract.
 pub fn keygen_with_entropy(_ctx: &Ctx, rng: &mut impl EntropySource) -> Result<Keypair, Error> {
-    // Declared first: all local secret cleanup precedes timing-state restoration.
+    // Declared first: all local secret cleanup and, with `stack-wipe`, the
+    // stack scrub precede timing-state restoration.
     let _timing_state = crate::timing_state::Guard::enter()?;
+    #[cfg(feature = "stack-wipe")]
+    let _stack_scrub = crate::ct_erase::StackScrub::<{ crate::ct_erase::KEYGEN_SCRUB_WORDS }>;
+    keygen_inner(rng)
+}
+
+#[cfg_attr(feature = "stack-wipe", inline(never))]
+fn keygen_inner(rng: &mut impl EntropySource) -> Result<Keypair, Error> {
     #[cfg(test)]
     let mut traced_rng = crate::timing_state::test_support::KeygenEntropy(rng);
     #[cfg(test)]
@@ -507,6 +530,11 @@ pub struct PreparedPk {
     static_delta: Box<[Poly; M]>,
     prefixes: hashes::PublicPrefixes,
 }
+impl core::fmt::Debug for PreparedPk {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("PreparedPk").finish_non_exhaustive()
+    }
+}
 
 /// Validate the public core and expand its matrix.
 #[cfg(test)]
@@ -588,6 +616,13 @@ pub struct PreparedSk {
     ppk: PreparedPk,
 }
 impl ZeroizeOnDrop for PreparedSk {}
+impl core::fmt::Debug for PreparedSk {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("PreparedSk")
+            .field("pk_len", &self.public_envelope.len())
+            .finish_non_exhaustive()
+    }
+}
 
 // Secret bytes stay in this allocation from guarded construction through
 // guarded destruction. Moving PreparedSk moves only a pointer and public data.
@@ -604,6 +639,7 @@ impl PreparedSk {
         (&**self.secret as *const PreparedSecret) as usize
     }
 
+    #[must_use]
     pub fn public_key(&self) -> &[u8] {
         &self.public_envelope
     }
@@ -906,10 +942,10 @@ mod keygen_contract_tests {
 }
 
 #[path = "prepared_signer.rs"]
-pub mod prepared_signer;
+pub(crate) mod prepared_signer;
 
 #[path = "public_matrix_product.rs"]
-pub mod public_matrix_product;
+pub(crate) mod public_matrix_product;
 
 // Test fixture only: the core of a key produced by this crate's key generation.
 #[cfg(test)]
@@ -1312,7 +1348,7 @@ mod common_public_preparation_tests {
 pub mod fixed_profile_key;
 
 #[path = "verifier.rs"]
-pub mod verifier;
+pub(crate) mod verifier;
 
 // Public preparation fills the final allocation instead of returning a large
 // stack matrix. The borrowed sampler requires initialized coefficient storage.

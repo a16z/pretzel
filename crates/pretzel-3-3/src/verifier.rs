@@ -14,6 +14,9 @@ impl PreparedVerifier {
         message: &[u8],
         signature: &[u8],
     ) -> Result<(), Error> {
+        if signature.len() != crate::signature_codec::SIGNATURE_BYTES {
+            return Err(Error::SignatureLength);
+        }
         let pk = PreparedPk::new(raw)?;
         self.verify(&pk, context, message, signature)
     }

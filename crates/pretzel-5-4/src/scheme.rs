@@ -17,6 +17,7 @@ use crate::transport::{self, Vector, ERR, SEC};
 use crate::{EntropySource, OsEntropy, SecretKey, SigningScratch};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
+#[non_exhaustive]
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Error {
     KeyFormat,
@@ -24,7 +25,6 @@ pub enum Error {
     SignatureLength,
     Decode,
     CapExceeded,
-    FiberMismatch,
     ChallengeMismatch,
     RngFailure,
     KeygenFailed,
@@ -76,6 +76,7 @@ impl Ctx {
     }
 
     #[allow(dead_code)]
+    #[must_use]
     pub fn new() -> Ctx {
         let theta = ThetaCtx::new();
         let cdt_lead = Cdt::new(&theta, PROPOSAL_W0, true);
@@ -93,6 +94,12 @@ impl Ctx {
 impl Default for Ctx {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl core::fmt::Debug for Ctx {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("Ctx").finish_non_exhaustive()
     }
 }
 
@@ -152,6 +159,14 @@ pub struct Keypair {
     pub sk: SecretKey,
 }
 impl ZeroizeOnDrop for Keypair {}
+impl core::fmt::Debug for Keypair {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("Keypair")
+            .field("pk_len", &self.pk.len())
+            .field("sk", &"[REDACTED]")
+            .finish()
+    }
+}
 fn random64(rng: &mut impl EntropySource) -> Result<Zeroizing<[u8; 64]>, Error> {
     let mut out = Zeroizing::new([0u8; 64]);
     rng.fill(&mut out[..]).map_err(|_| Error::RngFailure)?;
@@ -573,6 +588,11 @@ pub struct PreparedPk {
     static_delta: Box<[Poly; M]>,
     prefixes: hashes::PublicPrefixes,
 }
+impl core::fmt::Debug for PreparedPk {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("PreparedPk").finish_non_exhaustive()
+    }
+}
 
 /// Validate the public core and prepare its matrix.
 // The common-prefix production path prepares directly; this is used by reference tests.
@@ -677,6 +697,13 @@ pub struct PreparedSk {
     ppk: PreparedPk,
 }
 impl ZeroizeOnDrop for PreparedSk {}
+impl core::fmt::Debug for PreparedSk {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("PreparedSk")
+            .field("pk_len", &self.public_envelope.len())
+            .finish_non_exhaustive()
+    }
+}
 
 // Secret bytes stay in this allocation from guarded construction through
 // guarded destruction. Moving PreparedSk moves only a pointer and public data.
@@ -702,6 +729,7 @@ impl PreparedSk {
     #[allow(unreachable_code)]
     // Explicit returns keep mutually exclusive selector branches structurally aligned.
     #[allow(clippy::needless_return)]
+    #[must_use]
     pub fn public_key(&self) -> &[u8] {
         {
             return &self.public_envelope;

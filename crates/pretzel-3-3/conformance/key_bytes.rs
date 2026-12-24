@@ -1,6 +1,5 @@
 //! Fixed public test seeds only. Prints serialized secret keys for equivalence.
-use pretzel_3_3::scheme::{keygen_with_entropy, Ctx, PreparedPk, PreparedSk};
-use pretzel_3_3::{EntropyError, EntropySource};
+use pretzel_3_3::{keygen_with_entropy, Ctx, EntropyError, EntropySource, PreparedPk, PreparedSk};
 use sha3::digest::{ExtendableOutput, Update, XofReader};
 use sha3::{Shake256, Shake256Reader};
 

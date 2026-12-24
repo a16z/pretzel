@@ -842,11 +842,12 @@
     ],
     "default_features": [],
     "feature_gates_in_sources": {
-      "ct_erase.rs": 6,
+      "ct_erase.rs": 7,
       "dit_lifetime_tests.rs": 4,
       "dit_test_support.rs": 1,
+      "lib.rs": 1,
       "prepared_signer.rs": 5,
-      "scheme.rs": 4
+      "scheme.rs": 6
     },
     "files_read_without_feature_gates": [
       "capacity_neon.rs",
@@ -1099,7 +1100,7 @@
     "W_HEAD": "8077a45e6e2e4ac1ff43d83757faf28d3239c07c05c5ca5da32f2b4b4914f1f6",
     "W_RES": "c628cf9bfd29746acca6df03050ddc9f7a60bcadc14cea80f2fc177dea2575b4",
     "challenge": "96f25fc2715696d0a70ae8dd71ffe96e08c5329d5a39fdc295603bef5a71f011",
-    "fixed_configuration": "759e668382ef339727fc8d80d9ea1dcbaaf47e49658d02b126a82aa5b290d238",
+    "fixed_configuration": "5f875881092994f331704e5560e1e0493604c00624140c53d502acb929533600",
     "parameters_and_cap_bindings": "3d211e1781828eb765ac5f0d44cf4d68f0cecd9f9c211f3e99fb9edb80b4b8f2",
     "reference_CDFs": "22423fea2b404a135ff2b65c71f38cbf6805b0128ad0c59cf5f6a8cc624532c8"
   },

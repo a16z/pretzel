@@ -156,7 +156,7 @@
     "public_recovery_table.rs": "b5c16be282aaddef9384c6d7092ab44de996ccec830581d5468a77bce88e876f",
     "quantize.rs": "7336724870210a2708e41119ec8cba86e08729774558e8e68ba8bd9d126b520e",
     "reference_tables.rs": "3b07ad5c554eb559e7461a2401a5d6ed966bff5ec8f5c58e6877c722b7af7887",
-    "scheme.rs": "65ae0adf7e111ed0aedfa1d05f1654ef9c947303b211db5b97729d17ba2a284a",
+    "scheme.rs": "40699331c27f881566cd8ad0efa107c8a71fa1edd6099622134051d4b79edd0d",
     "signature_codec.rs": "5d6a33c31634726b745ad7b3e19dfd49491571ce65fb87a4258480dca702a96d",
     "signed_head_caps.rs": "85ae7e1c9efc794dcf24ec6c02b833b156a8e42e0a5cf2cde2cdf684987c4a6f",
     "verifier.rs": "3a208c5164938877b31e90808fa316420fea1f9bb03c4933436ab3be76e39e03"
