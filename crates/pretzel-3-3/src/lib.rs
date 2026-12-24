@@ -91,7 +91,7 @@ pub mod theta;
 #[doc(hidden)]
 pub mod transport;
 
-// The public interface of the crate: Pretzel-(3,3) with 1160-byte signatures.
+// The public interface of the crate: Pretzel-(3,3) with 1135-byte signatures.
 // Everything else that is still `pub` is hidden from the documentation and is not an interface,
 // except `scheme::fixed_profile_key`, the interface for the 1312-byte public-key body.
 mod api;
@@ -148,7 +148,7 @@ pub use entropy::{EntropyError, EntropySource, OsEntropy};
 
 mod ct_gram_registers;
 
-#[path = "../../pretzel-4-4/core/src/ct_grouped_cdf.rs"]
+#[path = "../../pretzel-4-3/core/src/ct_grouped_cdf.rs"]
 mod ct_grouped_cdf;
 
 mod ct_cdf_tree;

@@ -9,7 +9,7 @@ seeds and their outputs, never keys that may be used.
 
 The output of the `rank3_golden` executable (`known_answer.rs`; the replay itself is
 `known_answer_replay.rs`): 169093 bytes, a header line, four public keys and 64
-signatures of 1160 bytes, with attempt counts and entropy continuation. Its
+signatures of 1135 bytes, with attempt counts and entropy continuation. Its
 SHA-256 is `6f6ed860caf01c76fd7bbe7d4362016ee67a04bf233f7663d7def2a30ac613a0`.
 `run_native_checks.py golden` runs the executable in two processes and
 requires both outputs to equal the file byte for byte. The executable also

@@ -1,7 +1,7 @@
 //! Prints the rank-three known-answer replay on public test seeds
 //! (`write_known_answer_replay` in `known_answer_replay.rs`). The expected output is
-//! `known-answer.txt`: 169093 bytes with SHA-256
-//! 6f6ed860caf01c76fd7bbe7d4362016ee67a04bf233f7663d7def2a30ac613a0,
+//! `known-answer.txt`: 165525 bytes with SHA-256
+//! 795a56eab3f9fcb49046c29aee092b87fdcbda85d774b3c5e7c0bf76ec099d38,
 //! compared byte for byte by `scripts/run_native_checks.py golden`.
 use std::io::Write;
 fn main() {

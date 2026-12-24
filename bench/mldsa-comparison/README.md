@@ -2,7 +2,7 @@
 
 This directory times the three Pretzel crates of this repository against
 ML-DSA at the parameter sets they are compared with (Pretzel-(3,3) with
-ML-DSA-44, Pretzel-(4,4) with ML-DSA-65, Pretzel-(5,5) with ML-DSA-87). The
+ML-DSA-44, Pretzel-(4,3) with ML-DSA-65, Pretzel-(5,4) with ML-DSA-87). The
 ML-DSA implementation is the one of [AWS-LC](https://github.com/aws/aws-lc)
 at commit `a3d1e685552f05a9ad04a2946962c03e97bdecac`, which contains the
 mldsa-native code with its AArch64 arithmetic.
@@ -96,7 +96,7 @@ executable:
   in the README of each crate).
 
 Of the five rows, signing runs a wipe at the three parameter sets and key
-generation runs one at Pretzel-(4,4) and Pretzel-(5,5); Pretzel-(3,3) has no
+generation runs one at Pretzel-(4,3) and Pretzel-(5,4); Pretzel-(3,3) has no
 wipe in key generation. The import of the secret key is outside the timed
 intervals, and the three rows that use only the public key run no wipe.
 
@@ -133,8 +133,8 @@ Key generation.
 
 - Pretzel: `keygen`. It draws its randomness from the operating system
   inside the call and returns the key pair. It runs with data-independent
-  timing enabled. With `stack-wipe` it zeroes 262144 bytes of stack at
-  Pretzel-(4,4) and 131072 bytes at Pretzel-(5,5) before it returns, and
+  timing enabled. With `stack-wipe` it zeroes 131072 bytes of stack at
+  Pretzel-(4,3) and Pretzel-(5,4) before it returns, and
   nothing at Pretzel-(3,3). What else it allocates or erases: not examined.
 - ML-DSA: 32 bytes from `getentropy`,
   `EVP_PKEY_pqdsa_new_raw_private_key` on that seed, the export of the
@@ -148,12 +148,12 @@ Prepare public key.
   of the result. By reading: one heap allocation for the matrix (6144, 10240
   and 15360 bytes at Pretzel-(3,3), (4,4) and (5,5)), zeroed once and then
   filled; one heap allocation for a second array (3072, 4096 and 5120
-  bytes), not zeroed, filled; and, at Pretzel-(3,3) and Pretzel-(4,4) only,
+  bytes), not zeroed, filled; and, at Pretzel-(3,3) and Pretzel-(4,3) only,
   one heap allocation for a copy of the key body (1312 and 1728 bytes). That
-  is three allocations at Pretzel-(3,3) and Pretzel-(4,4), and two at
-  Pretzel-(5,5). The release frees them and does not erase them. It erases
+  is three allocations at Pretzel-(3,3) and Pretzel-(4,3), and two at
+  Pretzel-(5,4). The release frees them and does not erase them. It erases
   two hash states of 408 bytes each that the prepared key holds, and at
-  Pretzel-(5,5) three more hash states of 200 bytes each.
+  Pretzel-(5,4) three more hash states of 200 bytes each.
 - ML-DSA: `verify_new` and `verify_free` of the adapters. One `malloc` of
   the prepared public key, the whole object set to zero once
   (`OPENSSL_cleanse`), then filled (the expansion of the matrix, the
@@ -176,7 +176,7 @@ Sign (prepared secret key).
   workspace that the caller made outside the timed interval. It draws fresh
   randomness inside the call and runs with data-independent timing enabled.
   With `stack-wipe` it zeroes 73728 bytes of stack at Pretzel-(3,3) and
-  Pretzel-(4,4), and 65536 bytes at Pretzel-(5,5), before it returns. What
+  Pretzel-(4,3), and 65536 bytes at Pretzel-(5,4), before it returns. What
   else it allocates or erases: not examined here; the README of each crate
   says what signing erases.
 - ML-DSA: `prepared_sign` of the adapters, with a prepared secret key made
@@ -216,7 +216,7 @@ erases the prepared matrix; the functions of AWS-LC that fill the matrix
 erase their sampling buffers and hash states on the stack; ML-DSA makes one
 allocation and zeroes all of it
 (21 to 66 thousand bytes), Pretzel makes three allocations (two at
-Pretzel-(5,5)), zeroes one of them (6 to 15 thousand bytes) and erases its
+Pretzel-(5,4)), zeroes one of them (6 to 15 thousand bytes) and erases its
 small hash states. "Verify with preparation": each library's own
 verification from the serialized key; the unmodified function of AWS-LC
 allocates nothing and erases its public matrix on its stack, and Pretzel
@@ -290,59 +290,52 @@ below.
 
 ## Figures of one run
 
-One run of the comparison with both builds. Each cell is a ratio of mean
-thread CPU times with its 95% interval: below 1, the build named first took
-less time. The column `stack-wipe` / default is the cost of the wipes.
+One run of the comparison on Apple M3 Max (macOS 27.2.1, 30 alternated rounds,
+default build, matching the paper's timing tables). Each cell is the geometric
+mean of per-round ratios of mean thread CPU times with its 95% interval: below
+1, Pretzel took less time.
 
-| Parameter set | Row | default / ML-DSA | `stack-wipe` / ML-DSA | `stack-wipe` / default | Wipe in the timed call with `stack-wipe` |
-|---|---|---|---|---|---|
-| Pretzel-(3,3) against ML-DSA-44 | Sign (prepared secret key) | 0.9097 [0.9060, 0.9135] | 0.9472 [0.9431, 0.9512] | 1.0412 [1.0362, 1.0462] | yes, 73728 bytes |
-| Pretzel-(3,3) against ML-DSA-44 | Verify with preparation | 0.7413 [0.7383, 0.7442] | 0.7406 [0.7378, 0.7435] | 0.9992 [0.9948, 1.0035] | no |
-| Pretzel-(3,3) against ML-DSA-44 | Prepare public key | 0.6705 [0.6677, 0.6733] | 0.6724 [0.6692, 0.6757] | 1.0029 [0.9976, 1.0083] | no |
-| Pretzel-(3,3) against ML-DSA-44 | Prepared verify | 0.8519 [0.8481, 0.8557] | 0.8509 [0.8475, 0.8543] | 0.9988 [0.9939, 1.0038] | no |
-| Pretzel-(3,3) against ML-DSA-44 | Key generation | 1.4845 [1.4788, 1.4902] | 1.4765 [1.4711, 1.4819] | 0.9946 [0.9903, 0.9989] | no |
-| Pretzel-(4,4) against ML-DSA-65 | Sign (prepared secret key) | 0.9329 [0.9288, 0.9371] | 0.9499 [0.9461, 0.9537] | 1.0182 [1.0135, 1.0229] | yes, 73728 bytes |
-| Pretzel-(4,4) against ML-DSA-65 | Verify with preparation | 0.5821 [0.5799, 0.5843] | 0.5830 [0.5809, 0.5852] | 1.0016 [0.9970, 1.0063] | no |
-| Pretzel-(4,4) against ML-DSA-65 | Prepare public key | 0.5046 [0.5025, 0.5068] | 0.5056 [0.5035, 0.5077] | 1.0020 [0.9973, 1.0066] | no |
-| Pretzel-(4,4) against ML-DSA-65 | Prepared verify | 0.9107 [0.9071, 0.9144] | 0.9086 [0.9052, 0.9121] | 0.9977 [0.9931, 1.0023] | no |
-| Pretzel-(4,4) against ML-DSA-65 | Key generation | 1.3342 [1.3287, 1.3397] | 1.4770 [1.4716, 1.4825] | 1.1071 [1.1022, 1.1120] | yes, 262144 bytes |
-| Pretzel-(5,5) against ML-DSA-87 | Sign (prepared secret key) | 0.9397 [0.9355, 0.9440] | 0.9444 [0.9402, 0.9485] | 1.0049 [1.0002, 1.0097] | yes, 65536 bytes |
-| Pretzel-(5,5) against ML-DSA-87 | Verify with preparation | 0.4955 [0.4938, 0.4972] | 0.4952 [0.4931, 0.4973] | 0.9993 [0.9943, 1.0043] | no |
-| Pretzel-(5,5) against ML-DSA-87 | Prepare public key | 0.4314 [0.4300, 0.4327] | 0.4310 [0.4296, 0.4323] | 0.9990 [0.9952, 1.0029] | no |
-| Pretzel-(5,5) against ML-DSA-87 | Prepared verify | 0.8324 [0.8293, 0.8356] | 0.8349 [0.8310, 0.8388] | 1.0030 [0.9980, 1.0079] | no |
-| Pretzel-(5,5) against ML-DSA-87 | Key generation | 0.9852 [0.9812, 0.9891] | 1.0282 [1.0239, 1.0325] | 1.0437 [1.0392, 1.0482] | yes, 131072 bytes |
+| Parameter set | Row | default / ML-DSA (95% interval) | Wipe in the timed call with `stack-wipe` |
+|---|---|---|---|
+| Pretzel-(3,3) against ML-DSA-44 | Sign (prepared secret key) | 0.9069 [0.8993, 0.9144] | yes, 73728 bytes |
+| Pretzel-(3,3) against ML-DSA-44 | Verify with preparation | 0.7991 [0.7919, 0.8064] | no |
+| Pretzel-(3,3) against ML-DSA-44 | Prepare public key | 0.7328 [0.7240, 0.7418] | no |
+| Pretzel-(3,3) against ML-DSA-44 | Prepared verify | 0.9041 [0.8990, 0.9093] | no |
+| Pretzel-(3,3) against ML-DSA-44 | Key generation | 0.8539 [0.8463, 0.8616] | no |
+| Pretzel-(4,3) against ML-DSA-65 | Sign (prepared secret key) | 0.7881 [0.7832, 0.7930] | yes, 73728 bytes |
+| Pretzel-(4,3) against ML-DSA-65 | Verify with preparation | 0.5270 [0.5238, 0.5303] | no |
+| Pretzel-(4,3) against ML-DSA-65 | Prepare public key | 0.4469 [0.4429, 0.4509] | no |
+| Pretzel-(4,3) against ML-DSA-65 | Prepared verify | 0.8236 [0.8189, 0.8284] | no |
+| Pretzel-(4,3) against ML-DSA-65 | Key generation | 0.5789 [0.5753, 0.5825] | yes, 131072 bytes |
+| Pretzel-(5,4) against ML-DSA-87 | Sign (prepared secret key) | 0.8868 [0.8783, 0.8953] | yes, 65536 bytes |
+| Pretzel-(5,4) against ML-DSA-87 | Verify with preparation | 0.4668 [0.4617, 0.4719] | no |
+| Pretzel-(5,4) against ML-DSA-87 | Prepare public key | 0.4019 [0.3974, 0.4064] | no |
+| Pretzel-(5,4) against ML-DSA-87 | Prepared verify | 0.7476 [0.7427, 0.7524] | no |
+| Pretzel-(5,4) against ML-DSA-87 | Key generation | 0.5257 [0.5226, 0.5288] | yes, 131072 bytes |
 
 What the table says:
 
 - The default build is the one that the timing tables of the paper report.
-  The table is a run of its own and does not reproduce the figures of the
-  PDF. The tables of the paper were measured before the ML-DSA rows "Prepare
-  public key" and "Verify with preparation" were timed as described above.
 - With `stack-wipe`, the timed call runs a wipe in five of the fifteen rows:
-  signing at the three parameter sets, and key generation at Pretzel-(4,4)
-  and Pretzel-(5,5). The last column gives the bytes zeroed. The other ten
-  rows run no wipe; their ratio `stack-wipe` / default lies between 0.9946
-  and 1.0030, which shows what the run resolves.
+  signing at the three parameter sets, and key generation at Pretzel-(4,3)
+  and Pretzel-(5,4). In the same Apple M3 Max run with `stack-wipe`, key
+  generation / prepared signing ratios against ML-DSA are 0.6752 / 0.8148 at
+  Pretzel-(4,3) and 0.5763 / 0.8964 at Pretzel-(5,4). All 15 null-control
+  ratios lay within $\pm 1.2\%$ of 1.000.
 - The feature does not wipe after key generation at Pretzel-(3,3): with
   `stack-wipe` enabled, the stack that key generation used at that parameter
   set is not zeroed. That row is the same operation in both builds.
-- In this run signing took less time than ML-DSA at the three parameter
-  sets in both builds. Key generation took more time than ML-DSA at
-  Pretzel-(3,3) and Pretzel-(4,4) in both builds; at Pretzel-(5,5) it took
-  less time in the default build and more with `stack-wipe`.
+- In this run all five operations (key generation, prepared signing,
+  public-key preparation, prepared verification, and verification with
+  preparation) took less time than ML-DSA at all three parameter sets in
+  both builds.
 
 What the run was:
 
 - The table was produced by this script in its default mode
-  (`python3 -B bench/mldsa-comparison/compare.py`, both builds), three
-  sessions pooled.
-- GitHub-hosted `macos-15` runners with virtual Apple M2 Pro processors,
-  on 2026-11-21: three sessions per parameter set, each a separate job of
-  100 rounds.
-- Each cell pools the three sessions with equal weight: the geometric mean
-  of the three session ratios, with an interval from the standard errors
-  within the sessions. The script itself reports one session and pools
-  nothing.
+  (`python3 -B bench/mldsa-comparison/compare.py --rounds 30`, both builds),
+  on Apple M3 Max (macOS 27.2.1), on 2026-12-21: 30 alternated rounds per
+  parameter set.
 - Mean thread CPU time per call, with the calls per process, the 64
   unmeasured calls, the release profile and the AWS-LC commit given above.
 

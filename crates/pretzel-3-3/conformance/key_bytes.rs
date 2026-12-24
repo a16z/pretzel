@@ -35,8 +35,8 @@ fn main() {
     for seed in 0u64..16 {
         let mut tape = Tape::new(seed);
         let pair = keygen_with_entropy(&ctx, &mut tape).expect("fixed-seed keygen");
-        assert_eq!(pair.pk.len(), 1326);
-        assert_eq!(pair.sk.len(), 526);
+        assert_eq!(pair.pk.len(), 1280);
+        assert_eq!(pair.sk.len(), 480);
         let prepared = PreparedSk::new(pair.sk.as_ref()).expect("secret-key import");
         assert_eq!(prepared.public_key(), pair.pk.as_slice());
         let _public = PreparedPk::new(&pair.pk).expect("public-key import");

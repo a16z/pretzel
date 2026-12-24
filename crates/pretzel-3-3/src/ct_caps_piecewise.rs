@@ -1,11 +1,11 @@
 //! Exact table-based piecewise cap statistics; finite integer certificate.
 use crate::{ct::ct_lt_u64, params::*};
 use zeroize::Zeroizing;
-include!("../../pretzel-4-4/core/src/cap_piecewise_tables.rs");
+include!("../../pretzel-4-3/core/src/cap_piecewise_tables.rs");
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_ct_caps_piecewise\n.p2align 2\n_pretzel33_ct_caps_piecewise:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_caps_piecewise.S")
+        include_str!("../../pretzel-4-3/core/src/ct_caps_piecewise.S")
     ),
     options(raw)
 );

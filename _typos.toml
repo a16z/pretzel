@@ -15,6 +15,8 @@ iz = "iz"
 nd = "nd"
 # High half of the Barrett quotient estimate in the NEON reduction.
 thi = "thi"
+# Module-SIS acronym in parameter comments.
+MSIS = "MSIS"
 
 [files]
 # Known-answer files, fixtures and tables. Their bytes are compared or hashed
@@ -23,14 +25,14 @@ extend-exclude = [
   "*.bin",
   "*.bin.part*",
   "Cargo.lock",
-  "crates/pretzel-4-4/kat/pretzel-kat.txt",
-  "crates/pretzel-4-4/kat/transport_vectors.txt",
+  "crates/pretzel-4-3/kat/pretzel-kat.txt",
+  "crates/pretzel-4-3/kat/transport_vectors.txt",
   "crates/pretzel-3-3/conformance/known-answer.txt",
   "crates/pretzel-3-3/conformance/keygen-digests.json",
   "crates/pretzel-3-3/certificates/rank3-spread/*.json",
-  "crates/pretzel-5-5/certificates/rank5-dither/*.json",
-  "crates/pretzel-4-4/certificates/rank4-spread/*.json",
-  "crates/pretzel-4-4/tests/native/*.json",
+  "crates/pretzel-5-4/certificates/rank5-dither/*.json",
+  "crates/pretzel-4-3/certificates/rank4-spread/*.json",
+  "crates/pretzel-4-3/tests/native/*.json",
   "**/ct_alias_fixtures.txt",
   "licenses/",
   # Licence text of the paper, reproduced verbatim.

@@ -190,7 +190,7 @@ const RC: [u64; 24] = [
 
 core::arch::global_asm!(concat!(
     ".text\n.arch armv8.4-a+sha3\n.globl _pretzel33_ct_shake_segment\n.p2align 2\n_pretzel33_ct_shake_segment:\n",
-    include_str!("../../pretzel-4-4/core/src/ct_stream_schedule.S")), options(raw));
+    include_str!("../../pretzel-4-3/core/src/ct_stream_schedule.S")), options(raw));
 // SAFETY: contract of the assembly routine defined just above (the rank-four `ct_stream_schedule.S`
 // under this crate's symbol name). It reads and writes exactly 50 words at `pair`, reads 24 words
 // at `rc` (the pointer is reset for every block) and, for each of `blocks` blocks, writes 136 bytes
@@ -736,7 +736,7 @@ unsafe extern "C" {
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_scheduled_copy\n.p2align 2\n_pretzel33_scheduled_copy:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_scheduled_copy.S")
+        include_str!("../../pretzel-4-3/core/src/ct_scheduled_copy.S")
     ),
     options(raw)
 );

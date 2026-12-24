@@ -4,7 +4,7 @@ use zeroize::Zeroizing;
 core::arch::global_asm!(
     concat!(
         ".text\n.globl _pretzel33_ct_tree_four_state\n.p2align 2\n_pretzel33_ct_tree_four_state:\n",
-        include_str!("../../pretzel-4-4/core/src/ct_tree_four.S")
+        include_str!("../../pretzel-4-3/core/src/ct_tree_four.S")
     ),
     options(raw)
 );

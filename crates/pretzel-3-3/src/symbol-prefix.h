@@ -1,5 +1,5 @@
 /* Generated symbol map. No generator in this repository reproduces it.
-   The native sources shared with pretzel-4-4 spell their symbols with the
+   The native sources shared with pretzel-4-3 spell their symbols with the
    pretzel44_ prefix. This header maps each of them to the prefix of this
    crate, as the C name and with the Mach-O leading underscore, so that the
    crates can be linked into one program. Include it before any shared source. */

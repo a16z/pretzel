@@ -27,8 +27,8 @@ operating system or processor.
 
 ```
 crates/pretzel-3-3      Pretzel-(3,3)
-crates/pretzel-4-4      Pretzel-(4,4); the library is in src/, its backend in core/
-crates/pretzel-5-5      Pretzel-(5,5); samplers/ holds three path crates used only by it
+crates/pretzel-4-3      Pretzel-(4,3); the library is in src/, its backend in core/
+crates/pretzel-5-4      Pretzel-(5,4); samplers/ holds three path crates used only by it
 bench/mldsa-comparison  timing of the three crates against ML-DSA (not part of the crates)
 paper/                  the paper that specifies the scheme (pretzel.pdf) and its licence
 docs/                   platform, CI
@@ -36,14 +36,14 @@ licenses/               licence texts of adapted third-party code (THIRD-PARTY-N
 .github/workflows/      the CI workflow (rust.yml) and the hand-started comparison with ML-DSA
 ```
 
-The three crates, the backend `crates/pretzel-4-4/core` and the three sampler
+The three crates, the backend `crates/pretzel-4-3/core` and the three sampler
 crates are members of one Cargo workspace, with one lockfile, one set of
 profiles and one `target` directory at the repository root. The diagnostics
-tests in `crates/pretzel-4-4/tests/diagnostics` are a separate package with
-their own lockfile, and the stack-depth check of Pretzel-(5,5) builds a
-generated package with `crates/pretzel-5-5/scripts/stack_depth_Cargo.lock`.
-`crates/pretzel-3-3` and `crates/pretzel-5-5`
-compile source files of `crates/pretzel-4-4` through relative paths, so the three
+tests in `crates/pretzel-4-3/tests/diagnostics` are a separate package with
+their own lockfile, and the stack-depth check of Pretzel-(5,4) builds a
+generated package with `crates/pretzel-5-4/scripts/stack_depth_Cargo.lock`.
+`crates/pretzel-3-3` and `crates/pretzel-5-4`
+compile source files of `crates/pretzel-4-3` through relative paths, so the three
 directories must keep their positions relative to each other.
 
 ## Checks that run only in CI
@@ -56,11 +56,11 @@ scripts refuse any other host:
   (`python3 crates/pretzel-3-3/scripts/run_native_checks.py tests`);
 - the Pretzel-(3,3) known-answer replays (the same script with `golden` and
   `keys`);
-- the stack-depth check of Pretzel-(5,5) key generation
-  (`crates/pretzel-5-5/scripts/stack_depth_ci.py`).
+- the stack-depth check of Pretzel-(5,4) key generation
+  (`crates/pretzel-5-4/scripts/stack_depth_ci.py`).
 
-CI runs the backend tests of Pretzel-(4,4) with one `cargo test` command on
-`crates/pretzel-4-4/core/Cargo.toml` (see [ci.md](ci.md)). CI wraps each test
-command in `crates/pretzel-4-4/scripts/run_counted_tests.py`, which fails when
+CI runs the backend tests of Pretzel-(4,3) with one `cargo test` command on
+`crates/pretzel-4-3/core/Cargo.toml` (see [ci.md](ci.md)). CI wraps each test
+command in `crates/pretzel-4-3/scripts/run_counted_tests.py`, which fails when
 no test ran. [The workflow](../.github/workflows/rust.yml) is the authority on
 every command.
