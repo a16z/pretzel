@@ -8,6 +8,7 @@ use crate::hashes::Xof;
 use crate::params::*;
 use sha3::digest::Update;
 use sha3::Shake256;
+use zeroize::Zeroizing;
 
 // The same string as at Pretzel-(4,4). It is absorbed into the attempt streams, so it is
 // part of the format. It contains `lo120000`: 120000 is `SHELL_LO` of Pretzel-(4,4), not
@@ -62,7 +63,7 @@ impl StreamPrefixes {
 }
 
 pub(crate) struct AttemptRandomness<R = Xof> {
-    pub rho: [u8; SALT_BYTES],
+    pub rho: Zeroizing<[u8; SALT_BYTES]>,
     pub lead: Xof,
     pub secret: R,
     pub error: R,
@@ -85,7 +86,7 @@ impl AttemptRandomness {
             let retry = retry.to_le_bytes();
             let [mut salt, lead, secret, error, transport, dummy] =
                 p.scheduled.expand_pooled(mu, &retry, entropy, pool);
-            let rho = salt.bytes();
+            let rho = Zeroizing::new(salt.bytes());
             if let Some(w) = salt.take_scheduled_prefix() {
                 pool.recycle(0, w);
             }
@@ -130,7 +131,7 @@ impl AttemptRandomness {
             let [mut salt, lead, secret, error, transport, dummy] =
                 p.scheduled.expand(mu, &retry, entropy);
             return Self {
-                rho: salt.bytes(),
+                rho: Zeroizing::new(salt.bytes()),
                 lead,
                 secret,
                 error,
@@ -147,8 +148,8 @@ impl AttemptRandomness {
                 StreamPrefixes::continue_with(&p.error, mu, &retry, entropy),
             )
         });
-        let rho: [u8; SALT_BYTES] =
-            StreamPrefixes::continue_with(&p.salt, mu, &retry, entropy).bytes();
+        let rho =
+            Zeroizing::new(StreamPrefixes::continue_with(&p.salt, mu, &retry, entropy).bytes());
         Self {
             rho,
             lead: StreamPrefixes::continue_with(&p.lead, mu, &retry, entropy),
@@ -169,7 +170,7 @@ impl AttemptRandomness {
                 &[PROFILE_ID, CT_TAPE_DOMAIN, key, pk, mu, &retry, entropy],
             )
         };
-        let rho: [u8; SALT_BYTES] = stream(DOM_SALT).bytes();
+        let rho = Zeroizing::new(stream(DOM_SALT).bytes());
         Self {
             rho,
             lead: stream(DOM_MASK_LEAD),
@@ -227,7 +228,7 @@ mod tests {
     fn fingerprints(pk: &[u8], mu: &[u8; 64], retry: u32, entropy: &[u8; 32]) -> Vec<[u8; 32]> {
         let mut r = AttemptRandomness::new(&[7; 32], pk, mu, retry, entropy);
         vec![
-            r.rho,
+            *r.rho,
             r.lead.bytes(),
             r.secret.bytes(),
             r.error.bytes(),

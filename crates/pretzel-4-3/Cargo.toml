@@ -13,7 +13,7 @@ autoexamples = false
 autobenches = false
 
 [features]
-# Test-only logical entropy hook. Never enable in applications.
+# Test-only explicit-entropy conformance helpers. Never enable in applications.
 conformance = ["pretzel-4-3-core/conformance"]
 # Off by default. Zeroes a fixed range of stack after key generation, after the
 # import of a stored secret key and after signing; see the README.
@@ -22,7 +22,7 @@ stack-wipe = ["pretzel-4-3-core/stack-wipe"]
 [lib]
 path = "src/lib.rs"
 
-[target.'cfg(all(target_arch = "aarch64", any(target_os = "linux", target_os = "macos"), target_endian = "little"))'.dependencies]
+[target.'cfg(all(target_arch = "aarch64", target_os = "macos", target_endian = "little"))'.dependencies]
 pretzel-4-3-core = { path = "core" }
 
 [[test]]

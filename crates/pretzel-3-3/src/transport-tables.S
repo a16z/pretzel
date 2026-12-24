@@ -267,7 +267,7 @@ _pretzel33_interval_coarse_keep_tables:
 	cmp	x11, x12
 	cset	w11, lo
 	and	x10, x11, x10
-	fmov	d22, x20
+	mov.d	v22[0], x20
 	mov.d	v22[1], x4
 	ldp	q23, q20, [x5]
 	ldr	q21, [x5, #32]
@@ -375,9 +375,21 @@ _pretzel33_interval_coarse_keep_tables:
 	ldr	x9, [x7]
 	add	x9, x9, x10
 	str	x9, [x7]
-	mov	x0, x4
-	mov	x1, x8
-	bl	_pretzel33_interval_union64
+	// Inline union64(X=x4, b=x8, t=x2) in GP registers so live v0..v19 tables are never clobbered.
+	mov	x0, #0
+	mov	x1, #32
+	lsl	x3, x2, #1
+1:
+	add	x9, x0, x1
+	madd	x10, x8, x9, x3
+	mul	x10, x9, x10
+	cmp	x10, x4
+	csel	x0, x9, x0, lt
+	lsr	x1, x1, #1
+	cbnz	x1, 1b
+	and	x0, x0, #1
+	cmp	x4, #0
+	csel	x0, x0, xzr, gt
 	mov	w8, #1
 	sub	w8, w8, w0
 	and	x8, x8, x21

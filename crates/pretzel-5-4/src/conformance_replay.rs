@@ -156,6 +156,7 @@ struct Expected {
     next64: [u8; 64],
 }
 
+#[allow(clippy::too_many_arguments)]
 fn failure_and_recovery(
     ctx: &Ctx,
     verifier: &PreparedVerifier,

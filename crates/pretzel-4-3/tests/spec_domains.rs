@@ -200,8 +200,8 @@ fn scheduled_attempt_serializers_match_paper() {
             }
             let expected = digest::<512>(&input);
             if index == 0 {
-                assert_eq!(scheduled.rho, expected[..32]);
-                assert_eq!(direct.rho, expected[..32]);
+                assert_eq!(&scheduled.rho[..], &expected[..32]);
+                assert_eq!(&direct.rho[..], &expected[..32]);
             } else {
                 let direct_stream = match index {
                     1 => &mut direct.lead,

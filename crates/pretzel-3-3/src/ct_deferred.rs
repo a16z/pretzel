@@ -160,14 +160,17 @@ fn dot_neon(state: &Deferred, packed: &crate::ct_gram_registers::Packed, index: 
     unsafe {
         #[inline(always)]
         unsafe fn table256(t: &[u8; 256], i: uint8x16_t) -> uint8x16_t {
-            let sixty_four = vdupq_n_u8(64);
-            let mut r = vqtbl4q_u8(vld1q_u8_x4(t.as_ptr()), i);
-            let i = vsubq_u8(i, sixty_four);
-            r = vqtbx4q_u8(r, vld1q_u8_x4(t.as_ptr().add(64)), i);
-            let i = vsubq_u8(i, sixty_four);
-            r = vqtbx4q_u8(r, vld1q_u8_x4(t.as_ptr().add(128)), i);
-            let i = vsubq_u8(i, sixty_four);
-            vqtbx4q_u8(r, vld1q_u8_x4(t.as_ptr().add(192)), i)
+            // SAFETY: Caller guarantees NEON; loads cover the 256-byte table `t`.
+            unsafe {
+                let sixty_four = vdupq_n_u8(64);
+                let mut r = vqtbl4q_u8(vld1q_u8_x4(t.as_ptr()), i);
+                let i = vsubq_u8(i, sixty_four);
+                r = vqtbx4q_u8(r, vld1q_u8_x4(t.as_ptr().add(64)), i);
+                let i = vsubq_u8(i, sixty_four);
+                r = vqtbx4q_u8(r, vld1q_u8_x4(t.as_ptr().add(128)), i);
+                let i = vsubq_u8(i, sixty_four);
+                vqtbx4q_u8(r, vld1q_u8_x4(t.as_ptr().add(192)), i)
+            }
         }
         let jv = vdupq_n_u8(index);
         // a_0[index]: one byte per plane, lane 0 of each permute.

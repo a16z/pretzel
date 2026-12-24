@@ -7,16 +7,16 @@ fn check_configuration(
     mut features: BTreeSet<String>,
 ) -> Result<(), &'static str> {
     if arch != "aarch64" || os != "macos" || endian != "little" {
-        return Err("unsupported target: PRETZEL (4,4) requires little-endian macOS AArch64");
+        return Err("unsupported target: PRETZEL (4,3) requires little-endian macOS AArch64");
     }
     // The stack-range wipes are an option of every supported target.
     features.remove("STACK_WIPE");
-    // Only dedicated Darwin replay executables link the fixture entropy hook.
+    // Only dedicated Darwin replay executables enable explicit-entropy conformance helpers.
     if os == "macos" {
         features.remove("CONFORMANCE");
     }
     if !features.is_empty() {
-        return Err("PRETZEL (4,4) accepts no feature other than stack-wipe and conformance");
+        return Err("PRETZEL (4,3) accepts no feature other than stack-wipe and conformance");
     }
     Ok(())
 }

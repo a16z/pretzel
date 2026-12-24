@@ -10,18 +10,21 @@ mod tables;
 /// requirement: the four unaligned 64-byte table loads cover exactly the 256-byte `row`.
 #[inline(always)]
 unsafe fn lookup(row: &[u8; 256], ix: uint8x16_t) -> uint8x16_t {
-    let mut out = vdupq_n_u8(0);
-    for b in 0..4 {
-        let p = row.as_ptr().add(64 * b);
-        let t = uint8x16x4_t(
-            vld1q_u8(p),
-            vld1q_u8(p.add(16)),
-            vld1q_u8(p.add(32)),
-            vld1q_u8(p.add(48)),
-        );
-        out = vorrq_u8(out, vqtbl4q_u8(t, vsubq_u8(ix, vdupq_n_u8((64 * b) as u8))));
+    // SAFETY: Caller guarantees NEON; the four 64-byte loads stay within `row`.
+    unsafe {
+        let mut out = vdupq_n_u8(0);
+        for b in 0..4 {
+            let p = row.as_ptr().add(64 * b);
+            let t = uint8x16x4_t(
+                vld1q_u8(p),
+                vld1q_u8(p.add(16)),
+                vld1q_u8(p.add(32)),
+                vld1q_u8(p.add(48)),
+            );
+            out = vorrq_u8(out, vqtbl4q_u8(t, vsubq_u8(ix, vdupq_n_u8((64 * b) as u8))));
+        }
+        out
     }
-    out
 }
 /// # Safety
 ///
@@ -29,7 +32,8 @@ unsafe fn lookup(row: &[u8; 256], ix: uint8x16_t) -> uint8x16_t {
 /// register values only.
 #[inline(always)]
 unsafe fn widen(x: uint8x16_t) -> [uint16x8_t; 2] {
-    [vmovl_u8(vget_low_u8(x)), vmovl_high_u8(x)]
+    // SAFETY: Caller guarantees NEON; register-only intrinsics.
+    unsafe { [vmovl_u8(vget_low_u8(x)), vmovl_high_u8(x)] }
 }
 #[inline(never)]
 pub fn core16<const F: usize>(

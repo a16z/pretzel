@@ -469,14 +469,16 @@ fn sign_attempt_into(
     } = buffers;
 
     let mat = &ppk.mat;
-    let mut rho = [0u8; SALT_BYTES];
+    let mut rho = Zeroizing::new([0u8; SALT_BYTES]);
     let retry_bytes = retry.to_le_bytes();
-    let mut salt_stream = Xof::new(
-        crate::attempt_tape::DOMAIN,
-        &[b"salt", &key.prf, mu, &retry_bytes, entropy],
-    );
-    salt_stream.fill(&mut rho);
-    drop(salt_stream);
+    let mut salt_sponge = crate::shake2::Sponge::new();
+    salt_sponge.absorb(crate::attempt_tape::DOMAIN);
+    for part in [b"salt".as_slice(), &key.prf, mu, &retry_bytes, entropy] {
+        salt_sponge.part(part);
+    }
+    let mut salt_reader = crate::shake2::PublicReader::from_absorbed(salt_sponge);
+    salt_reader.read(&mut *rho);
+    drop(salt_reader);
     let delta = ppk.static_dither();
     let mut abort = 0u64;
     let mut z_backing = private_z_owner::Backing::zeroed();
@@ -551,7 +553,7 @@ fn sign_attempt_into(
     // below. The single abort bit per attempt is the
     // public attempt outcome.
     let sig = &mut sig_final[..SIGNATURE_BYTES];
-    sig[..SALT_BYTES].copy_from_slice(&rho);
+    sig[..SALT_BYTES].copy_from_slice(&rho[..]);
     {
         let (resp, hint) = sig[SALT_BYTES..].split_at_mut(RESPONSE_BYTES);
         // Every contributor sets the mask to

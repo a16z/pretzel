@@ -8,6 +8,7 @@ use crate::hashes::Xof;
 use crate::params::*;
 use sha3::digest::Update;
 use sha3::Shake256;
+use zeroize::Zeroizing;
 
 pub(crate) const CT_TAPE_DOMAIN: &[u8] = b"ct-schedule-v17-t28-lo120000-hmix192-2p-alias8";
 
@@ -88,7 +89,7 @@ impl StreamPrefixes {
 }
 
 pub(crate) struct AttemptRandomness<R = Xof> {
-    pub rho: [u8; SALT_BYTES],
+    pub rho: Zeroizing<[u8; SALT_BYTES]>,
     pub lead: Xof,
     pub secret: R,
     pub error: R,
@@ -120,7 +121,7 @@ impl AttemptRandomness {
                 .as_ref()
                 .expect("public SHA3 selection")
                 .expand_pooled(mu, &retry, entropy, pool);
-            let rho = salt.bytes();
+            let rho = Zeroizing::new(salt.bytes());
             if let Some(w) = salt.take_scheduled_prefix() {
                 pool.recycle(0, w);
             }
@@ -168,7 +169,7 @@ impl AttemptRandomness {
                 .expect("public SHA3 selection")
                 .expand(mu, &retry, entropy);
             return Self {
-                rho: salt.bytes(),
+                rho: Zeroizing::new(salt.bytes()),
                 lead,
                 secret,
                 error,
@@ -201,8 +202,8 @@ impl AttemptRandomness {
                 ),
             )
         });
-        let rho: [u8; SALT_BYTES] =
-            StreamPrefixes::continue_with(&p.salt, mu, &retry, entropy).bytes();
+        let rho =
+            Zeroizing::new(StreamPrefixes::continue_with(&p.salt, mu, &retry, entropy).bytes());
         Self {
             rho,
             lead: StreamPrefixes::continue_with(&p.lead, mu, &retry, entropy),
@@ -223,7 +224,7 @@ impl AttemptRandomness {
                 &[PROFILE_ID, CT_TAPE_DOMAIN, key, pk, mu, &retry, entropy],
             )
         };
-        let rho: [u8; SALT_BYTES] = stream(DOM_SALT).bytes();
+        let rho = Zeroizing::new(stream(DOM_SALT).bytes());
         Self {
             rho,
             lead: stream(DOM_MASK_LEAD),
@@ -281,7 +282,7 @@ mod tests {
     fn fingerprints(pk: &[u8], mu: &[u8; 64], retry: u32, entropy: &[u8; 32]) -> Vec<[u8; 32]> {
         let mut r = AttemptRandomness::new(&[7; 32], pk, mu, retry, entropy);
         vec![
-            r.rho,
+            *r.rho,
             r.lead.bytes(),
             r.secret.bytes(),
             r.error.bytes(),

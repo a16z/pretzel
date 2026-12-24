@@ -226,6 +226,7 @@ stp xzr, xzr, [x16], #16
 subs x17, x17, #1
 b.ne 1b
 add sp, sp, #4096
+mov x0, #0
 mov x1, #0
 mov x2, #0
 mov x3, #0

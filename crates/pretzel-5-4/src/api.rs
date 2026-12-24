@@ -1,23 +1,23 @@
-//! Public entry points of Pretzel-(5,5) with 1870-byte signatures.
+//! Public entry points of Pretzel-(5,4) with 1804-byte signatures.
 //!
 //! Every function of this module forwards to the signer of `scheme::prepared_signer` or to the
 //! verifier `scheme::verifier::PreparedVerifier`. The names, the order of arguments and the
-//! error conventions are those of the Pretzel-(4,4) crate. Differences from that crate:
+//! error conventions are those of the Pretzel-(4,3) crate. Differences from that crate:
 //! `Ctx`, `Keypair`, `PreparedPk`, `PreparedSk` and `SigningScratch` are the types of this crate
 //! and not wrappers around them; there is no context confined to key generation; signing with a
 //! prepared key and no workspace allocates a workspace for the call; and verification from
 //! serialized key bytes checks the length of the signature before it reads the key.
 //!
-//! Keys and signatures cross this interface as byte slices and vectors. Serialized keys carry a
-//! 14-byte format tag in front of the key body.
+//! Keys and signatures cross this interface as raw byte slices and vectors (externalized
+//! parameter-set identifier, as in FIPS 204).
 use crate::scheme::{prepared_signer, verifier::PreparedVerifier};
 use crate::{Ctx, Error, PreparedPk, PreparedSk, SigningScratch};
 
-/// Length in bytes of a signature: a 32-byte salt and a 1876-byte response.
+/// Length in bytes of a signature: a 32-byte salt and a 1772-byte response.
 pub const SIGNATURE_BYTES: usize = prepared_signer::SIGNATURE_BYTES;
-/// Length in bytes of a serialized public key, the 14-byte format tag included.
+/// Length in bytes of a serialized raw public key.
 pub const PUBLIC_KEY_BYTES: usize = crate::params::PUBLIC_KEY_WIRE_BYTES;
-/// Length in bytes of a serialized secret key, the 14-byte format tag included.
+/// Length in bytes of a serialized raw secret key.
 pub const SECRET_KEY_BYTES: usize = crate::params::SECRET_KEY_WIRE_BYTES;
 const _: () = {
     assert!(SIGNATURE_BYTES == 1804);

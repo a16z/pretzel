@@ -36,7 +36,9 @@ const RC: [u64; 24] = [
 #[inline(never)]
 #[target_feature(enable = "sha3")]
 pub(super) unsafe fn permute(a: &mut [u64; 25], b: &mut [u64; 25]) {
-    core::arch::asm!("
+    // SAFETY: Caller guarantees FEAT_SHA3; accesses only `a`, `b`, and `RC`.
+    unsafe {
+        core::arch::asm!("
         ld4 {{v0.d, v1.d, v2.d, v3.d}}[0], [x0], #32
         ld4 {{v0.d, v1.d, v2.d, v3.d}}[1], [x2], #32
         ld4 {{v4.d, v5.d, v6.d, v7.d}}[0], [x0], #32
@@ -162,5 +164,6 @@ pub(super) unsafe fn permute(a: &mut [u64; 25], b: &mut [u64; 25]) {
         inout("x8") 24usize => _,
         clobber_abi("C"),
         options(nostack)
-    );
+        );
+    }
 }

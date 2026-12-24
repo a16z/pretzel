@@ -42,7 +42,9 @@ const RC: [u64; 24] = [
 #[inline(never)]
 #[target_feature(enable = "sha3")]
 pub(super) unsafe fn permute(state: &mut [u64; 50]) {
-    core::arch::asm!("
+    // SAFETY: Caller guarantees FEAT_SHA3; accesses only the 400-byte `state` and 24-word `RC`.
+    unsafe {
+        core::arch::asm!("
         // Read state
         ld1.2d {{ v0- v3}}, [x0], #64
         ld1.2d {{ v4- v7}}, [x0], #64
@@ -154,5 +156,6 @@ pub(super) unsafe fn permute(state: &mut [u64; 50]) {
         inout("x8") 24usize => _,
         clobber_abi("C"),
         options(nostack)
-    );
+        );
+    }
 }

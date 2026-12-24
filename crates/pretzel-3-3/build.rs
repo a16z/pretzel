@@ -94,7 +94,7 @@ fn main() {
     let mut archive = native_tool("AR", "llvm-ar-19", "ar");
     archive
         .arg("crs")
-        .arg(out.join("libinterval_transport.a"))
+        .arg(out.join("libpretzel33_native.a"))
         .arg(out.join("reservoir-reference.o"))
         .arg(out.join("interval-transport.o"))
         .arg(out.join("wrapper.o"))
@@ -107,7 +107,7 @@ fn main() {
     archive.arg(out.join("transport-tables.o"));
     assert!(archive.status().unwrap().success());
     println!("cargo:rustc-link-search=native={}", out.display());
-    println!("cargo:rustc-link-lib=static=interval_transport");
+    println!("cargo:rustc-link-lib=static=pretzel33_native");
     println!("cargo:rerun-if-changed=src/interval-erased-wrapper.S");
     println!("cargo:rerun-if-changed=src/interval-transport.c");
     println!("cargo:rerun-if-changed=../pretzel-4-3/core/src/interval-centered7-prepare.h");

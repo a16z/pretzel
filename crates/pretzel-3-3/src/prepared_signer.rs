@@ -373,7 +373,7 @@ fn sign_attempt<const REFERENCE_PACK: bool>(
     } = buffers;
 
     let mat = &ppk.mat;
-    let rho = randomness.rho;
+    let rho = &randomness.rho;
 
     let delta = ppk.static_dither();
 
@@ -424,7 +424,7 @@ fn sign_attempt<const REFERENCE_PACK: bool>(
             ub[j] = label as u8;
         }
     }
-    let c = stage!(4, challenge::fold(&ppk.challenge_bytes(mu, &rho, ub)));
+    let c = stage!(4, challenge::fold(&ppk.challenge_bytes(mu, rho, ub)));
     let mut correlations = crate::correlation::State::empty();
     stage!(18, key.correlations.start_into(&z, &mut correlations));
     #[cfg(test)]
@@ -540,7 +540,7 @@ fn sign_attempt<const REFERENCE_PACK: bool>(
     // failure return; `signature_codec::capacity_mask` above folds the bounds of both exception
     // lists (16 and `EXCEPTIONS` entries) into the abort mask.
     let sig = &mut sig[..SIGNATURE_BYTES];
-    sig[..SALT_BYTES].copy_from_slice(&rho);
+    sig[..SALT_BYTES].copy_from_slice(&rho[..]);
     {
         let (resp, hint) = sig[SALT_BYTES..].split_at_mut(RESPONSE_BYTES);
         {

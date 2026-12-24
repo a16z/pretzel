@@ -1,9 +1,9 @@
 // Erasing wrapper for the interval preparation of a secret key.
 // pretzel55_interval_prepare_key keeps its three arguments and calls
 // pretzel55_interval_prepare_key_impl (interval-transport.c). After the call it
-// stores zero over 4096 bytes of stack below its own frame, clears x1 to x17,
+// stores zero over 4096 bytes of stack below its own frame, clears x0 to x17,
 // v0 to v7, v16 to v31, the upper halves of v8 to v15 and the flags, erases its
-// own 16-byte frame and returns. x0 is not cleared.
+// own 16-byte frame and returns.
 // Assembled by build.rs for macOS on AArch64.
 #define SYM(x) _##x
 .text
@@ -22,6 +22,7 @@ stp xzr, xzr, [x16], #16
 subs x17, x17, #1
 b.ne 1b
 add sp, sp, #4096
+mov x0, #0
 mov x1, #0
 mov x2, #0
 mov x3, #0

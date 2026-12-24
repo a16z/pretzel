@@ -350,7 +350,7 @@ struct LocatorReply {
 }
 // SAFETY: both functions are C, defined in `interval-geometric.c` (the first under the name
 // `geometric`, renamed by a macro of `interval-transport.c`, which includes that file through
-// `interval-geometric-prepare.c` and which `build.rs` compiles into `libinterval_transport.a`).
+// `interval-geometric-prepare.c` and which `build.rs` compiles into `libpretzel54_native.a`).
 // `LocatorReply` is `repr(C)` with the fields of the C struct `result` in the same order:
 // `int64_t`, `int64_t`, `uint64_t`. `pretzel55_interval_geometric` reads six `u64` at `raw` and
 // returns one reply by value. `pretzel55_geometric_four` reads six `u64` at each of `raw`, `raw +

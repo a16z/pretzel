@@ -5,7 +5,9 @@ use crate::encode;
 // `Ctx` holds three of these tables.
 #[allow(unused_imports)]
 use crate::gauss::Cdt;
-use crate::hashes::{self, Xof};
+use crate::hashes;
+#[cfg(any(test, feature = "conformance"))]
+use crate::hashes::Xof;
 use crate::params::*;
 use crate::params_tables::{W_HEAD, W_RES};
 use crate::quantize;
@@ -149,6 +151,7 @@ pub struct Keypair {
     pub pk: Vec<u8>,
     pub sk: SecretKey,
 }
+impl ZeroizeOnDrop for Keypair {}
 fn random64(rng: &mut impl EntropySource) -> Result<Zeroizing<[u8; 64]>, Error> {
     let mut out = Zeroizing::new([0u8; 64]);
     rng.fill(&mut out[..]).map_err(|_| Error::RngFailure)?;
@@ -673,6 +676,7 @@ pub struct PreparedSk {
     public_envelope: Vec<u8>,
     ppk: PreparedPk,
 }
+impl ZeroizeOnDrop for PreparedSk {}
 
 // Secret bytes stay in this allocation from guarded construction through
 // guarded destruction. Moving PreparedSk moves only a pointer and public data.

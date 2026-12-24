@@ -1,5 +1,5 @@
 #![deny(unsafe_op_in_unsafe_fn)]
-//! Pretzel-(5,5) signature scheme (research candidate).
+//! Pretzel-(5,4) signature scheme (research candidate).
 //!
 //! See README.md for the entry points and the validation status.
 
@@ -59,7 +59,7 @@ pub mod theta;
 #[doc(hidden)]
 pub mod transport;
 
-// The public interface of the crate: Pretzel-(5,5) with 1870-byte signatures.
+// The public interface of the crate: Pretzel-(5,4) with 1804-byte signatures.
 // Everything else that is still `pub` is hidden from the documentation and is not an interface.
 mod api;
 
@@ -141,7 +141,7 @@ mod dither_setup;
 #[cfg(test)]
 mod keygen_fixture_tests;
 mod signature_codec;
-// The verification files compiled into this crate from the Pretzel-(4,4) backend by `#[path]`
+// The verification files compiled into this crate from the Pretzel-(4,3) backend by `#[path]`
 // call the codec module `rice_codec`, its name in that crate, where the coding is Rice coding.
 use crate::signature_codec as rice_codec;
 

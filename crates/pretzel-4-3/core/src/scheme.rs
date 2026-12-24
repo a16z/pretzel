@@ -159,6 +159,7 @@ pub struct Keypair {
     pub pk: Vec<u8>,
     pub sk: SecretKey,
 }
+impl ZeroizeOnDrop for Keypair {}
 
 fn random32(rng: &mut impl EntropySource) -> Result<Zeroizing<[u8; 32]>, Error> {
     let mut b = Zeroizing::new([0u8; 32]);
@@ -707,6 +708,7 @@ pub struct PreparedSk {
     public_envelope: Vec<u8>,
     ppk: PreparedPk,
 }
+impl ZeroizeOnDrop for PreparedSk {}
 
 // Secret bytes stay in this allocation from guarded construction through
 // guarded destruction. Moving PreparedSk moves only a pointer and public data.

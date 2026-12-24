@@ -8,21 +8,24 @@ static TABLE: &[u8; 6144] = include_bytes!("coretail-middle-planes.bin");
 /// reads of 256 bytes; the four unaligned 64-byte table loads cover exactly that range.
 #[inline(always)]
 unsafe fn lookup(row: *const u8, col: uint8x16_t) -> uint8x16_t {
-    let mut out = vdupq_n_u8(0);
-    for b in 0..4 {
-        let p = row.add(64 * b);
-        let t = uint8x16x4_t(
-            vld1q_u8(p),
-            vld1q_u8(p.add(16)),
-            vld1q_u8(p.add(32)),
-            vld1q_u8(p.add(48)),
-        );
-        out = vorrq_u8(
-            out,
-            vqtbl4q_u8(t, vsubq_u8(col, vdupq_n_u8((64 * b) as u8))),
-        );
+    // SAFETY: Caller guarantees NEON and 256 readable bytes at `row`.
+    unsafe {
+        let mut out = vdupq_n_u8(0);
+        for b in 0..4 {
+            let p = row.add(64 * b);
+            let t = uint8x16x4_t(
+                vld1q_u8(p),
+                vld1q_u8(p.add(16)),
+                vld1q_u8(p.add(32)),
+                vld1q_u8(p.add(48)),
+            );
+            out = vorrq_u8(
+                out,
+                vqtbl4q_u8(t, vsubq_u8(col, vdupq_n_u8((64 * b) as u8))),
+            );
+        }
+        out
     }
-    out
 }
 /// # Safety
 ///
@@ -31,11 +34,14 @@ unsafe fn lookup(row: *const u8, col: uint8x16_t) -> uint8x16_t {
 /// `3072 + 256 * plane`.
 #[inline(always)]
 unsafe fn mixed(plane: usize, col: uint8x16_t, family: uint8x16_t) -> uint8x16_t {
-    let a = lookup(TABLE.as_ptr().add(256 * plane), col);
-    let b = lookup(TABLE.as_ptr().add(3072 + 256 * plane), col);
-    vbslq_u8(vceqq_u8(family, vdupq_n_u8(0)), a, b)
+    // SAFETY: Caller guarantees NEON and `plane < 12` within the 6144-byte `TABLE`.
+    unsafe {
+        let a = lookup(TABLE.as_ptr().add(256 * plane), col);
+        let b = lookup(TABLE.as_ptr().add(3072 + 256 * plane), col);
+        vbslq_u8(vceqq_u8(family, vdupq_n_u8(0)), a, b)
+    }
 }
-/// Metadata planes: family,column,sign,main48[6],tailcolumn,tail32[4].
+/// Metadata planes: `family,column,sign,main48[6],tailcolumn,tail32[4]`.
 /// In the first two levels the only zero 320-bit cut is that of the self-alias column, which
 /// stands for a full cut. A lane whose coin equals the table prefix is left not ready here.
 #[inline(never)]
